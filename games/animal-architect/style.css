@@ -54,10 +54,12 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   filter: drop-shadow(0 0 6px #ffe2a2) drop-shadow(0 8px 11px #2b241a55);
 }
 #tray {
-  position: absolute; inset: var(--tray-top) calc(var(--scroll-offset) + var(--scroll-width) + 5px) var(--tray-bottom) 8%;
+  position: absolute; inset: var(--tray-top) 0 var(--tray-bottom);
+  padding-inline: 8% calc(var(--scroll-offset) + var(--scroll-width) + 5px);
   display: grid; grid-auto-rows: max-content; align-content: start; gap: 1px;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: none;
+  touch-action: pan-y;
 }
 #tray .part-group {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -103,7 +105,7 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 }
 .tile {
   min-width: 0; min-height: 0; padding: 1px; background: transparent; border: 1px solid transparent;
-  border-radius: 10px; touch-action: pan-y;
+  border-radius: 10px; touch-action: none;
 }
 .tile img { display: block; filter: drop-shadow(0 2px 2px #42281960); }
 .tile[aria-pressed="true"] { background: #fff3bd5c; border-color: #fff0ac; }

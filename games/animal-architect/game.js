@@ -163,29 +163,27 @@ function beginDrag(event, part, animal, origin = null) {
   if (activeDrag || !event.isPrimary || event.button !== 0) return;
   const {pointerId, clientX, clientY, currentTarget: button} = event;
   button.setPointerCapture(pointerId);
-  const canScroll = !origin && event.pointerType === "touch";
+  const canScroll = event.pointerType === "touch" && !origin;
   activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, canScroll, moved: false};
 }
 
 stage.addEventListener("pointerdown", event => {
   if (event.isPrimary) draggedButton = null;
-  else if (event.pointerType === "touch" && activeDrag?.canScroll && chest.contains(event.target)) {
-    activeDrag.scrolling = true;
-    activeDrag.moved = false;
-    ghost.hidden = true;
-    highlightTargets();
-  }
   prepareAudio();
 }, {capture: true, passive: true});
 
 stage.addEventListener("pointermove", event => {
-  if (event.pointerId !== activeDrag?.pointerId || activeDrag.scrolling) return;
+  if (event.pointerId !== activeDrag?.pointerId) return;
   const {clientX, clientY} = event;
   if (!activeDrag.moved) {
     const dx = clientX - activeDrag.clientX;
     const dy = clientY - activeDrag.clientY;
-    if (Math.hypot(dx, dy) < 8) return;
-    if (activeDrag.canScroll && Math.abs(dy) >= Math.abs(dx)) {
+    if (!activeDrag.scrolling && Math.hypot(dx, dy) < 8) return;
+    if (activeDrag.canScroll && !containsPoint(board, clientX, clientY) &&
+        (activeDrag.scrolling || Math.abs(dy) >= Math.abs(dx))) {
+      const previousY = activeDrag.scrollY ?? activeDrag.clientY;
+      tray.scrollTop -= clientY - previousY;
+      activeDrag.scrollY = clientY;
       activeDrag.scrolling = true;
       return;
     }
@@ -206,9 +204,13 @@ stage.addEventListener("click", event => {
   event.stopPropagation();
 }, true);
 
+function containsPoint(element, x, y) {
+  const {left, right, top, bottom} = element.getBoundingClientRect();
+  return x >= left && x <= right && y >= top && y <= bottom;
+}
+
 function dropTarget(part, x, y) {
-  const {left, right, top, bottom} = stage.getBoundingClientRect();
-  if (x < left || x > right || y < top || y > bottom) return null;
+  if (!containsPoint(stage, x, y)) return null;
   let nearest = null;
   let bestDistance = Infinity;
   for (const [key, slot] of slots) {
@@ -227,12 +229,13 @@ function dropTarget(part, x, y) {
 
 function endDrag(event) {
   if (event.pointerId !== activeDrag?.pointerId) return;
-  const {part, animal, button, moved, scrolling, origin} = activeDrag;
+  const {part, animal, button, moved, origin, scrolling} = activeDrag;
   activeDrag = null;
-  if (event.type === "pointerup" && (moved || scrolling)) draggedButton = button;
-  if (!moved) return;
+  if (!moved && !scrolling) return;
   ghost.hidden = true;
   if (event.type === "pointerup") {
+    draggedButton = button;
+    if (!moved && !containsPoint(board, event.clientX, event.clientY)) return;
     if (origin && chest.contains(document.elementFromPoint(event.clientX, event.clientY))) {
       parts.delete(origin);
       selectTile(null);
