@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9e7d8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Animal Architect</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/jungle-icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/jungle-icon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <section id="stage" aria-label="Build your animal">
+      <div id="board"></div>
+      <button id="reset" type="button" aria-label="Start over" title="Start over" disabled>
+        <img src="assets/trash.svg" alt="">
+      </button>
+      <section id="chest" aria-label="Treasure chest" aria-describedby="chest-help">
+        <span id="chest-help" class="sr">Use the scrollbar on the right to browse animal pieces.</span>
+        <input id="tray-scroll" type="range" min="0" max="100" step="any" value="0" aria-label="Scroll animal pieces" aria-controls="tray">
+        <div id="tray" aria-label="Animal pieces"></div>
+      </section>
+    </section>
+  </main>
+  <div id="announcement" class="sr" role="status"></div>
+  <div id="drag" hidden></div>
+</body>
+</html>
