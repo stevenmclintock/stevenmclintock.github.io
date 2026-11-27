@@ -22,6 +22,7 @@ const soundNotes = {
 
 const stage = document.querySelector("#stage");
 const board = document.querySelector("#board");
+const chest = document.querySelector("#chest");
 const tray = document.querySelector("#tray");
 const trayScroll = document.querySelector("#tray-scroll");
 const ghost = document.querySelector("#drag");
@@ -63,6 +64,7 @@ function highlightTargets() {
   for (const slot of slots.values()) {
     slot.button.classList.toggle("target", slot.part === target);
   }
+  chest.classList.toggle("return-target", Boolean(activeDrag?.moved && activeDrag.origin));
 }
 
 function selectTile(tile) {
@@ -114,7 +116,7 @@ for (const [key, [x, y, width, height]] of Object.entries(layout)) {
   };
   button.addEventListener("pointerdown", event => {
     const animal = parts.get(key);
-    if (animal) beginDrag(event, part, animal);
+    if (animal) beginDrag(event, part, animal, key);
   });
   slots.set(key, {button, image, part, label});
   board.append(button);
@@ -125,7 +127,7 @@ for (const part of trayKinds) {
   group.className = "part-group";
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", groupLabels[part]);
-  for (const animal of animalNames) {
+  for (const animal of animalsForPart(part)) {
     const tile = makeButton(pieceLabel(animal, part));
     const image = makeImage();
     image.loading = "lazy";
@@ -157,23 +159,36 @@ tray.addEventListener("scroll", () => {
 const ghostImage = makeImage();
 ghost.append(ghostImage);
 
-function beginDrag(event, part, animal) {
+function beginDrag(event, part, animal, origin = null) {
   if (activeDrag || !event.isPrimary || event.button !== 0) return;
   const {pointerId, clientX, clientY, currentTarget: button} = event;
   button.setPointerCapture(pointerId);
-  activeDrag = {pointerId, clientX, clientY, button, part, animal, moved: false};
+  const canScroll = !origin && event.pointerType === "touch";
+  activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, canScroll, moved: false};
 }
 
 stage.addEventListener("pointerdown", event => {
   if (event.isPrimary) draggedButton = null;
+  else if (event.pointerType === "touch" && activeDrag?.canScroll && chest.contains(event.target)) {
+    activeDrag.scrolling = true;
+    activeDrag.moved = false;
+    ghost.hidden = true;
+    highlightTargets();
+  }
   prepareAudio();
 }, {capture: true, passive: true});
 
 stage.addEventListener("pointermove", event => {
-  if (event.pointerId !== activeDrag?.pointerId) return;
+  if (event.pointerId !== activeDrag?.pointerId || activeDrag.scrolling) return;
   const {clientX, clientY} = event;
   if (!activeDrag.moved) {
-    if (Math.hypot(clientX - activeDrag.clientX, clientY - activeDrag.clientY) < 8) return;
+    const dx = clientX - activeDrag.clientX;
+    const dy = clientY - activeDrag.clientY;
+    if (Math.hypot(dx, dy) < 8) return;
+    if (activeDrag.canScroll && Math.abs(dy) >= Math.abs(dx)) {
+      activeDrag.scrolling = true;
+      return;
+    }
     activeDrag.moved = true;
     ghostImage.src = animalAsset(activeDrag.animal, activeDrag.part);
     highlightTargets();
@@ -212,12 +227,21 @@ function dropTarget(part, x, y) {
 
 function endDrag(event) {
   if (event.pointerId !== activeDrag?.pointerId) return;
-  const {part, animal, button, moved} = activeDrag;
+  const {part, animal, button, moved, scrolling, origin} = activeDrag;
   activeDrag = null;
+  if (event.type === "pointerup" && (moved || scrolling)) draggedButton = button;
   if (!moved) return;
   ghost.hidden = true;
   if (event.type === "pointerup") {
-    draggedButton = button;
+    if (origin && chest.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+      parts.delete(origin);
+      selectTile(null);
+      board.classList.remove("celebrate");
+      drawBoard();
+      playSound("snap");
+      announcement.textContent = pieceLabel(animal, slots.get(origin).label) + " returned to the chest";
+      return;
+    }
     const key = dropTarget(part, event.clientX, event.clientY);
     if (key) {
       place(key, animal);

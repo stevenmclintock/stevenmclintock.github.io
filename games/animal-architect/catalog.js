@@ -8,7 +8,8 @@ const collections = [
       "elephant",
       "giraffe",
       "crocodile",
-      "tiger"
+      "tiger",
+      "lion"
     ]
   ],
   [
@@ -18,7 +19,8 @@ const collections = [
       "shark",
       "sea-turtle",
       "octopus",
-      "clownfish"
+      "clownfish",
+      "seahorse"
     ]
   ],
   [
@@ -28,7 +30,8 @@ const collections = [
       "ladybug",
       "grasshopper",
       "butterfly",
-      "stag-beetle"
+      "stag-beetle",
+      "praying-mantis"
     ]
   ],
   [
@@ -38,7 +41,8 @@ const collections = [
       "toucan",
       "peacock",
       "flamingo",
-      "barn-owl"
+      "barn-owl",
+      "kingfisher"
     ]
   ],
   [
@@ -48,10 +52,13 @@ const collections = [
       "triceratops",
       "stegosaurus",
       "brachiosaurus",
-      "velociraptor"
+      "velociraptor",
+      "ankylosaurus"
     ]
   ]
 ];
 const trayKinds = ["head", "body", "leg", "tail"];
 const animalNames = collections.flatMap(([, animals]) => animals);
+const omittedParts = {clownfish: ["leg"]};
+const animalsForPart = part => animalNames.filter(animal => !omittedParts[animal]?.includes(part));
 const animalAsset = (animal, part) => "assets/animals/" + animal + "-" + part + ".png";
