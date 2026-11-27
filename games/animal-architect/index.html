@@ -18,11 +18,17 @@
   <main>
     <section id="stage" aria-label="Build your animal">
       <div id="board"></div>
-      <button id="reset" type="button" aria-label="Start over" title="Start over" disabled>
-        <img src="assets/trash.svg" alt="">
-      </button>
+      <div id="play-controls">
+        <button id="reset" type="button" aria-label="Start over" title="Start over" disabled>
+          <img src="assets/trash.svg" alt="">
+        </button>
+        <button id="scene" type="button" aria-label="Show ocean background" title="Show ocean background">
+          <img id="scene-icon" src="assets/scene-ocean.svg" alt="">
+        </button>
+      </div>
       <section id="chest" aria-label="Treasure chest" aria-describedby="chest-help">
-        <span id="chest-help" class="sr">Swipe up or down in the chest or use the scrollbar to browse. Drag a piece from the chest onto the outline, or tap a piece and then its place. Drag a placed piece back to the chest to remove it.</span>
+        <span id="chest-help" class="sr">Use the part symbols or the scrollbar to browse. Drag a piece from the chest onto the outline, or tap a piece and then its place. Drag a placed piece back to the chest to remove it.</span>
+        <div id="part-shortcuts" role="group" aria-label="Jump to animal parts"></div>
         <input id="tray-scroll" type="range" min="0" max="100" step="any" value="0" aria-label="Scroll animal pieces" aria-controls="tray">
         <div id="tray" aria-label="Animal pieces"></div>
       </section>

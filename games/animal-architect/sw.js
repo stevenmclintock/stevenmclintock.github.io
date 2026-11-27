@@ -1,10 +1,11 @@
 importScripts("./catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v32";
+const cacheName = cachePrefix + "v42";
 const files = [
   "./", "index.html", "style.css", "catalog.js", "game.js", "manifest.webmanifest",
-  "assets/jungle.jpg", "assets/chest.png", "assets/trash.svg", "assets/chest-clasp.png",
+  "assets/chest.png", "assets/trash.svg", "assets/chest-clasp.png",
+  ...scenes.flatMap(scene => [sceneImage(scene), sceneIcon(scene)]),
   ...[32, 180, 192, 512].map(size => "assets/jungle-icon-" + size + ".png"),
   ...trayKinds.flatMap(part => animalsForPart(part).map(animal => animalAsset(animal, part))),
 ];

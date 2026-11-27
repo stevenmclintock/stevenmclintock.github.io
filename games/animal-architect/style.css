@@ -9,19 +9,24 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   --chest-width: min(36vw, 510px);
   --edge: 10px;
   --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
+  --control-size: clamp(58px, 6vw, 77px);
+  --controls-bottom: max(10px, env(safe-area-inset-bottom));
 
   position: relative; height: 100%; overflow: hidden;
-  background: linear-gradient(#f0efdc20, #f0efdc34), url("assets/jungle.jpg") center 56% / cover, #dce3c7;
+  background: linear-gradient(#f0efdc20, #f0efdc34), var(--scene-image, url("assets/jungle.jpg")) center 56% / cover, #dce3c7;
 }
-#reset {
-  position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); left: var(--play-center);
-  translate: -50% 0;
-  z-index: 10; display: grid; place-items: center; width: clamp(58px, 6vw, 77px); aspect-ratio: 1;
+#play-controls {
+  position: absolute; bottom: var(--controls-bottom);
+  left: calc(var(--play-center) - var(--control-size) / 2);
+  z-index: 10; display: flex; gap: 8px;
+}
+#play-controls button {
+  display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
   background: #fff6df99; border: 1px solid #786f504d; border-radius: 50%;
   box-shadow: 0 3px 9px #323e2c20;
   touch-action: manipulation;
 }
-#reset img { width: 57%; height: 57%; pointer-events: none; }
+#play-controls img { width: 57%; height: 57%; pointer-events: none; }
 #reset:disabled { opacity: .5; cursor: default; }
 #board {
   position: absolute; top: 50%; left: var(--play-center);
@@ -39,11 +44,12 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 .slot.target { filter: drop-shadow(0 0 4px #fff6ba) drop-shadow(0 0 6px #fff6ba); }
 .slot.empty.target img { opacity: .42; }
 #chest {
-  --tray-padding: 2.5%;
-  --tray-top: calc(25% + var(--tray-padding));
-  --tray-bottom: calc(4% + var(--tray-padding));
+  --tray-top: 27.5%;
+  --tray-bottom: calc(4% + 5px);
+  --shortcut-height: clamp(30px, 5dvh, 44px);
+  --pieces-top: calc(var(--tray-top) + var(--shortcut-height) + 4px);
   --scroll-offset: 7%;
-  --scroll-width: clamp(18px, 3vw, 38px);
+  --scroll-width: clamp(44px, 5vw, 64px);
   position: absolute; right: var(--edge);
   top: var(--edge);
   bottom: var(--edge); width: var(--chest-width);
@@ -53,13 +59,30 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 #chest.return-target {
   filter: drop-shadow(0 0 6px #ffe2a2) drop-shadow(0 8px 11px #2b241a55);
 }
+#part-shortcuts {
+  position: absolute; top: var(--tray-top); left: 8%; right: var(--scroll-offset);
+  display: grid; grid-template-columns: repeat(4, clamp(34px, 4.6vw, 48px));
+  justify-content: center; gap: 4px; height: var(--shortcut-height);
+}
+#part-shortcuts button {
+  display: grid; place-items: center; padding: 0; border: 0;
+  background: transparent; touch-action: manipulation;
+  filter: drop-shadow(0 1px 1px #34271966);
+}
+#part-shortcuts button:disabled { opacity: .42; filter: none; cursor: default; }
+#part-shortcuts button::before {
+  content: ""; width: min(78%, 34px); height: calc(var(--shortcut-height) * .85);
+  background: #5c5851a0;
+  -webkit-mask: var(--part-icon) center / contain no-repeat;
+  mask: var(--part-icon) center / contain no-repeat;
+}
+#part-shortcuts button:active::before { background: #37342fcc; }
 #tray {
-  position: absolute; inset: var(--tray-top) 0 var(--tray-bottom);
+  position: absolute; inset: var(--pieces-top) 0 var(--tray-bottom);
   padding-inline: 8% calc(var(--scroll-offset) + var(--scroll-width) + 5px);
   display: grid; grid-auto-rows: max-content; align-content: start; gap: 1px;
-  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: none;
-  touch-action: pan-y;
+  overflow: hidden;
+  touch-action: none;
 }
 #tray .part-group {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -74,15 +97,14 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
     linear-gradient(90deg, transparent, #ffd49d80 10% 90%, transparent) bottom / 100% 1px no-repeat;
   rotate: -.8deg; pointer-events: none;
 }
-#tray::-webkit-scrollbar { display: none; }
 #tray-scroll {
   --clasp-height: calc(var(--scroll-width) * 120 / 148);
   --clasp-art: url("assets/chest-clasp.png") center / 100% 100% no-repeat;
   --clasp-shadow: drop-shadow(0 2px 1px #3f251d80);
-  position: absolute; z-index: 1; top: var(--tray-top); right: var(--scroll-offset);
-  height: calc(100% - var(--tray-top) - var(--tray-bottom)); width: var(--scroll-width);
+  position: absolute; z-index: 1; top: var(--pieces-top); right: var(--scroll-offset);
+  height: calc(100% - var(--pieces-top) - var(--tray-bottom)); width: var(--scroll-width);
   margin: 0; writing-mode: vertical-lr; direction: ltr; appearance: none; -webkit-appearance: none;
-  background: linear-gradient(90deg, transparent 33%, #633e24ad 33% 67%, transparent 67%);
+  background: linear-gradient(90deg, transparent 25%, #633e24ad 25% 75%, transparent 75%);
   cursor: ns-resize; touch-action: none;
 }
 #tray-scroll:focus-visible { outline: 2px solid #fff1b7; outline-offset: 1px; }
@@ -127,7 +149,7 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   #tray { gap: 0; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
-  #stage { --play-height: 48%; --play-center: 50%; }
+  #stage { --play-height: 48%; --play-center: 50%; --controls-bottom: calc(100% - var(--play-height) + 8px); }
   #board {
     top: env(safe-area-inset-top); translate: -50% 0;
     width: 100%; height: calc(var(--play-height) - env(safe-area-inset-top));
@@ -137,6 +159,5 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
     left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
     width: auto;
   }
-  #reset { bottom: calc(100% - var(--play-height) + 8px); }
 }
 @media (prefers-reduced-motion: reduce) { .celebrate { animation: none; } }

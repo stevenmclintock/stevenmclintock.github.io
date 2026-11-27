@@ -24,17 +24,34 @@ const stage = document.querySelector("#stage");
 const board = document.querySelector("#board");
 const chest = document.querySelector("#chest");
 const tray = document.querySelector("#tray");
+const partShortcuts = document.querySelector("#part-shortcuts");
 const trayScroll = document.querySelector("#tray-scroll");
 const ghost = document.querySelector("#drag");
 const announcement = document.querySelector("#announcement");
 const reset = document.querySelector("#reset");
+const sceneButton = document.querySelector("#scene");
+const sceneButtonIcon = document.querySelector("#scene-icon");
 const parts = new Map();
 const slots = new Map();
+const shortcutGroups = [];
 
 let selectedTile = null;
 let activeDrag = null;
 let draggedButton = null;
 let audio;
+let sceneIndex = 0;
+
+sceneButton.onclick = () => {
+  sceneIndex = (sceneIndex + 1) % scenes.length;
+  const scene = scenes[sceneIndex];
+  const next = scenes[(sceneIndex + 1) % scenes.length];
+  const label = "Show " + next + " background";
+  stage.style.setProperty("--scene-image", 'url("' + sceneImage(scene) + '")');
+  sceneButtonIcon.src = sceneIcon(next);
+  sceneButton.title = label;
+  sceneButton.setAttribute("aria-label", label);
+  announcement.textContent = scene.charAt(0).toUpperCase() + scene.slice(1) + " background";
+};
 
 function partForSlot(slot) {
   return slot === "front" || slot === "back" ? "leg" : slot;
@@ -142,6 +159,14 @@ for (const part of trayKinds) {
     group.append(tile);
   }
   tray.append(group);
+  const shortcut = makeButton("Jump to " + groupLabels[part].toLowerCase());
+  shortcut.setAttribute("aria-controls", "tray");
+  shortcut.style.setProperty("--part-icon", 'url("' + animalAsset("monkey", part) + '")');
+  shortcut.onclick = () => {
+    tray.scrollTop += group.getBoundingClientRect().top - tray.getBoundingClientRect().top;
+  };
+  partShortcuts.append(shortcut);
+  shortcutGroups.push({group, shortcut});
 }
 
 function scrollRange() {
@@ -151,10 +176,24 @@ function scrollRange() {
 trayScroll.addEventListener("input", () => {
   tray.scrollTop = trayScroll.valueAsNumber / 100 * scrollRange();
 });
-tray.addEventListener("scroll", () => {
+function syncTrayControls() {
   const range = scrollRange();
   trayScroll.valueAsNumber = range > 0 ? 100 * tray.scrollTop / range : 0;
-}, {passive: true});
+  const trayTop = tray.getBoundingClientRect().top;
+  let current = shortcutGroups[0];
+  if (tray.scrollTop > 0) {
+    for (const entry of shortcutGroups) {
+      const groupStart = tray.scrollTop + entry.group.getBoundingClientRect().top - trayTop;
+      if (Math.min(groupStart, range) > tray.scrollTop + 1) break;
+      current = entry;
+    }
+  }
+  for (const entry of shortcutGroups) entry.shortcut.disabled = entry === current;
+}
+
+tray.addEventListener("scroll", syncTrayControls, {passive: true});
+window.addEventListener("resize", syncTrayControls);
+syncTrayControls();
 
 const ghostImage = makeImage();
 ghost.append(ghostImage);
@@ -163,8 +202,7 @@ function beginDrag(event, part, animal, origin = null) {
   if (activeDrag || !event.isPrimary || event.button !== 0) return;
   const {pointerId, clientX, clientY, currentTarget: button} = event;
   button.setPointerCapture(pointerId);
-  const canScroll = event.pointerType === "touch" && !origin;
-  activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, canScroll, moved: false};
+  activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, moved: false};
 }
 
 stage.addEventListener("pointerdown", event => {
@@ -178,15 +216,7 @@ stage.addEventListener("pointermove", event => {
   if (!activeDrag.moved) {
     const dx = clientX - activeDrag.clientX;
     const dy = clientY - activeDrag.clientY;
-    if (!activeDrag.scrolling && Math.hypot(dx, dy) < 8) return;
-    if (activeDrag.canScroll && !containsPoint(board, clientX, clientY) &&
-        (activeDrag.scrolling || Math.abs(dy) >= Math.abs(dx))) {
-      const previousY = activeDrag.scrollY ?? activeDrag.clientY;
-      tray.scrollTop -= clientY - previousY;
-      activeDrag.scrollY = clientY;
-      activeDrag.scrolling = true;
-      return;
-    }
+    if (Math.hypot(dx, dy) < 8) return;
     activeDrag.moved = true;
     ghostImage.src = animalAsset(activeDrag.animal, activeDrag.part);
     highlightTargets();
@@ -209,17 +239,18 @@ function containsPoint(element, x, y) {
   return x >= left && x <= right && y >= top && y <= bottom;
 }
 
-function dropTarget(part, x, y) {
+function dropTarget(part, x, y, preferEmpty) {
   if (!containsPoint(stage, x, y)) return null;
+  const compatible = [...slots].filter(([, slot]) => slot.part === part);
+  const empty = preferEmpty ? compatible.filter(([key]) => !parts.has(key)) : [];
   let nearest = null;
   let bestDistance = Infinity;
-  for (const [key, slot] of slots) {
-    if (slot.part !== part) continue;
+  for (const [key, slot] of empty.length ? empty : compatible) {
     const box = slot.button.getBoundingClientRect();
-    const dx = (x - box.left - box.width / 2) / (box.width / 2 + 22);
-    const dy = (y - box.top - box.height / 2) / (box.height / 2 + 22);
+    const dx = x - box.left - box.width / 2;
+    const dy = y - box.top - box.height / 2;
     const distance = dx * dx + dy * dy;
-    if (distance <= 1 && distance < bestDistance) {
+    if (distance < bestDistance) {
       nearest = key;
       bestDistance = distance;
     }
@@ -229,14 +260,14 @@ function dropTarget(part, x, y) {
 
 function endDrag(event) {
   if (event.pointerId !== activeDrag?.pointerId) return;
-  const {part, animal, button, moved, origin, scrolling} = activeDrag;
+  const {part, animal, button, moved, origin} = activeDrag;
   activeDrag = null;
-  if (!moved && !scrolling) return;
+  if (!moved) return;
   ghost.hidden = true;
   if (event.type === "pointerup") {
     draggedButton = button;
-    if (!moved && !containsPoint(board, event.clientX, event.clientY)) return;
-    if (origin && chest.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+    const overChest = chest.contains(document.elementFromPoint(event.clientX, event.clientY));
+    if (origin && overChest) {
       parts.delete(origin);
       selectTile(null);
       board.classList.remove("celebrate");
@@ -245,7 +276,7 @@ function endDrag(event) {
       announcement.textContent = pieceLabel(animal, slots.get(origin).label) + " returned to the chest";
       return;
     }
-    const key = dropTarget(part, event.clientX, event.clientY);
+    const key = overChest ? null : dropTarget(part, event.clientX, event.clientY, !origin);
     if (key) {
       place(key, animal);
       return;
