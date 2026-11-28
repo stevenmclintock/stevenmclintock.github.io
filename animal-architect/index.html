@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9e7d8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Animal Architect</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/jungle-icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/jungle-icon-32.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <section id="stage" aria-label="Build your animal">
+      <div id="board"><span id="laid-egg" aria-hidden="true"></span></div>
+      <div id="play-controls">
+        <button id="mute" class="glass-button" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute audio">
+          <img src="assets/audio-on.svg" alt="">
+        </button>
+        <div id="scene-picker">
+          <button id="scene" class="glass-button" type="button" aria-label="Choose a world" aria-expanded="false" aria-controls="scene-options" title="Choose a world">
+            <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#202824" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.4"/><path d="m4 8 3 .2 2-2 3 .4 1.2 2.9-2.7 1.1-1.1 2.2 2.3 1.3v3.1l-1.5 2.5M15.5 3.5l-.6 3.1 2 2.4 3.5.5M20.2 15l-3.6-1.3-1.7 2 1.3 3.7"/></svg>
+          </button>
+          <div id="scene-options" role="group" aria-label="Worlds" inert></div>
+        </div>
+        <button id="lay-egg" class="glass-button" type="button" aria-label="Lay an egg" title="Lay an egg" disabled>
+          <img src="assets/egg.svg" alt="">
+        </button>
+        <button id="reset" class="glass-button" type="button" aria-label="Start over" title="Start over" disabled>
+          <img src="assets/trash.svg" alt="">
+        </button>
+      </div>
+      <section id="chest" aria-label="Treasure chest" aria-describedby="chest-help">
+        <span id="chest-help" class="sr">Use the part symbols or the scrollbar to browse. Drag a piece from the chest onto the outline, or tap a piece and then its place. Drag a placed piece back to the chest to remove it.</span>
+        <div id="part-shortcuts" role="group" aria-label="Jump to animal parts"></div>
+        <input id="tray-scroll" type="range" min="0" max="100" step="any" value="0" aria-label="Scroll animal pieces" aria-controls="tray">
+        <div id="tray" aria-label="Animal pieces"></div>
+      </section>
+      <aside id="tutorial" aria-label="How to play" hidden>
+        <div id="tutorial-demo" aria-hidden="true"></div>
+        <p id="tutorial-tip" aria-live="polite"></p>
+        <div class="tutorial-actions">
+          <button id="skip-tutorial" class="glass-button" type="button">Skip</button>
+          <button id="next-tip" class="glass-button" type="button">Next</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <dialog id="welcome" aria-labelledby="game-title" aria-describedby="welcome-description">
+    <div class="welcome-content">
+      <div class="welcome-copy">
+        <h1 id="game-title">
+          <span class="sr">Animal Architect</span>
+          <span class="logo-word" aria-hidden="true"><span>A</span><span>n</span><span>i</span><span>m</span><span>a</span><span>l</span></span>
+          <span class="logo-word" aria-hidden="true"><span>A</span><span>r</span><span>c</span><span>h</span><span>i</span><span>t</span><span>e</span><span>c</span><span>t</span></span>
+        </h1>
+        <p id="welcome-description">Mix and match animal pieces to build your own wild creature!</p>
+      </div>
+      <div id="welcome-animal" aria-hidden="true"></div>
+      <button id="start" type="button" autofocus>Get started!</button>
+    </div>
+  </dialog>
+  <audio id="game-music" src="assets/game-music.mp3" preload="auto" loop></audio>
+  <div id="announcement" class="sr" role="status"></div>
+  <div id="drag" hidden></div>
+</body>
+</html>

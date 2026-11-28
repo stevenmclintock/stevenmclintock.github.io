@@ -1,10 +1,10 @@
 importScripts("./catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v42";
+const cacheName = cachePrefix + "v60";
 const files = [
   "./", "index.html", "style.css", "catalog.js", "game.js", "manifest.webmanifest",
-  "assets/chest.png", "assets/trash.svg", "assets/chest-clasp.png",
+  "assets/chest.png", "assets/trash.svg", "assets/egg.svg", "assets/start-sign.svg", "assets/audio-on.svg", "assets/audio-off.svg", "assets/scroll-track.svg", "assets/game-music.mp3", "assets/chest-clasp.png",
   ...scenes.flatMap(scene => [sceneImage(scene), sceneIcon(scene)]),
   ...[32, 180, 192, 512].map(size => "assets/jungle-icon-" + size + ".png"),
   ...trayKinds.flatMap(part => animalsForPart(part).map(animal => animalAsset(animal, part))),
@@ -33,5 +33,25 @@ self.addEventListener("fetch", event => {
 
 async function cachedResponse(request, navigation) {
   const cache = await caches.open(cacheName);
-  return (await cache.match(navigation ? "./" : request)) ?? fetch(request);
+  const cached = await cache.match(navigation ? "./" : request);
+  if (!cached) return fetch(request);
+  const range = request.headers.get("range");
+  if (!range || !request.url.endsWith("/assets/game-music.mp3")) return cached;
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (!match || (!match[1] && !match[2])) return fetch(request);
+  const media = await cached.arrayBuffer();
+  const start = match[1] ? Number(match[1]) : Math.max(0, media.byteLength - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), media.byteLength - 1) : media.byteLength - 1;
+  if (start > end) {
+    return new Response(null, {status: 416, headers: {"Content-Range": "bytes */" + media.byteLength}});
+  }
+  return new Response(media.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Content-Type": "audio/mpeg",
+      "Content-Range": "bytes " + start + "-" + end + "/" + media.byteLength,
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes",
+    },
+  });
 }

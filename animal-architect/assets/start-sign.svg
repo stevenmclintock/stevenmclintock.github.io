@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 78">
+  <defs>
+    <linearGradient id="wood" x2=".1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#dd9a55"/><stop offset=".48" stop-color="#b76d33"/><stop offset="1" stop-color="#8c471f"/>
+    </linearGradient>
+    <path id="plank" d="m8 13 158 1 1-10 65 35-64 35-1-10L9 67l-4-15 5-6-5-8z"/>
+    <clipPath id="edge"><use href="#plank"/></clipPath>
+  </defs>
+  <use href="#plank" fill="url(#wood)" stroke="#512414" stroke-width="4" stroke-linejoin="round"/>
+  <g clip-path="url(#edge)" fill="none" stroke-linecap="round">
+    <path d="M4 17c54-5 89 4 163 2m13-7 51 29M10 35c63-11 101 9 172-8m-176 5c56-8 75 1 113-1M4 60c45-5 101-2 160-6m-84 10 91-4" stroke="#f5be75" stroke-width="2" opacity=".5"/>
+    <path d="M4 25c54-6 83 4 129 0m-129 24c43-8 82 6 122-1s61-6 96-15M3 63c59-12 110 8 165-4l48-20" stroke="#552916" stroke-width="2" opacity=".37"/>
+    <path d="M181 44c15-13 31-7 14 0-14 6-22 6-14 0Z" stroke="#6d351d" stroke-width="2" opacity=".48"/>
+  </g>
+  <g fill="#553123" stroke="#edb875">
+    <circle cx="18" cy="25" r="3"/><circle cx="18" cy="55" r="3"/>
+  </g>
+</svg>

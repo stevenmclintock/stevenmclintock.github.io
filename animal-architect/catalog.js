@@ -13,6 +13,10 @@ const collections = [
     ]
   ],
   [
+    "Farm",
+    ["cow", "sheep", "pig", "chicken"]
+  ],
+  [
     "Ocean",
     [
       "dolphin",
@@ -22,6 +26,10 @@ const collections = [
       "clownfish",
       "seahorse"
     ]
+  ],
+  [
+    "Arctic",
+    ["polar-bear"]
   ],
   [
     "Insects",
@@ -62,6 +70,6 @@ const animalNames = collections.flatMap(([, animals]) => animals);
 const omittedParts = {clownfish: ["leg"]};
 const animalsForPart = part => animalNames.filter(animal => !omittedParts[animal]?.includes(part));
 const animalAsset = (animal, part) => "assets/animals/" + animal + "-" + part + ".png";
-const scenes = ["jungle", "ocean", "clouds", "arctic"];
+const scenes = ["jungle", "ocean", "clouds", "arctic", "farm"];
 const sceneImage = scene => "assets/" + scene + ".jpg";
 const sceneIcon = scene => "assets/scene-" + scene + ".svg";
