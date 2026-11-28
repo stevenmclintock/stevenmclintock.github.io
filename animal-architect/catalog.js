@@ -65,7 +65,7 @@ const collections = [
     ]
   ]
 ];
-const trayKinds = ["head", "body", "leg", "tail"];
+const trayKinds = ["head", "body", "tail", "leg"];
 const animalNames = collections.flatMap(([, animals]) => animals);
 const omittedParts = {clownfish: ["leg"]};
 const animalsForPart = part => animalNames.filter(animal => !omittedParts[animal]?.includes(part));

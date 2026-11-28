@@ -1,6 +1,6 @@
 # Animal Architect
 
-When adding animals to the treasure chest, keep one scrollable tray ordered by body part across the entire catalog. Show all heads first, then all bodies, then all reusable legs or feet, then all tails. Start each part group on a new row, even when the preceding group does not fill its last row. Keep the groups in this order and insert each new animal's pieces into their matching groups. Place farm animals immediately after jungle animals in each part group.
+When adding animals to the treasure chest, keep one scrollable tray ordered by body part across the entire catalog. Show all heads first, then all bodies, then all tails, then all reusable legs or feet. Start each part group on a new row, even when the preceding group does not fill its last row. Keep the groups in this order and insert each new animal's pieces into their matching groups. Place farm animals immediately after jungle animals in each part group.
 
 Always call the selectable backgrounds “worlds” in player-facing text, including tooltips, accessible labels, and tutorial steps.
 
@@ -12,4 +12,4 @@ Show the welcome splash screen every time the game opens. Call music playback di
 
 Add a tutorial step for every new button in the main control row alongside the mute, globe, egg, and trash controls.
 
-Show the tutorial at most once per browser during normal play, even if it is skipped or left unfinished. Honor existing tutorial progress and keep stored keys stable. During development and review, use `?tutorial=preview` to replay the current tutorial after Get started! without changing normal-play tutorial progress.
+Require new players to finish the full tutorial before enabling gameplay. Resume an unfinished tutorial at its current step and do not repeat it after completion. Honor existing tutorial completion and keep stored keys stable. During development and review, use `?tutorial=preview` to replay the current tutorial after Get started! without changing normal-play tutorial progress.

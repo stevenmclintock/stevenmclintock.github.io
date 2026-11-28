@@ -38,7 +38,8 @@ const ghost = document.querySelector("#drag");
 const announcement = document.querySelector("#announcement");
 const reset = document.querySelector("#reset");
 const layEgg = document.querySelector("#lay-egg");
-const laidEgg = document.querySelector("#laid-egg");
+const effects = document.querySelector("#effects");
+const playControls = document.querySelector("#play-controls");
 const sceneButton = document.querySelector("#scene");
 const sceneOptions = document.querySelector("#scene-options");
 const parts = new Map();
@@ -51,8 +52,7 @@ let draggedButton = null;
 let audio;
 let effectsGain;
 let gallopSounds = [];
-let eggDrop;
-let eggSounds = [];
+const activeEffects = new Map();
 
 function setScenePicker(open) {
   sceneButton.setAttribute("aria-expanded", String(open));
@@ -136,7 +136,6 @@ function animalIsComplete() {
 function drawBoard() {
   reset.disabled = parts.size === 0;
   layEgg.disabled = !animalIsComplete();
-  if (layEgg.disabled) stopEggDrop();
   const world = stage.dataset.scene ?? "jungle";
   for (const [key, slot] of slots) {
     const animal = parts.get(key);
@@ -167,9 +166,7 @@ function place(key, animal, origin = null) {
   drawBoard();
   playSound("snap");
   const nextPart = trayKinds[trayKinds.indexOf(part) + 1];
-  if (nextPart && (part !== "leg" || (parts.has("front") && parts.has("back")))) {
-    showTrayPart(nextPart);
-  }
+  if (nextPart) showTrayPart(nextPart);
 
   announcement.textContent = pieceLabel(animal, label) + " placed";
   if (!animalIsComplete()) return;
@@ -295,7 +292,7 @@ const ghostImage = makeImage();
 ghost.append(ghostImage);
 
 function beginDrag(event, part, animal, origin = null) {
-  if (activeDrag || !event.isPrimary || event.button !== 0) return;
+  if (board.inert || activeDrag || !event.isPrimary || event.button !== 0) return;
   const {pointerId, clientX, clientY, currentTarget: button} = event;
   button.setPointerCapture(pointerId);
   activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, moved: false};
@@ -394,6 +391,12 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
 }
 
 function resetAnimal(message) {
+  for (const [element, {animation, sounds}] of activeEffects) {
+    animation.cancel();
+    for (const note of sounds) note.stop();
+    element.remove();
+  }
+  activeEffects.clear();
   parts.clear();
   activeDrag = null;
   ghost.hidden = true;
@@ -406,36 +409,73 @@ function resetAnimal(message) {
   announcement.textContent = message;
 }
 
-reset.onclick = () => resetAnimal("Playboard cleared");
-
-function stopEggDrop() {
-  eggDrop?.cancel();
-  eggDrop = null;
-  for (const note of eggSounds) note.stop();
-  eggSounds = [];
+function animateEffect(element, frames, timing, sounds = []) {
+  effects.append(element);
+  const animation = element.animate(frames, timing);
+  activeEffects.set(element, {animation, sounds});
+  const release = () => {
+    if (activeEffects.delete(element)) element.remove();
+  };
+  animation.addEventListener("finish", release, {once: true});
+  animation.addEventListener("cancel", release, {once: true});
 }
+
+reset.onclick = () => {
+  const returns = [];
+  const stageBounds = stage.getBoundingClientRect();
+  if (!reducedMotion.matches) {
+    for (const [key, animal] of parts) {
+      const {image, part} = slots.get(key);
+      const {left, top, width, height} = image.getBoundingClientRect();
+      const piece = makeImage();
+      piece.src = animalAsset(animal, part);
+      piece.className = "returning-piece";
+      Object.assign(piece.style, {
+        left: left - stageBounds.left + "px", top: top - stageBounds.top + "px",
+        width: width + "px", height: height + "px",
+      });
+      returns.push({piece, x: left + width / 2, y: top + height / 2});
+    }
+  }
+  resetAnimal("Playboard cleared");
+
+  const target = tray.getBoundingClientRect();
+  for (const [index, {piece, x, y}] of returns.entries()) {
+    const dx = target.left + target.width * .42 - x;
+    const dy = target.top + Math.min(45, target.height / 2) - y;
+    animateEffect(piece, [
+      {transform: "scale(1)", opacity: 1},
+      {transform: `translate(${dx}px, ${dy}px) scale(.14)`, opacity: 0},
+    ], {duration: 480, delay: index * 42, easing: "cubic-bezier(.32, .05, .7, .85)", fill: "backwards"});
+  }
+};
 
 layEgg.onclick = () => {
   if (layEgg.disabled) return;
   stopCelebration();
-  stopEggDrop();
-  const duration = 820;
-  const impact = reducedMotion.matches ? 0 : .37;
-  const landed = "translate(8px, var(--egg-fall)) rotate(16deg)";
-  const frames = reducedMotion.matches ? [
-    {transform: landed, opacity: 1},
-    {transform: landed, opacity: 1, offset: .75},
-    {transform: landed, opacity: 0},
+  const stageBounds = stage.getBoundingClientRect();
+  const boardBounds = board.getBoundingClientRect();
+  const left = boardBounds.left - stageBounds.left + boardBounds.width * .7;
+  const top = boardBounds.top - stageBounds.top + boardBounds.height * .55;
+  const egg = document.createElement("span");
+  egg.className = "laid-egg";
+  egg.style.left = left + "px";
+  egg.style.top = top + "px";
+
+  const duration = 740;
+  const reduced = reducedMotion.matches;
+  const impact = reduced ? 0 : .35;
+  const fall = stageBounds.height - top + 80;
+  const frames = reduced ? [
+    {opacity: 1},
+    {opacity: 1, offset: .75},
+    {opacity: 0},
   ] : [
-    {transform: "translate(0, 0) rotate(-12deg) scale(.55)", opacity: 0, easing: "ease-in"},
-    {transform: landed, opacity: 1, offset: impact, easing: "ease-out"},
-    {transform: "translate(10px, calc(var(--egg-fall) - 7px)) rotate(21deg)", opacity: 1, offset: .53},
-    {transform: landed, opacity: 1, offset: .72},
-    {transform: landed, opacity: 1, offset: .82},
-    {transform: landed, opacity: 0},
+    {transform: "rotate(-10deg) scale(.85)", opacity: 0},
+    {transform: "translateY(10px) rotate(0deg)", opacity: 1, offset: .14, easing: "ease-in"},
+    {transform: `translate(10px, ${fall}px) rotate(30deg)`, opacity: 1},
   ];
-  eggDrop = laidEgg.animate(frames, duration);
-  eggSounds = playSound("egg", duration * impact / 1000);
+  animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
   announcement.textContent = "Your animal laid an egg!";
 };
 
@@ -550,20 +590,41 @@ const tutorial = document.querySelector("#tutorial");
 const tip = document.querySelector("#tutorial-tip");
 const demo = document.querySelector("#tutorial-demo");
 const nextTip = document.querySelector("#next-tip");
+const spotlight = document.querySelector("#tutorial-spotlight");
 const tips = [
-  "Drag a piece from the chest onto the animal outline.",
-  "Tap a head, body, leg or tail icon to jump to those pieces.",
-  "Slide the gold handle up or down to browse the chest.",
-  "Tap the globe to choose a new world for your animal.",
-  "Tap the trash can to clear your animal and start again.",
-  "Tap the speaker to turn music and sounds off or back on.",
-  "Finish your animal, then tap the egg to make it lay one!",
+  {name: "drag", target: board, text: "Drag a piece from the chest onto the animal outline."},
+  {name: "shortcuts", target: partShortcuts, text: "Tap a head, body, tail or leg icon to jump to those pieces."},
+  {name: "scroll", target: trayScroll, text: "Slide the gold handle up or down to browse the chest."},
+  {name: "scene", target: sceneButton, text: "Tap the globe to choose a new world for your animal."},
+  {name: "reset", target: reset, text: "Tap the trash can to return all the pieces to the chest."},
+  {name: "mute", target: mute, text: "Tap the speaker to turn music and sounds off or back on."},
+  {name: "egg", target: layEgg, text: "Finish your animal, then tap the egg to make it lay one!"},
 ];
-const tipNames = ["drag", "shortcuts", "scroll", "scene", "reset", "mute", "egg"];
 let tipIndex = 0;
+const tutorialKey = "animal-architect-tutorial-seen";
+const tutorialStepKey = "animal-architect-tutorial-step";
+const previewTutorial = new URLSearchParams(location.search).get("tutorial") === "preview";
+
+function updateSpotlight() {
+  if (tutorial.hidden) return;
+  const {name, target} = tips[tipIndex];
+  const bounds = target.getBoundingClientRect();
+  const stageBounds = stage.getBoundingClientRect();
+  const padding = 5;
+  const insetX = name === "drag" ? bounds.width * .15 : 0;
+  const insetY = name === "drag" ? bounds.height * .18 : 0;
+  Object.assign(spotlight.style, {
+    left: bounds.left - stageBounds.left + insetX - padding + "px",
+    top: bounds.top - stageBounds.top + insetY - padding + "px",
+    width: bounds.width - 2 * insetX + 2 * padding + "px",
+    height: bounds.height - 2 * insetY + 2 * padding + "px",
+  });
+}
+
+window.addEventListener("resize", updateSpotlight);
 
 function showTip() {
-  const name = tipNames[tipIndex];
+  const {name, text} = tips[tipIndex];
   stage.dataset.tip = name;
   demo.replaceChildren();
   if (name === "drag") {
@@ -585,32 +646,37 @@ function showTip() {
     icon.src = tipIcons[name];
     demo.append(icon);
   }
-  tip.textContent = tips[tipIndex];
+  tip.textContent = text;
+  updateSpotlight();
   nextTip.textContent = tipIndex === tips.length - 1 ? "Let's play!" : "Next";
 }
 
-function endTutorial() {
-  tutorial.hidden = true;
-  delete stage.dataset.tip;
-  tray.querySelector(".tile").focus({preventScroll: true});
+function setTutorialActive(active) {
+  tutorial.hidden = spotlight.hidden = !active;
+  board.inert = chest.inert = playControls.inert = active;
 }
 
-document.querySelector("#skip-tutorial").onclick = endTutorial;
 nextTip.onclick = () => {
-  if (++tipIndex === tips.length) endTutorial();
-  else showTip();
+  if (++tipIndex === tips.length) {
+    if (!previewTutorial) savePreference(tutorialKey, "seen");
+    setTutorialActive(false);
+    delete stage.dataset.tip;
+    tray.querySelector(".tile").focus({preventScroll: true});
+  } else {
+    if (!previewTutorial) savePreference(tutorialStepKey, String(tipIndex));
+    showTip();
+  }
 };
-const tutorialKey = "animal-architect-tutorial-seen";
-const previewTutorial = new URLSearchParams(location.search).get("tutorial") === "preview";
 
 function showTutorial() {
   if (!previewTutorial) {
-    const tutorialSeen = [tutorialKey, "animal-architect-tutorial", "animal-architect-tutorial-v2"]
+    const alreadySeen = [tutorialKey, "animal-architect-tutorial", "animal-architect-tutorial-v2"]
       .some(key => readPreference(key) === "seen");
-    if (tutorialSeen) return;
-    savePreference(tutorialKey, "seen");
+    if (alreadySeen) return;
+    const savedStep = Number(readPreference(tutorialStepKey));
+    if (Number.isInteger(savedStep) && savedStep >= 0 && savedStep < tips.length) tipIndex = savedStep;
   }
-  tutorial.hidden = false;
+  setTutorialActive(true);
   showTip();
   nextTip.focus({preventScroll: true});
 }

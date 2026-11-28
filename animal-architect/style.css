@@ -11,6 +11,8 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   --edge: 10px;
   --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
   --control-size: clamp(58px, 6vw, 77px);
+  --control-gap: clamp(13px, 2vw, 24px);
+  --control-pitch: calc(var(--control-size) + var(--control-gap));
   --controls-bottom: max(10px, env(safe-area-inset-bottom));
 
   position: relative; height: 100%; overflow: hidden;
@@ -23,7 +25,7 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 #play-controls {
   position: absolute; bottom: var(--controls-bottom);
   left: var(--play-center); translate: -50% 0;
-  z-index: 10; display: flex; gap: 8px;
+  z-index: 10; display: flex; gap: var(--control-gap);
 }
 #play-controls button {
   display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
@@ -48,7 +50,7 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 #scene-options button {
   --stack-row: var(--grid-row);
   --stack-column: var(--grid-column);
-  position: absolute; top: 50%; left: 50%; width: 46px;
+  position: absolute; top: 50%; left: 50%;
   translate: -50% -50%;
   transform: scale(.5);
   opacity: 0;
@@ -56,8 +58,8 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   transition: transform .24s ease-in, opacity .18s ease-in, scale .16s;
 }
 #scene[aria-expanded="true"] + #scene-options button {
-  transform: translate(calc(52px * var(--stack-column)),
-    calc(-1 * (var(--control-size) / 2 + 29px + 52px * var(--stack-row)))) scale(1);
+  transform: translate(calc(var(--control-pitch) * var(--stack-column)),
+    calc(-1 * var(--control-pitch) * (1 + var(--stack-row)))) scale(1);
   opacity: 1;
   pointer-events: auto;
   transition: transform .32s cubic-bezier(.2, .8, .34, 1.25) var(--reveal-delay),
@@ -87,14 +89,14 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   translate: 17% 0;
 }
 .slot.tail[data-animal="chicken"] img { translate: 8% 0; }
-#laid-egg {
-  --egg-fall: clamp(27px, 10dvh, 75px);
-  position: absolute; z-index: 0; left: 70%; top: 55%;
-  width: clamp(16px, 5%, 34px); aspect-ratio: 4 / 5;
+#effects { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+.laid-egg {
+  position: absolute; width: clamp(28px, 7vw, 64px); aspect-ratio: 4 / 5;
   border-radius: 52% 52% 48% 48% / 64% 64% 36% 36%;
   background: radial-gradient(at 34% 28%, #fffdf4, #f6dfaf 65%, #cca679);
-  box-shadow: 0 2px 4px #3f352050; opacity: 0; pointer-events: none;
+  box-shadow: 0 2px 4px #3f352050;
 }
+.returning-piece { position: absolute; object-fit: contain; }
 .slot.target { filter: drop-shadow(0 0 4px #fff6ba) drop-shadow(0 0 6px #fff6ba); }
 .slot.empty.target img { opacity: .42; }
 #chest {
@@ -274,11 +276,16 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   color: #fff6db; text-shadow: 0 2px 1px #4d210e;
   font-size: 1.45rem; font-weight: 850; touch-action: manipulation;
 }
-#start:focus-visible { outline-offset: 0; }
+#start:focus-visible { outline: none; }
 #start:active { scale: .96; }
 @keyframes sway-sign {
   0%, 100% { rotate: -4deg; }
   50% { rotate: 3deg; }
+}
+#tutorial-spotlight {
+  position: absolute; z-index: 11; border-radius: 12px; pointer-events: none;
+  outline: 2px solid #fff2a3;
+  box-shadow: 0 0 0 200vmax #17211dbe;
 }
 #tutorial {
   position: absolute; z-index: 12; top: max(10px, env(safe-area-inset-top));
@@ -288,6 +295,9 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   display: grid; grid-template-columns: 66px 1fr; align-items: center; gap: 4px 8px;
 }
 #tutorial[hidden] { display: none; }
+.tutorial-intro {
+  grid-column: 1 / -1; margin: 0 0 3px; color: #345143; font-size: .875rem; font-weight: 750;
+}
 #tutorial-tip { margin: 0; line-height: 1.25; font-weight: 650; }
 .tutorial-actions { grid-column: 2; display: flex; justify-content: flex-end; gap: 6px; }
 .tutorial-actions button {
@@ -309,12 +319,8 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   position: absolute; content: ""; width: 10px; height: 90%; border-radius: 9px; background: #875837;
 }
 [data-tip="scroll"] #tutorial-demo img { width: 29px; z-index: 1; animation: show-scroll 1.8s ease-in-out infinite alternate; }
-[data-tip="shortcuts"] #part-shortcuts, [data-tip="scroll"] #tray-scroll {
-  outline: 2px solid #fff2a3; outline-offset: 2px; border-radius: 10px;
-}
 [data-tip="reset"] #tutorial-demo img, [data-tip="mute"] #tutorial-demo img, [data-tip="egg"] #tutorial-demo img { width: 32px; }
 [data-tip="scene"] #tutorial-demo svg { width: 32px; height: 32px; }
-[data-tip="scene"] #scene, [data-tip="reset"] #reset, [data-tip="mute"] #mute, [data-tip="egg"] #lay-egg { outline: 2px solid #fff2a3; outline-offset: 2px; }
 @keyframes show-drag {
   0%, 15% { transform: translateX(0); }
   65%, 85% { transform: translateX(-27px); }
@@ -330,7 +336,7 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 @media (orientation: landscape) and (max-height: 450px) {
   #stage { --control-size: 46px; }
 }
-@media (orientation: portrait) and (max-width: 600px) and (max-height: 420px),
+@media (orientation: portrait) and (max-width: 600px) and (max-height: 520px),
        (orientation: landscape) and (max-height: 215px) {
   #scene-options button {
     --stack-row: var(--short-row);

@@ -17,7 +17,8 @@
 <body>
   <main>
     <section id="stage" aria-label="Build your animal">
-      <div id="board"><span id="laid-egg" aria-hidden="true"></span></div>
+      <div id="board"></div>
+      <div id="effects" aria-hidden="true"></div>
       <div id="play-controls">
         <button id="mute" class="glass-button" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute audio">
           <img src="assets/audio-on.svg" alt="">
@@ -41,11 +42,12 @@
         <input id="tray-scroll" type="range" min="0" max="100" step="any" value="0" aria-label="Scroll animal pieces" aria-controls="tray">
         <div id="tray" aria-label="Animal pieces"></div>
       </section>
+      <div id="tutorial-spotlight" aria-hidden="true" hidden></div>
       <aside id="tutorial" aria-label="How to play" hidden>
+        <p class="tutorial-intro">Finish the tutorial to start playing.</p>
         <div id="tutorial-demo" aria-hidden="true"></div>
         <p id="tutorial-tip" aria-live="polite"></p>
         <div class="tutorial-actions">
-          <button id="skip-tutorial" class="glass-button" type="button">Skip</button>
           <button id="next-tip" class="glass-button" type="button">Next</button>
         </div>
       </aside>
