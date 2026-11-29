@@ -13,3 +13,9 @@ Show the welcome splash screen every time the game opens. Call music playback di
 Add a tutorial step for every new button in the main control row alongside the mute, globe, egg, and trash controls.
 
 Require new players to finish the full tutorial before enabling gameplay. Resume an unfinished tutorial at its current step and do not repeat it after completion. Honor existing tutorial completion and keep stored keys stable. During development and review, use `?tutorial=preview` to replay the current tutorial after Get started! without changing normal-play tutorial progress.
+
+Enable Google Analytics (G-HD39GMR9RV) only on the top-level production URL https://mclintock.dev/animal-architect, including the trailing-slash form of the same route. Never load the tag on Codex or ChatGPT Sites, preview URLs, other paths, or other origins. Keep the production URL check before creating the tag or making an Analytics request.
+
+Use consistent animal outline styling across worlds. When an outline is hard to see against detailed scenery, soften the world artwork or its overlay using the shared background styling.
+
+Account for portrait and landscape layouts on small and large screens in every gameplay and interface change. Keep the code tidy by reusing shared logic and styles and removing duplicates.

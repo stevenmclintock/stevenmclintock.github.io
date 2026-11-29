@@ -17,6 +17,7 @@ const soundNotes = {
     [355, 147, .10, .30, .085, "triangle"],
     [275, 106, .12, .24, .185, "triangle"],
   ]).flat(),
+  glide: [[260, 400, .35, .045, .64], [330, 220, .42, .05, .62], [230, 310, .42, .04]],
   egg: [[610, 275, .13, .15, .09, "triangle"], [225, 570, .19, .17, .16, "triangle"], [175, 95, .14, .13]],
   lift: [[480, 720, .09]],
   snap: [[680, 340, .1]],
@@ -47,6 +48,7 @@ const slots = new Map();
 const shortcutGroups = [];
 
 let selectedTile = null;
+let suggestedTile = null;
 let activeDrag = null;
 let draggedButton = null;
 let audio;
@@ -60,10 +62,9 @@ function setScenePicker(open) {
   if (!open && sceneOptions.contains(document.activeElement)) sceneButton.focus();
 }
 
-const worldOutlines = {jungle: "monkey", ocean: "clownfish", clouds: "macaw", arctic: "polar-bear", farm: "cow"};
-const worldLabels = {jungle: "Jungle", ocean: "Ocean", clouds: "Sky", arctic: "Arctic", farm: "Farmyard"};
 for (const [index, scene] of scenes.entries()) {
-  const option = makeButton(worldLabels[scene] + " world");
+  const {label} = worlds[scene];
+  const option = makeButton(label + " world");
   const icon = makeImage();
   icon.src = sceneIcon(scene);
   option.className = "glass-button";
@@ -79,7 +80,7 @@ for (const [index, scene] of scenes.entries()) {
     stage.style.setProperty("--scene-image", 'url("' + sceneImage(scene) + '")');
     setScenePicker(false);
     for (const button of sceneOptions.children) button.disabled = button === option;
-    resetAnimal(worldLabels[scene] + " world. Playboard cleared.");
+    resetAnimal(label + " world. Playboard cleared.");
   };
   sceneOptions.append(option);
 }
@@ -136,12 +137,12 @@ function animalIsComplete() {
 function drawBoard() {
   reset.disabled = parts.size === 0;
   layEgg.disabled = !animalIsComplete();
-  const world = stage.dataset.scene ?? "jungle";
+  const world = worlds[stage.dataset.scene ?? "jungle"];
   for (const [key, slot] of slots) {
     const animal = parts.get(key);
     slot.button.classList.toggle("empty", !animal);
     slot.button.setAttribute("aria-label", animal ? pieceLabel(animal, slot.label) : "Place " + slot.label);
-    const outline = world === "ocean" && slot.part === "leg" ? "shark" : worldOutlines[world];
+    const outline = slot.part === "leg" ? world.legOutline ?? world.outline : world.outline;
     const visibleAnimal = animal ?? outline;
     slot.button.dataset.animal = visibleAnimal;
     const src = animalAsset(visibleAnimal, slot.part);
@@ -150,7 +151,7 @@ function drawBoard() {
 }
 
 function place(key, animal, origin = null) {
-  if (key === origin) {
+  if (board.classList.contains("gallop") || key === origin) {
     highlightTargets();
     return;
   }
@@ -166,7 +167,7 @@ function place(key, animal, origin = null) {
   drawBoard();
   playSound("snap");
   const nextPart = trayKinds[trayKinds.indexOf(part) + 1];
-  if (nextPart) showTrayPart(nextPart);
+  if (!suggestMatchingPiece() && nextPart) showTrayPart(nextPart);
 
   announcement.textContent = pieceLabel(animal, label) + " placed";
   if (!animalIsComplete()) return;
@@ -184,8 +185,10 @@ function startGallop() {
   const bounds = board.getBoundingClientRect();
   board.style.setProperty("--exit-left", -bounds.right + "px");
   board.style.setProperty("--enter-right", stage.clientWidth - bounds.left + "px");
+  const glide = worlds[stage.dataset.scene ?? "jungle"].glide;
+  board.classList.toggle("glide", Boolean(glide));
   board.classList.add("gallop");
-  gallopSounds = playSound("gallop");
+  gallopSounds = playSound(glide ? "glide" : "gallop");
 }
 
 board.addEventListener("animationend", event => {
@@ -198,7 +201,7 @@ board.addEventListener("animationend", event => {
 });
 
 function stopCelebration() {
-  board.classList.remove("celebrate", "gallop");
+  board.classList.remove("celebrate", "gallop", "glide");
   for (const note of gallopSounds) note.stop();
   gallopSounds = [];
 }
@@ -256,10 +259,47 @@ for (const part of trayKinds) {
   shortcutGroups.push({group, shortcut});
 }
 
-function showTrayPart(part) {
-  const {group} = shortcutGroups[trayKinds.indexOf(part)];
-  const top = tray.scrollTop + group.getBoundingClientRect().top - tray.getBoundingClientRect().top;
+function setSuggestedTile(tile) {
+  if (tile === suggestedTile) return;
+  suggestedTile?.classList.remove("suggested");
+  suggestedTile = tile;
+  suggestedTile?.classList.add("suggested");
+}
+
+function suggestMatchingPiece(reveal = true) {
+  const counts = new Map();
+  const missingParts = new Set();
+  for (const [key, {part}] of slots) {
+    const animal = parts.get(key);
+    if (animal) counts.set(animal, (counts.get(animal) ?? 0) + 1);
+    else missingParts.add(part);
+  }
+
+  const [leader, runnerUp] = [...counts].sort((a, b) => b[1] - a[1]);
+  let tile = null;
+  if (leader && leader[1] !== runnerUp?.[1]) {
+    const [animal] = leader;
+    const nextPart = trayKinds.find(part =>
+      missingParts.has(part) && animalsForPart(part).includes(animal));
+    if (nextPart) {
+      const {group} = shortcutGroups[trayKinds.indexOf(nextPart)];
+      tile = group.querySelector(`[data-animal="${animal}"]`);
+    }
+  }
+  setSuggestedTile(tile);
+  if (tile && reveal) scrollTrayTo(tile, true);
+  return Boolean(tile);
+}
+
+function scrollTrayTo(element, center = false) {
+  const bounds = element.getBoundingClientRect();
+  const offset = center ? (tray.clientHeight - bounds.height) / 2 : 0;
+  const top = tray.scrollTop + bounds.top - tray.getBoundingClientRect().top - offset;
   tray.scrollTo({top, behavior: reducedMotion.matches ? "instant" : "smooth"});
+}
+
+function showTrayPart(part) {
+  scrollTrayTo(shortcutGroups[trayKinds.indexOf(part)].group);
 }
 
 function scrollRange() {
@@ -292,7 +332,7 @@ const ghostImage = makeImage();
 ghost.append(ghostImage);
 
 function beginDrag(event, part, animal, origin = null) {
-  if (board.inert || activeDrag || !event.isPrimary || event.button !== 0) return;
+  if (board.inert || (origin && board.classList.contains("gallop")) || activeDrag || !event.isPrimary || event.button !== 0) return;
   const {pointerId, clientX, clientY, currentTarget: button} = event;
   button.setPointerCapture(pointerId);
   activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, moved: false};
@@ -300,7 +340,9 @@ function beginDrag(event, part, animal, origin = null) {
 
 stage.addEventListener("pointerdown", event => {
   if (event.isPrimary) draggedButton = null;
-  if (event.target.closest(".slot, .tile")) stopCelebration();
+  if (board.classList.contains("celebrate") && event.target.closest(".slot, .tile")) {
+    stopCelebration();
+  }
   prepareAudio();
 }, {capture: true, passive: true});
 
@@ -335,7 +377,8 @@ function containsPoint(element, x, y, padding = 0) {
 }
 
 function nearChest(x, y) {
-  return containsPoint(chest, x, y, 24);
+  const padding = Math.max(24, Math.min(48, stage.clientWidth * .075));
+  return containsPoint(chest, x, y, padding);
 }
 
 function dropTarget(part, x, y, preferEmpty) {
@@ -366,18 +409,19 @@ function endDrag(event) {
   chest.classList.remove("return-target");
   if (event.type === "pointerup") {
     draggedButton = button;
-    const overChest = chest.contains(document.elementFromPoint(event.clientX, event.clientY));
-    if (origin && overChest) {
+    const {clientX, clientY} = event;
+    if (origin && nearChest(clientX, clientY)) {
       parts.delete(origin);
       selectTile(null);
       stopCelebration();
       drawBoard();
+      suggestMatchingPiece(false);
       showTrayPart(part);
       playSound("return");
       announcement.textContent = pieceLabel(animal, slots.get(origin).label) + " returned to the chest";
       return;
     }
-    const key = overChest ? null : dropTarget(part, event.clientX, event.clientY, !origin);
+    const key = containsPoint(chest, clientX, clientY) ? null : dropTarget(part, clientX, clientY, !origin);
     if (key) {
       place(key, animal, origin);
       return;
@@ -398,6 +442,7 @@ function resetAnimal(message) {
   }
   activeEffects.clear();
   parts.clear();
+  setSuggestedTile(null);
   activeDrag = null;
   ghost.hidden = true;
   chest.classList.remove("return-target");
@@ -452,7 +497,6 @@ reset.onclick = () => {
 
 layEgg.onclick = () => {
   if (layEgg.disabled) return;
-  stopCelebration();
   const stageBounds = stage.getBoundingClientRect();
   const boardBounds = board.getBoundingClientRect();
   const left = boardBounds.left - stageBounds.left + boardBounds.width * .7;
@@ -466,14 +510,18 @@ layEgg.onclick = () => {
   const reduced = reducedMotion.matches;
   const impact = reduced ? 0 : .35;
   const fall = stageBounds.height - top + 80;
+  const direction = Math.random() < .5 ? -1 : 1;
+  const span = Math.max(0, direction < 0 ? left : stageBounds.width - left);
+  const drift = direction * span * (.68 + Math.random() * .22);
+  const spin = Math.round(Math.max(-75, Math.min(75, drift * .45)));
   const frames = reduced ? [
     {opacity: 1},
     {opacity: 1, offset: .75},
     {opacity: 0},
   ] : [
     {transform: "rotate(-10deg) scale(.85)", opacity: 0},
-    {transform: "translateY(10px) rotate(0deg)", opacity: 1, offset: .14, easing: "ease-in"},
-    {transform: `translate(10px, ${fall}px) rotate(30deg)`, opacity: 1},
+    {transform: `translate(${drift * .23}px, 10px) rotate(0deg)`, opacity: 1, offset: .14, easing: "ease-in"},
+    {transform: `translate(${drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 1},
   ];
   animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
   announcement.textContent = "Your animal laid an egg!";
@@ -595,10 +643,10 @@ const tips = [
   {name: "drag", target: board, text: "Drag a piece from the chest onto the animal outline."},
   {name: "shortcuts", target: partShortcuts, text: "Tap a head, body, tail or leg icon to jump to those pieces."},
   {name: "scroll", target: trayScroll, text: "Slide the gold handle up or down to browse the chest."},
-  {name: "scene", target: sceneButton, text: "Tap the globe to choose a new world for your animal."},
-  {name: "reset", target: reset, text: "Tap the trash can to return all the pieces to the chest."},
   {name: "mute", target: mute, text: "Tap the speaker to turn music and sounds off or back on."},
+  {name: "scene", target: sceneButton, text: "Tap the globe to choose a new world for your animal."},
   {name: "egg", target: layEgg, text: "Finish your animal, then tap the egg to make it lay one!"},
+  {name: "reset", target: reset, text: "Tap the trash can to return all the pieces to the chest."},
 ];
 let tipIndex = 0;
 const tutorialKey = "animal-architect-tutorial-seen";

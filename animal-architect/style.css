@@ -7,6 +7,7 @@ button:focus-visible { outline: 3px solid #fff1b7; outline-offset: 2px; }
 main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 #stage {
   --glass-tint: #dcecc6e6;
+  --scene-wash: linear-gradient(#f0efdc20, #f0efdc34);
   --chest-width: min(36vw, 510px);
   --edge: 10px;
   --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
@@ -16,12 +17,17 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   --controls-bottom: max(10px, env(safe-area-inset-bottom));
 
   position: relative; height: 100%; overflow: hidden;
-  background: linear-gradient(#f0efdc20, #f0efdc34), var(--scene-image, url("assets/jungle.jpg")) center 56% / cover, #dce3c7;
+  background: var(--scene-wash), var(--scene-image, url("assets/jungle.jpg")) center 56% / cover, #dce3c7;
 }
 #stage[data-scene="ocean"] { --glass-tint: #bdebe6e6; }
-#stage[data-scene="clouds"] { --glass-tint: #d4e3f9e6; }
+#stage[data-scene="clouds"] { --glass-tint: #d4e3f9e6; background-position: center bottom; }
 #stage[data-scene="arctic"] { --glass-tint: #dbeff8e6; }
 #stage[data-scene="farm"] { --glass-tint: #f4e3b6e6; }
+#stage[data-scene="dinosaur"] {
+  --glass-tint: #f2d4a8e6;
+  --scene-wash: linear-gradient(#f4efd653 8%, #f1ead3a6 46%, #eee4c682 100%);
+  background-position: center 24%;
+}
 #play-controls {
   position: absolute; bottom: var(--controls-bottom);
   left: var(--play-center); translate: -50% 0;
@@ -139,7 +145,7 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   touch-action: none;
 }
 #tray .part-group {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: clamp(48px, 9dvh, 90px); gap: 1px 2px;
 }
 #tray .part-group + .part-group { margin-top: clamp(18px, 4dvh, 34px); }
@@ -188,6 +194,15 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   30%, 65%, 90% { rotate: 5deg; transform: translateY(-9px); }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tile.suggested { background: #fff6bc9c; border-color: #fff0a5; }
+.tile.suggested img { animation: match-piece 1s ease-in-out infinite; }
+@keyframes match-piece {
+  0%, 100% { transform: scale(1); }
+  24% { transform: rotate(-9deg) scale(1.09); }
+  48% { transform: rotate(8deg) scale(1.13); }
+  72% { transform: rotate(-4deg) scale(1.06); }
+}
+
 @media (orientation: portrait) {
   #stage { --chest-width: 44vw; }
   #board { height: min(62%, 480px); }
@@ -196,6 +211,10 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
   #stage { --play-height: 48%; --play-center: 50%; --controls-bottom: calc(100% - var(--play-height) + 8px); }
+  #stage[data-scene="clouds"]::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: var(--play-height);
+    background: var(--scene-image) center bottom / cover; pointer-events: none;
+  }
   #board {
     top: env(safe-area-inset-top); translate: -50% 0;
     width: 100%; height: calc(var(--play-height) - env(safe-area-inset-top));
@@ -208,21 +227,24 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 }
 
 .gallop { z-index: 4; animation: gallop-around 1.65s linear; }
+.gallop.glide { --travel-rise: clamp(23px, 9dvh, 75px); animation-duration: 2.35s; }
+.gallop .slot::before { pointer-events: none; }
 /* Move pieces toward the body, then give them a shared lift each stride. */
 .gallop .slot { animation: gallop-bounce .27s ease-in-out infinite; }
 .gallop .head { --gallop-x: 9%; --gallop-y: 3%; }
 .gallop .tail { --gallop-x: -8%; }
 .gallop .back { --gallop-x: -5%; --gallop-y: -5%; }
 .gallop .front { --gallop-x: 6%; --gallop-y: -5%; }
-.gallop .back img, .gallop .front img {
+.gallop:not(.glide) .back img, .gallop:not(.glide) .front img {
   transform-origin: 50% 33%;
   animation: gallop-stride .27s ease-in-out infinite;
 }
-.gallop .front img { animation-delay: -.135s; }
+.gallop:not(.glide) .front img { animation-delay: -.135s; }
+.gallop.glide .slot { animation-duration: 1.1s; }
 @keyframes gallop-around {
-  0%, 100% { transform: translateX(0); }
-  49% { transform: translateX(var(--exit-left)); }
-  49.01% { transform: translateX(var(--enter-right)); }
+  0%, 100% { transform: translate(0, 0); }
+  49% { transform: translate(var(--exit-left), calc(-1 * var(--travel-rise, 0px))); }
+  49.01% { transform: translate(var(--enter-right), var(--travel-rise, 0px)); }
 }
 @keyframes gallop-bounce {
   0%, 100% { translate: 0 0; }
@@ -344,7 +366,7 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .celebrate, .gallop, .gallop .slot, .gallop .slot img, #start, #stage #tutorial-demo img { animation: none; }
+  .celebrate, .gallop, .gallop .slot, .gallop .slot img, #start, .tile.suggested img, #stage #tutorial-demo img { animation: none; }
   .slot { transition: none; }
   .glass-button, #scene[aria-expanded] + #scene-options button, #chest { transition: none; }
 }
