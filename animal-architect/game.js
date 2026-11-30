@@ -625,14 +625,6 @@ stage.addEventListener("click", event => {
 updateMute();
 
 const welcome = document.querySelector("#welcome");
-const welcomeAnimal = document.querySelector("#welcome-animal");
-const example = {head: "tiger", body: "stegosaurus", front: "tiger", back: "tiger", tail: "peacock"};
-for (const [key, [x, y, width, height]] of Object.entries(layout)) {
-  const image = makeImage();
-  image.src = animalAsset(example[key], partForSlot(key));
-  Object.assign(image.style, {left: x + "%", top: y + "%", width: width + "%", height: height + "%"});
-  welcomeAnimal.append(image);
-}
 
 const tutorial = document.querySelector("#tutorial");
 const tip = document.querySelector("#tutorial-tip");

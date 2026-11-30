@@ -82,18 +82,10 @@
     </section>
   </main>
   <dialog id="welcome" aria-labelledby="game-title" aria-describedby="welcome-description">
-    <div class="welcome-content">
-      <div class="welcome-copy">
-        <h1 id="game-title">
-          <span class="sr">Animal Architect</span>
-          <span class="logo-word" aria-hidden="true"><span>A</span><span>n</span><span>i</span><span>m</span><span>a</span><span>l</span></span>
-          <span class="logo-word" aria-hidden="true"><span>A</span><span>r</span><span>c</span><span>h</span><span>i</span><span>t</span><span>e</span><span>c</span><span>t</span></span>
-        </h1>
-        <p id="welcome-description">Mix and match animal pieces to build your own wild creature!</p>
-      </div>
-      <div id="welcome-animal" aria-hidden="true"></div>
-      <button id="start" type="button" autofocus>Get started!</button>
-    </div>
+    <h1 id="game-title" class="sr">Animal Architect</h1>
+    <p id="welcome-description" class="sr">Mix, match and create your own wild creatures!</p>
+    <img class="welcome-art" src="assets/welcome-splash.png" width="1086" height="1448" alt="">
+    <button id="start" type="button" autofocus><span class="sr">Let’s build!</span></button>
   </dialog>
   <audio id="game-music" src="assets/game-music.mp3" preload="auto" loop></audio>
   <div id="announcement" class="sr" role="status"></div>

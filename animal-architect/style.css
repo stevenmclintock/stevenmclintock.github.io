@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-:root { color: #493727; background: #dce3c7; font-family: system-ui, sans-serif; }
+:root { --game-overlay: rgb(196 196 196 / 76%); color: #493727; background: #dce3c7; font-family: system-ui, sans-serif; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 body { user-select: none; -webkit-user-select: none; }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -256,58 +256,43 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 }
 
 #welcome {
-  width: min(92vw, 720px); max-height: calc(100dvh - 24px); padding: 0;
-  border: 2px solid #fff3b4; border-radius: 28px; color: #fff7da;
-  background: linear-gradient(135deg, #183822ee 7%, #254d36a6 58%, #163923c7),
-    url("assets/jungle.jpg") center / cover, #254d36;
-  box-shadow: 0 15px 60px #14271fcc, inset 0 0 30px #162c2eb3;
+  width: min(calc(100vw - 24px), calc(75dvh - 18px), 560px);
+  max-width: none; max-height: none; padding: 0; border: 0;
+  border-radius: clamp(12px, 3vw, 24px); overflow: hidden;
+  background: #3f5a46; box-shadow: 0 12px 40px #27392a66;
 }
-#welcome::backdrop { background: #20262460; backdrop-filter: grayscale(1) brightness(.7); }
-.welcome-content {
-  display: grid; grid-template-columns: 1fr .85fr; grid-template-rows: auto auto;
-  align-items: center; gap: 8px;
-  padding: clamp(10.667px, 2.667vw, 24px) clamp(16px, 4vw, 36px);
-}
-.welcome-copy { text-align: center; z-index: 1; }
-#game-title {
-  margin: 0; color: #ffde67; font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
-  font-weight: 1000; font-size: clamp(2.6rem, 8.4vw, 5.4rem); line-height: .85;
-  letter-spacing: -.075em;
-  text-shadow: 0 .06em #ab4a27, 0 .115em #532919, 0 .15em .13em #102b18;
-  -webkit-text-stroke: .012em #fff2a6; transform: rotate(-5deg);
-}
-.logo-word { display: block; white-space: nowrap; }
-.logo-word span { display: inline-block; transform: translateY(var(--lift, 0)) rotate(var(--tilt, 0deg)); }
-.logo-word span:nth-child(3n + 1) { --tilt: -6deg; --lift: .02em; }
-.logo-word span:nth-child(3n + 2) { --tilt: 5deg; --lift: -.025em; }
-.logo-word span:nth-child(3n) { --tilt: -3deg; --lift: .035em; }
-.logo-word span:nth-child(4n + 1) { color: #ffe585; }
-.logo-word + .logo-word { color: #ffb75d; font-size: .65em; margin-top: .16em; transform: rotate(3deg); }
-#welcome-description { font-size: clamp(1rem, 2.5vw, 1.22rem); font-weight: 650; margin: 20px 0 0; }
-#welcome-animal {
-  position: relative; align-self: stretch; grid-column: 2; grid-row: 1 / 3;
-  min-height: clamp(130px, 40dvh, 285px); transform: rotate(-12deg) scale(.95);
-  filter: drop-shadow(0 6px 5px #142b1ec0);
-}
-#welcome-animal img { position: absolute; object-fit: contain; transform: translate(-50%, -50%); }
+#welcome::backdrop { background: var(--game-overlay); }
+.welcome-art { display: block; width: 100%; height: auto; }
 #start {
-  justify-self: center; width: min(292px, 100%); aspect-ratio: 40 / 13; min-height: 78px; padding: 5px 49px 5px 12px;
-  border: 0; background: url("assets/start-sign.svg") center / 100% 100% no-repeat;
-  rotate: -4deg; filter: drop-shadow(0 5px 4px #102617a6);
-  animation: sway-sign 1.65s ease-in-out infinite;
-  color: #fff6db; text-shadow: 0 2px 1px #4d210e;
-  font-size: 1.45rem; font-weight: 850; touch-action: manipulation;
+  position: absolute; left: 50%; top: 85%; translate: -50% -50%;
+  width: 50%; height: 9.5%; min-height: 44px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; touch-action: manipulation;
 }
-#start:focus-visible { outline: none; }
-#start:active { scale: .96; }
-@keyframes sway-sign {
-  0%, 100% { rotate: -4deg; }
-  50% { rotate: 3deg; }
+#start:active { background: rgb(87 44 0 / 14%); }
+/* Reuse the painted button from the splash so only its artwork moves. */
+@media (prefers-reduced-motion: no-preference) {
+  #start::before {
+    content: "";
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+    width: 112%; aspect-ratio: 3.36;
+    background: url("assets/welcome-splash.png") 50% 90% / 178.5714% auto no-repeat;
+    mask-image: radial-gradient(ellipse farthest-corner, #000 73%, transparent 100%);
+    opacity: 0; pointer-events: none;
+    animation: welcome-button-jiggle 4.2s ease-in-out;
+  }
+  #start:active::before { animation: none; }
 }
+@keyframes welcome-button-jiggle {
+  0%, 16%, 32%, 64%, 80%, 100% { opacity: 0; transform: none; }
+  20%, 68% { opacity: 1; transform: scale(1.045) rotate(-.5deg); }
+  24%, 72% { opacity: 1; transform: scale(1.035) rotate(.5deg); }
+  28%, 76% { opacity: 1; transform: scale(1.015); }
+}
+
 #tutorial-spotlight {
   position: absolute; z-index: 11; border-radius: 12px; pointer-events: none;
   outline: 2px solid #fff2a3;
-  box-shadow: 0 0 0 200vmax #17211dbe;
+  box-shadow: 0 0 0 200vmax var(--game-overlay);
 }
 #tutorial {
   position: absolute; z-index: 12; top: max(10px, env(safe-area-inset-top));
@@ -352,8 +337,6 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 
 @media (orientation: portrait) and (max-width: 600px) {
   #stage { --control-size: clamp(46px, 6dvh, 58px); }
-  .welcome-content { grid-template-columns: 1fr; }
-  #welcome-animal { grid-column: 1; grid-row: 2; min-height: clamp(105px, 31dvh, 245px); }
 }
 @media (orientation: landscape) and (max-height: 450px) {
   #stage { --control-size: 46px; }
