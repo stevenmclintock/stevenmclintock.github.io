@@ -1,10 +1,15 @@
-importScripts("./catalog.js");
+importScripts("./js/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v67";
+const cacheName = cachePrefix + "v109";
 const files = [
-  "./", "index.html", "style.css", "catalog.js", "game.js", "manifest.webmanifest",
-  "assets/chest.png", "assets/trash.svg", "assets/egg.svg", "assets/welcome-splash.png", "assets/audio-on.svg", "assets/audio-off.svg", "assets/scroll-track.svg", "assets/game-music.mp3", "assets/chest-clasp.png",
+  "./", "index.html", "manifest.webmanifest",
+  "styles/style.css", "styles/controls.css", "styles/board.css", "styles/chest.css", "styles/drag.css", "styles/tutorial.css",
+  "js/catalog.js", "js/core.js", "js/board.js", "js/chest.js", "js/drag.js",
+  "js/audio.js", "js/effects.js", "js/worlds.js", "js/tutorial.js", "js/game.js",
+  "assets/chest-tray.png", "assets/small-chest-closed.webp", "assets/small-chest-open.webp",
+  "assets/trash.svg", "assets/egg.svg", "assets/welcome-splash.png",
+  "assets/audio-on.svg", "assets/audio-off.svg", "assets/game-music.mp3",
   ...scenes.flatMap(scene => [sceneImage(scene), sceneIcon(scene)]),
   ...[32, 180, 192, 512].map(size => "assets/animal-architect-icon-" + size + ".png"),
   ...trayKinds.flatMap(part => animalsForPart(part).map(animal => animalAsset(animal, part))),

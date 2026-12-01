@@ -1,0 +1,4 @@
+#drag {
+  position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -50%);
+  width: clamp(172.2px, 29.4vw, 336px); aspect-ratio: 1; filter: drop-shadow(0 6px 5px #24362755);
+}

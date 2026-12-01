@@ -1,0 +1,173 @@
+"use strict";
+
+const layout = {
+  tail: [77, 48, 36, 67],
+  back: [63, 66, 29, 66],
+  front: [43, 67, 29, 66],
+  body: [54, 48, 54, 83],
+  head: [35, 36, 40, 74],
+};
+const slotLabels = {head: "head", body: "body", front: "front leg", back: "back leg", tail: "tail"};
+
+const board = document.querySelector("#board");
+
+const reset = document.querySelector("#reset");
+const layEgg = document.querySelector("#lay-egg");
+
+const parts = new Map();
+const slots = new Map();
+const outlineLayer = document.createElement("div");
+outlineLayer.id = "animal-outline";
+outlineLayer.setAttribute("aria-hidden", "true");
+board.append(outlineLayer);
+
+let gallopSounds = [];
+let celebrationTimer;
+let travelAnimation;
+
+function partForSlot(slot) {
+  return slot === "front" || slot === "back" ? "leg" : slot;
+}
+
+function highlightTargets() {
+  const target = activeDrag?.moved ? activeDrag.part :
+    tray.contains(highlightedTile) ? highlightedTile.dataset.part : null;
+  for (const slot of slots.values()) {
+    const matches = slot.part === target;
+    slot.button.classList.toggle("target", matches);
+    slot.outlineSlot.classList.toggle("target", matches);
+  }
+}
+
+function placeTrayPiece(part, animal) {
+  const candidates = part === "leg" ? ["front", "back"] : [part];
+  const key = candidates.find(slot => !parts.has(slot)) ??
+    candidates.find(slot => parts.get(slot) !== animal);
+  if (key) place(key, animal);
+}
+
+function animalIsComplete() {
+  return parts.size === slots.size;
+}
+
+function drawBoard() {
+  reset.disabled = parts.size === 0;
+  layEgg.disabled = !animalIsComplete();
+  const world = worlds[stage.dataset.scene ?? "jungle"];
+  for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {
+    const animal = parts.get(key);
+    const occupied = Boolean(animal);
+    const worldOutline = part === "leg" ? world.legOutline ?? world.outline : world.outline;
+    const visibleAnimal = animal ?? worldOutline;
+    const visibleSlot = occupied ? button : outlineSlot;
+    const visibleImage = occupied ? image : outlineImage;
+    const src = animalAsset(visibleAnimal, part);
+
+    button.setAttribute("aria-label", occupied ? pieceLabel(animal, label) : "Place " + label);
+    image.hidden = !occupied;
+    outlineSlot.hidden = occupied;
+    visibleSlot.dataset.animal = visibleAnimal;
+    if (visibleImage.getAttribute("src") !== src) visibleImage.setAttribute("src", src);
+  }
+}
+
+function place(key, animal, origin = null) {
+  if (board.classList.contains("gallop") || key === origin) {
+    highlightTargets();
+    return;
+  }
+  const wasComplete = animalIsComplete();
+  const {part, label} = slots.get(key);
+  if (origin) {
+    const replaced = parts.get(key);
+    if (replaced) parts.set(origin, replaced);
+    else parts.delete(origin);
+  }
+  parts.set(key, animal);
+  setHighlightedTile(null);
+  drawBoard();
+  playSound("snap");
+  const nextPart = trayKinds[trayKinds.indexOf(part) + 1];
+  if (!suggestMatchingPiece() && nextPart) showTrayPart(nextPart);
+
+  announcement.textContent = pieceLabel(animal, label) + " placed";
+  if (!animalIsComplete()) return;
+  if (wasComplete) {
+    if (!reducedMotion.matches) startGallop();
+  } else {
+    if (!reducedMotion.matches) {
+      board.classList.add("celebrate");
+      // Start the run even if the browser skips the dance's animationend event.
+      celebrationTimer = setTimeout(finishDance, 2100);
+    }
+    playSound("finish");
+    announcement.textContent = "Animal complete!";
+  }
+}
+
+function startGallop() {
+  stopCelebration();
+  const bounds = board.getBoundingClientRect();
+  const stageBounds = stage.getBoundingClientRect();
+  const exitLeft = stageBounds.left - bounds.right;
+  const enterRight = stageBounds.right - bounds.left;
+  const glide = Boolean(worlds[stage.dataset.scene ?? "jungle"].glide);
+  const rise = glide ? Math.max(23, Math.min(75, stageBounds.height * .09)) : 0;
+  board.classList.toggle("glide", glide);
+  board.classList.add("gallop");
+  travelAnimation = board.animate([
+    {transform: "translate(0, 0)", opacity: 1},
+    {transform: `translate(${exitLeft}px, ${-rise}px)`, opacity: 1, offset: .49},
+    {transform: `translate(${exitLeft}px, ${-rise}px)`, opacity: 0, offset: .495},
+    {transform: `translate(${enterRight}px, ${rise}px)`, opacity: 0, offset: .505},
+    {transform: `translate(${enterRight}px, ${rise}px)`, opacity: 1, offset: .51},
+    {transform: "translate(0, 0)", opacity: 1},
+  ], {duration: glide ? 2350 : 1650});
+  travelAnimation.addEventListener("finish", stopCelebration, {once: true});
+  gallopSounds = playSound(glide ? "glide" : "gallop");
+}
+
+function finishDance() {
+  if (board.classList.contains("celebrate") && !reducedMotion.matches && animalIsComplete()) startGallop();
+}
+
+board.addEventListener("animationend", event => {
+  if (event.target === board && event.animationName === "dance") finishDance();
+});
+
+function stopCelebration() {
+  clearTimeout(celebrationTimer);
+  if (travelAnimation) {
+    travelAnimation.removeEventListener("finish", stopCelebration);
+    travelAnimation.cancel();
+    travelAnimation = null;
+  }
+  board.classList.remove("celebrate", "gallop", "glide");
+  for (const note of gallopSounds) note.stop();
+  gallopSounds = [];
+}
+
+reducedMotion.addEventListener("change", stopCelebration);
+
+for (const [key, [x, y, width, height]] of Object.entries(layout)) {
+  const part = partForSlot(key);
+  const label = slotLabels[key];
+  const button = makeButton(label);
+  const image = makeImage();
+  const outlineSlot = document.createElement("span");
+  const outlineImage = makeImage();
+  button.className = "slot " + key;
+  outlineSlot.className = "slot outline-slot " + key;
+  const position = {left: x + "%", top: y + "%", width: width + "%", height: height + "%"};
+  Object.assign(button.style, position, {zIndex: slots.size});
+  Object.assign(outlineSlot.style, position);
+  button.append(image);
+  outlineSlot.append(outlineImage);
+  outlineLayer.append(outlineSlot);
+  button.addEventListener("pointerdown", event => {
+    const animal = parts.get(key);
+    if (animal) beginDrag(event, part, animal, key);
+  });
+  slots.set(key, {button, image, outlineSlot, outlineImage, part, label});
+  board.append(button);
+}

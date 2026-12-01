@@ -2,7 +2,13 @@
 
 Before making any changes, fetch the latest `main` from https://github.com/stevenmclintock/stevenmclintock.github.io and use its `animal-architect/` directory as the source of truth. Apply and test changes against that revision before updating any deployed copy or source archive.
 
-When adding animals to the treasure chest, keep one scrollable tray ordered by body part across the entire catalog. Show all heads first, then all bodies, then all tails, then all reusable legs or feet. Start each part group on a new row, even when the preceding group does not fill its last row. Keep the groups in this order and insert each new animal's pieces into their matching groups. Place farm animals immediately after jungle animals in each part group.
+When adding animals, put each piece in its matching chest and keep the chests in this order: heads, bodies, tails, and reusable legs or feet. In each carousel, place farm animals immediately after jungle animals.
+
+All game features and designs must also work when `index.html` is opened directly from the filesystem (`file://`) in a supported browser. Use relative paths for bundled assets and keep gameplay and layout independent of a local server, network requests, and service workers. Before shipping a change, open `index.html` from the extracted source folder and verify the affected visuals and interactions, including the welcome screen in Microsoft Edge on Windows when available.
+
+Avoid scrollbars in new features. Use visible tap controls, such as back and forward buttons, to help preschool players browse content.
+
+Keep both carousel previews in sync with the pieces their buttons will bring into view. Update the visible previews after every navigation, including wrapping between the end and the start of each carousel, rapid alternating taps, chest switches, automatic jumps, and orientation or viewport changes. Verify both directions in the one-piece and three-piece layouts. Check the visible artwork under the transparent buttons, since a correct image URL alone does not prove the preview repainted.
 
 Always call the selectable backgrounds “worlds” in player-facing text, including tooltips, accessible labels, and tutorial steps.
 
@@ -23,3 +29,7 @@ Enable Google Analytics (G-HD39GMR9RV) only on the top-level production URL http
 Use consistent animal outline styling across worlds. When an outline is hard to see against detailed scenery, soften the world artwork or its overlay using the shared background styling.
 
 Account for portrait and landscape layouts on small and large screens in every gameplay and interface change. Keep the code tidy by reusing shared logic and styles and removing duplicates.
+
+Organize code and styles into small, focused files by feature where practical. Keep related logic together and make dependencies clear. This keeps pull request diffs easier to review, helps isolate bugs to the affected feature, and reduces the risk of regressions when changing other parts of the game.
+
+Place game JavaScript files in `js/` and CSS files in `styles/`. Keep the service worker at the app root so it can cover the whole game. Keep the welcome screen’s inline styles with its HTML so its layout is available on direct file launches. When moving or adding files, update the HTML references, stylesheet asset paths, and offline cache list.

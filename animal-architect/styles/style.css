@@ -1,0 +1,60 @@
+* { box-sizing: border-box; }
+:root { --game-overlay: rgb(196 196 196 / 76%); color: #493727; background: #dce3c7; font-family: system-ui, sans-serif; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #fff1b7; outline-offset: 2px; }
+main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
+#stage {
+  --glass-tint: #dcecc6e6;
+  --scene-wash: linear-gradient(#f0efdc20, #f0efdc34);
+  --chest-width: min(36vw, 510px);
+  --edge: 10px;
+  --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
+  --control-size: clamp(58px, 6vw, 77px);
+  --control-gap: clamp(13px, 2vw, 24px);
+  --control-pitch: calc(var(--control-size) + var(--control-gap));
+  --controls-bottom: max(10px, env(safe-area-inset-bottom));
+
+  position: relative; height: 100%; overflow: hidden;
+  background: var(--scene-wash), var(--scene-image, url("../assets/jungle.jpg")) center 56% / cover, #dce3c7;
+}
+#stage[data-scene="ocean"] { --glass-tint: #bdebe6e6; }
+#stage[data-scene="clouds"] { --glass-tint: #d4e3f9e6; background-position: center bottom; }
+#stage[data-scene="arctic"] { --glass-tint: #dbeff8e6; }
+#stage[data-scene="farm"] { --glass-tint: #f4e3b6e6; }
+#stage[data-scene="dinosaur"] {
+  --glass-tint: #f2d4a8e6;
+  --scene-wash: linear-gradient(#f4efd653 8%, #f1ead3a6 46%, #eee4c682 100%);
+  background-position: center 24%;
+}
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (orientation: portrait) {
+  #stage { --chest-width: 44vw; }
+  #board { height: min(62%, 480px); }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #stage { --play-height: 48%; --play-center: 50%; --controls-bottom: calc(100% - var(--play-height) + 8px); }
+  #stage[data-scene="clouds"]::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: var(--play-height);
+    background: var(--scene-image) center bottom / cover; pointer-events: none;
+  }
+  #board {
+    top: env(safe-area-inset-top); translate: -50% 0;
+    width: 100%; height: calc(var(--play-height) - env(safe-area-inset-top));
+  }
+  #chest {
+    top: var(--play-height); bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+    width: auto;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  #stage { --control-size: clamp(46px, 6dvh, 58px); }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #stage { --control-size: 46px; }
+}

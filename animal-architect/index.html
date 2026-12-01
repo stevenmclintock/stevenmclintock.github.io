@@ -38,9 +38,59 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/animal-architect-icon-180.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/animal-architect-icon-32.png">
-  <link rel="stylesheet" href="style.css">
-  <script src="catalog.js" defer></script>
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="styles/controls.css">
+  <link rel="stylesheet" href="styles/board.css">
+  <link rel="stylesheet" href="styles/chest.css">
+  <link rel="stylesheet" href="styles/drag.css">
+  <link rel="stylesheet" href="styles/tutorial.css">
+  <link rel="stylesheet" href="styles/style.css">
+  <style>
+    /* Keep splash sizing and its painted button together for local-file launches. */
+    #welcome {
+      width: min(calc(100vw - 24px), calc(75vh - 18px), 560px);
+      width: min(calc(100vw - 24px), calc(75dvh - 18px), 560px);
+      max-width: none; max-height: none; padding: 0; border: 0;
+      border-radius: clamp(12px, 3vw, 24px); overflow: hidden;
+      background: #3f5a46; box-shadow: 0 12px 40px #27392a66;
+    }
+    #welcome::backdrop { background: var(--game-overlay, rgb(196 196 196 / 76%)); }
+    .welcome-art { display: block; width: 100%; height: auto; }
+    #start {
+      position: absolute; left: 50%; top: 85%; translate: -50% -50%;
+      width: 50%; height: 9.5%; min-height: 44px; padding: 0;
+      border: 0; border-radius: 999px; background: transparent; touch-action: manipulation;
+    }
+    #start:active { background: rgb(87 44 0 / 14%); }
+    /* Reuse the painted button from the splash so only its artwork moves. */
+    @media (prefers-reduced-motion: no-preference) {
+      #start::before {
+        content: "";
+        position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+        width: 112%; aspect-ratio: 3.36;
+        background: url("assets/welcome-splash.png") 50% 90% / 178.5714% auto no-repeat;
+        mask-image: radial-gradient(ellipse farthest-corner, #000 73%, transparent 100%);
+        opacity: 0; pointer-events: none;
+        animation: welcome-button-jiggle 4.2s ease-in-out;
+      }
+      #start:active::before { animation: none; }
+    }
+    @keyframes welcome-button-jiggle {
+      0%, 16%, 32%, 64%, 80%, 100% { opacity: 0; transform: none; }
+      20%, 68% { opacity: 1; transform: scale(1.045) rotate(-.5deg); }
+      24%, 72% { opacity: 1; transform: scale(1.035) rotate(.5deg); }
+      28%, 76% { opacity: 1; transform: scale(1.015); }
+    }
+  </style>
+  <script src="js/catalog.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/board.js" defer></script>
+  <script src="js/chest.js" defer></script>
+  <script src="js/drag.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/effects.js" defer></script>
+  <script src="js/worlds.js" defer></script>
+  <script src="js/tutorial.js" defer></script>
+  <script src="js/game.js" defer></script>
 </head>
 <body>
   <main>
@@ -64,11 +114,20 @@
           <img src="assets/trash.svg" alt="">
         </button>
       </div>
-      <section id="chest" aria-label="Treasure chest" aria-describedby="chest-help">
-        <span id="chest-help" class="sr">Use the part symbols or the scrollbar to browse. Drag a piece from the chest onto the outline, or tap a piece and then its place. Drag a placed piece back to the chest to remove it.</span>
-        <div id="part-shortcuts" role="group" aria-label="Jump to animal parts"></div>
-        <input id="tray-scroll" type="range" min="0" max="100" step="any" value="0" aria-label="Scroll animal pieces" aria-controls="tray">
-        <div id="tray" aria-label="Animal pieces"></div>
+      <section id="chest" aria-label="Treasure chests" aria-describedby="chest-help">
+        <span id="chest-help" class="sr">Tap a small chest to open it and use the back and forward arrows to browse its pieces. Tap a piece to highlight it, then tap it again to place it, or drag it onto the animal. Drag a placed piece back to the chest to remove it.</span>
+        <div id="open-chest">
+          <h2 id="chest-title" class="sr">Heads</h2>
+          <div id="carousel">
+            <div id="tray" role="group" aria-labelledby="chest-title"></div>
+            <span id="previous-peek" class="piece-peek" aria-hidden="true"></span>
+            <button id="previous-piece" class="carousel-arrow" type="button" aria-label="Previous piece" title="Previous piece" aria-controls="tray"></button>
+            <span id="next-peek" class="piece-peek" aria-hidden="true"></span>
+            <button id="next-piece" class="carousel-arrow" type="button" aria-label="Next piece" title="Next piece" aria-controls="tray"></button>
+          </div>
+          <span id="carousel-status" class="sr" role="status"></span>
+        </div>
+        <div id="part-shortcuts" role="group" aria-label="Choose a treasure chest"></div>
       </section>
       <div id="tutorial-spotlight" aria-hidden="true" hidden></div>
       <aside id="tutorial" aria-label="How to play" hidden>
