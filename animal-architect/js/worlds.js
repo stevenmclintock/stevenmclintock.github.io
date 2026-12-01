@@ -28,7 +28,8 @@ for (const [index, scene] of scenes.entries()) {
     stage.style.setProperty("--scene-image", 'url("' + background + '")');
     setScenePicker(false);
     for (const button of sceneOptions.children) button.disabled = button === option;
-    resetAnimal(label + " world. Playboard cleared.");
+    drawBoard();
+    announcement.textContent = label + " world.";
   };
   sceneOptions.append(option);
 }

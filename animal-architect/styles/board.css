@@ -4,7 +4,8 @@
   height: min(100%, 650px); isolation: isolate; transform-origin: 50% 78%;
 }
 .slot {
-  position: absolute; background: transparent; border: 0; padding: 0; transform: translate(calc(-50% + var(--gallop-x, 0%)), calc(-50% + var(--gallop-y, 0%)));
+  position: absolute; background: transparent; border: 0; padding: 0;
+  transform: translate(calc(-50% + var(--gallop-x, 0%)), calc(-50% + var(--piece-y, 0%) + var(--gallop-y, 0%)));
   transition: transform .14s ease-out;
   touch-action: none; display: grid; place-items: center; pointer-events: none;
 }
@@ -15,7 +16,7 @@ button.slot::before { content: ""; position: absolute; inset: 27% 23%; pointer-e
 #animal-outline { position: absolute; inset: 0; z-index: -1; opacity: .22; pointer-events: none; }
 .outline-slot[hidden] { display: none; }
 .outline-slot img { filter: brightness(0); }
-#stage[data-scene="ocean"] .outline-slot.head img { translate: 0 16%; }
+.slot.head[data-animal="clownfish"] { --piece-y: 16%; }
 /* Short tails have extra transparent canvas on the right. Keep their tips
    exposed while the root stays behind the body. */
 .slot.tail:is([data-animal="polar-bear"], [data-animal="sheep"], [data-animal="pig"]) img {
