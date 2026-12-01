@@ -1,7 +1,7 @@
 importScripts("./js/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v110";
+const cacheName = cachePrefix + "v112";
 const files = [
   "./", "index.html", "manifest.webmanifest",
   "styles/style.css", "styles/controls.css", "styles/board.css", "styles/chest.css", "styles/drag.css", "styles/tutorial.css",
@@ -12,7 +12,7 @@ const files = [
   "assets/audio-on.svg", "assets/audio-off.svg", "assets/game-music.mp3",
   ...scenes.flatMap(scene => [sceneImage(scene), sceneIcon(scene)]),
   ...[32, 180, 192, 512].map(size => "assets/animal-architect-icon-" + size + ".png"),
-  ...trayKinds.flatMap(part => animalsForPart(part).map(animal => animalAsset(animal, part))),
+  ...trayKinds.flatMap(part => animalNames.map(animal => animalAsset(animal, part))),
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));

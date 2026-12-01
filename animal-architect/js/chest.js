@@ -26,7 +26,7 @@ let pieceJiggle;
 let highlightedTile = null;
 
 for (const part of trayKinds) {
-  const tiles = animalsForPart(part).map(animal => {
+  const tiles = animalNames.map(animal => {
     const tile = makeButton(pieceLabel(animal, part));
     const image = makeImage();
     image.loading = "lazy";
@@ -160,8 +160,7 @@ function suggestMatchingPiece() {
   if (!leader || leader[1] === runnerUp?.[1]) return false;
 
   const [animal] = leader;
-  const nextPart = trayKinds.find(part =>
-    missingParts.has(part) && animalsForPart(part).includes(animal));
+  const nextPart = trayKinds.find(part => missingParts.has(part));
   if (!nextPart) return false;
 
   const {tiles} = chests.get(nextPart);

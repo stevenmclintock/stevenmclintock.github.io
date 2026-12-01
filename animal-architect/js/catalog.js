@@ -23,7 +23,6 @@ const collections = [
       "shark",
       "sea-turtle",
       "octopus",
-      "clownfish",
       "seahorse"
     ]
   ],
@@ -67,12 +66,10 @@ const collections = [
 ];
 const trayKinds = ["head", "body", "tail", "leg"];
 const animalNames = collections.flatMap(([, animals]) => animals);
-const omittedParts = {clownfish: ["leg"]};
-const animalsForPart = part => animalNames.filter(animal => !omittedParts[animal]?.includes(part));
 const animalAsset = (animal, part) => "assets/animals/" + animal + "-" + part + ".png";
 const worlds = {
   jungle: {label: "Jungle", outline: "monkey"},
-  ocean: {label: "Ocean", outline: "clownfish", legOutline: "shark", glide: true},
+  ocean: {label: "Ocean", outline: "sea-turtle", glide: true},
   clouds: {label: "Sky", outline: "macaw", glide: true},
   arctic: {label: "Arctic", outline: "polar-bear"},
   farm: {label: "Farmyard", outline: "cow"},

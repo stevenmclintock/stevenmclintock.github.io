@@ -57,8 +57,7 @@ function drawBoard() {
   for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {
     const animal = parts.get(key);
     const occupied = Boolean(animal);
-    const worldOutline = part === "leg" ? world.legOutline ?? world.outline : world.outline;
-    const visibleAnimal = animal ?? worldOutline;
+    const visibleAnimal = animal ?? world.outline;
     const visibleSlot = occupied ? button : outlineSlot;
     const visibleImage = occupied ? image : outlineImage;
     const src = animalAsset(visibleAnimal, part);
