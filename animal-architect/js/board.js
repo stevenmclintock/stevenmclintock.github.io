@@ -157,9 +157,13 @@ for (const [key, [x, y, width, height]] of Object.entries(layout)) {
   const outlineImage = makeImage();
   button.className = "slot " + key;
   outlineSlot.className = "slot outline-slot " + key;
-  const position = {left: x + "%", top: y + "%", width: width + "%", height: height + "%"};
-  Object.assign(button.style, position, {zIndex: slots.size});
-  Object.assign(outlineSlot.style, position);
+  for (const slot of [button, outlineSlot]) {
+    slot.style.setProperty("--slot-x", x + "%");
+    slot.style.setProperty("--slot-y", y + "%");
+    slot.style.setProperty("--slot-width", width + "%");
+    slot.style.setProperty("--slot-height", height + "%");
+  }
+  button.style.zIndex = slots.size;
   button.append(image);
   outlineSlot.append(outlineImage);
   outlineLayer.append(outlineSlot);

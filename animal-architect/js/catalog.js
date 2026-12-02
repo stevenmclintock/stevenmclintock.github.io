@@ -69,7 +69,7 @@ const animalNames = collections.flatMap(([, animals]) => animals);
 const animalAsset = (animal, part) => "assets/animals/" + animal + "-" + part + ".png";
 const worlds = {
   jungle: {label: "Jungle", outline: "monkey"},
-  ocean: {label: "Ocean", outline: "sea-turtle", glide: true},
+  ocean: {label: "Ocean", outline: "dolphin", glide: true},
   clouds: {label: "Sky", outline: "macaw", glide: true},
   arctic: {label: "Arctic", outline: "polar-bear"},
   farm: {label: "Farmyard", outline: "cow"},

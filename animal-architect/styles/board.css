@@ -5,6 +5,8 @@
 }
 .slot {
   position: absolute; background: transparent; border: 0; padding: 0;
+  left: var(--slot-x); top: var(--slot-y);
+  width: var(--slot-width); height: var(--slot-height);
   transform: translate(calc(-50% + var(--gallop-x, 0%)), calc(-50% + var(--gallop-y, 0%)));
   transition: transform .14s ease-out;
   touch-action: none; display: grid; place-items: center; pointer-events: none;
@@ -16,6 +18,22 @@ button.slot::before { content: ""; position: absolute; inset: 27% 23%; pointer-e
 #animal-outline { position: absolute; inset: 0; z-index: -1; opacity: .22; pointer-events: none; }
 .outline-slot[hidden] { display: none; }
 .outline-slot img { filter: brightness(0); }
+
+/* Size the ocean slots against the same square so the dolphin's seams
+   stay aligned across board aspect ratios, including during drag and drop. */
+[data-scene="ocean"] #board { container-type: size; }
+[data-scene="ocean"] .slot {
+  --ocean-unit: min(1cqw, 1cqh);
+  left: calc(50% + var(--ocean-x) * var(--ocean-unit));
+  top: calc(50% + var(--ocean-y) * var(--ocean-unit));
+  width: calc(var(--ocean-size) * var(--ocean-unit));
+  height: calc(var(--ocean-size) * var(--ocean-unit));
+}
+[data-scene="ocean"] .head { --ocean-x: -27; --ocean-y: 3; --ocean-size: 40; }
+[data-scene="ocean"] .body { --ocean-x: 0; --ocean-y: 0; --ocean-size: 59; }
+[data-scene="ocean"] .tail { --ocean-x: 27; --ocean-y: 4; --ocean-size: 40; }
+[data-scene="ocean"] .front { --ocean-x: -11; --ocean-y: 12; --ocean-size: 29; }
+[data-scene="ocean"] .back { --ocean-x: 7; --ocean-y: 11; --ocean-size: 24; }
 /* Short tails have extra transparent canvas on the right. Keep their tips
    exposed while the root stays behind the body. */
 .slot.tail:is([data-animal="polar-bear"], [data-animal="sheep"], [data-animal="pig"]) img {
