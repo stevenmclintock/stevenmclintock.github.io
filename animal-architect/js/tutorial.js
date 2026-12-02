@@ -79,7 +79,7 @@ nextTip.onclick = () => {
     if (!previewTutorial) savePreference(tutorialKey, "seen");
     setTutorialActive(false);
     delete stage.dataset.tip;
-    tray.firstElementChild.focus({preventScroll: true});
+    stage.focus({preventScroll: true});
   } else {
     if (!previewTutorial) savePreference(tutorialStepKey, String(tipIndex));
     showTip();
