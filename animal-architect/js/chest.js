@@ -1,7 +1,7 @@
 "use strict";
 
 const groupLabels = {head: "Heads", body: "Bodies", leg: "Legs", tail: "Tails"};
-const shortcutAnimals = {head: "tiger", body: "shark", leg: "barn-owl", tail: "monkey"};
+const shortcutAnimals = {head: "tiger", body: "shark", leg: "macaw", tail: "monkey"};
 
 const largeCarousel = matchMedia(
   "(orientation: landscape) and (min-height: 800px), (orientation: portrait) and (min-width: 768px)"

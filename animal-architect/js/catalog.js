@@ -6,8 +6,6 @@ const collections = [
     [
       "monkey",
       "elephant",
-      "giraffe",
-      "crocodile",
       "tiger",
       "lion"
     ]
@@ -22,13 +20,12 @@ const collections = [
       "dolphin",
       "shark",
       "sea-turtle",
-      "octopus",
-      "seahorse"
+      "crocodile"
     ]
   ],
   [
     "Arctic",
-    ["polar-bear"]
+    ["polar-bear", "arctic-wolf", "arctic-reindeer", "arctic-fox"]
   ],
   [
     "Insects",
@@ -36,8 +33,6 @@ const collections = [
       "bumblebee",
       "ladybug",
       "grasshopper",
-      "butterfly",
-      "stag-beetle",
       "praying-mantis"
     ]
   ],
@@ -47,9 +42,7 @@ const collections = [
       "macaw",
       "toucan",
       "peacock",
-      "flamingo",
-      "barn-owl",
-      "kingfisher"
+      "flamingo"
     ]
   ],
   [
@@ -57,10 +50,8 @@ const collections = [
     [
       "tyrannosaurus",
       "triceratops",
-      "stegosaurus",
       "brachiosaurus",
-      "velociraptor",
-      "ankylosaurus"
+      "velociraptor"
     ]
   ]
 ];
