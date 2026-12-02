@@ -33,7 +33,7 @@
 [data-tip="place"] #tutorial-demo img:last-child { right: 2px; animation: show-placement 1.8s ease-in-out infinite; }
 [data-tip="browse"] #tutorial-demo { flex-direction: column; }
 #tutorial-demo .carousel-arrow { width: 32px; height: 21px; }
-#tutorial-demo .carousel-arrow::before { --stroke: 4px; width: 13px; }
+#tutorial-demo .carousel-arrow::before { width: 13px; }
 @media (orientation: portrait) {
   [data-tip="browse"] #tutorial-demo { flex-direction: row; }
   #tutorial-demo .carousel-arrow { height: 36px; }

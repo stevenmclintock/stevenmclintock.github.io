@@ -41,22 +41,16 @@
 .carousel-arrow {
   position: relative; z-index: 1;
   display: grid; place-items: center; min-width: 0; min-height: 0;
-  border: 1px solid #fffdf53d; border-radius: 10px;
+  border: 1px solid #fffdf552; border-radius: 10px;
   background: linear-gradient(155deg, #ffffff18, transparent 62%),
-    color-mix(in srgb, var(--glass-tint, #dcecc6e6) 9%, transparent);
+    color-mix(in srgb, var(--glass-tint, #dcecc6e6) 15%, transparent);
   box-shadow: inset 0 1px 2px #fffdf54d, inset 0 -1px 2px #25453921;
   touch-action: manipulation;
 }
 .carousel-arrow::before {
-  --stroke: 6px;
   position: relative; z-index: 1;
   content: ""; width: clamp(24px, 3.2vw, 30px); aspect-ratio: 1;
-  border-radius: 2px;
-  background: linear-gradient(to right, #382418 0, #6d4c32 70%) right / var(--stroke) 100% no-repeat,
-    linear-gradient(to bottom, #382418 0, #6d4c32 70%) bottom / 100% var(--stroke) no-repeat;
-  box-shadow: inset -1px -1px 2px #27190e90;
-  mask: linear-gradient(#000 0 0) right / var(--stroke) 100% no-repeat,
-    linear-gradient(#000 0 0) bottom / 100% var(--stroke) no-repeat;
+  background: url("../assets/carousel-chevron.svg") center / contain no-repeat;
   rotate: 45deg;
 }
 #previous-piece::before, .carousel-arrow.previous::before { rotate: -135deg; }
