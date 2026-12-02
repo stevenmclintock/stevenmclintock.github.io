@@ -34,10 +34,28 @@ stage.addEventListener("pointermove", event => {
     if (audio?.state === "running") playSound("lift");
   }
   chest.classList.toggle("return-target", Boolean(activeDrag.origin && nearChest(clientX, clientY)));
-  ghost.style.left = clientX + "px";
-  ghost.style.top = clientY + "px";
+  const tailGuide = raptorTailGuideAt(clientX, clientY);
+  ghost.style.left = (tailGuide ? tailGuide.x + tailGuide.width / 2 : clientX) + "px";
+  ghost.style.top = (tailGuide ? tailGuide.y + tailGuide.height / 2 : clientY) + "px";
+  ghost.style.width = tailGuide ? Math.min(tailGuide.width, tailGuide.height) + "px" : "";
   ghost.hidden = false;
 });
+
+function raptorTailGuideAt(x, y) {
+  if (stage.dataset.scene !== "dinosaur" || activeDrag.part !== "tail" ||
+      activeDrag.animal !== "velociraptor" || board.classList.contains("gallop") ||
+      containsPoint(chest, x, y)) return null;
+
+  const {outlineSlot, outlineImage} = slots.get("tail");
+  if (outlineSlot.hidden) return null;
+  const bounds = outlineImage.getBoundingClientRect();
+  const size = Math.min(bounds.width, bounds.height);
+  // The tail is a narrow strip across the center of its square sprite.
+  const centerX = bounds.x + bounds.width / 2;
+  const centerY = bounds.y + bounds.height / 2;
+  return Math.abs(x - centerX) <= size / 2 && Math.abs(y - centerY) <= size / 5
+    ? bounds : null;
+}
 
 // Pointer capture retargets the click after a drag to its source button.
 stage.addEventListener("click", event => {
