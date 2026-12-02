@@ -8,8 +8,7 @@ const welcome = document.querySelector("#welcome");
 
 welcome.addEventListener("cancel", event => event.preventDefault());
 document.querySelector("#start").onclick = () => {
-  startMusic();
-  prepareAudio();
+  startGameAudio();
   welcome.close();
   showTutorial();
 };
