@@ -24,6 +24,10 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 #stage[data-scene="clouds"] { --glass-tint: #d4e3f9e6; background-position: center bottom; }
 #stage[data-scene="arctic"] { --glass-tint: #dbeff8e6; }
 #stage[data-scene="farm"] { --glass-tint: #f4e3b6e6; }
+#stage[data-scene="insects"] {
+  --glass-tint: #ccebd5e6;
+  --scene-wash: linear-gradient(#e9f4df38, #e9f4df68);
+}
 #stage[data-scene="dinosaur"] {
   --glass-tint: #f2d4a8e6;
   --scene-wash: linear-gradient(#f4efd653 8%, #f1ead3a6 46%, #eee4c682 100%);

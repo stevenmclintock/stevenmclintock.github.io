@@ -19,6 +19,18 @@ button.slot::before { content: ""; position: absolute; inset: 27% 23%; pointer-e
 .outline-slot[hidden] { display: none; }
 .outline-slot img { filter: brightness(0); }
 
+/* Fit the ladybug's head and legs against its shell in the pond. */
+[data-scene="insects"] .slot.head[data-animal="ladybug"] img {
+  translate: 8% 16%;
+}
+[data-scene="insects"] .slot:is(.front, .back)[data-animal="ladybug"] img {
+  scale: .8;
+  transform-origin: center top;
+}
+[data-scene="insects"] .slot.tail[data-animal="ladybug"] img {
+  translate: -19% 0;
+}
+
 /* Size the ocean slots against the same square so the dolphin's seams
    stay aligned across board aspect ratios, including during drag and drop. */
 [data-scene="ocean"] #board { container-type: size; }

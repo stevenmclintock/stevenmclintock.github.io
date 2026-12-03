@@ -1,7 +1,7 @@
 importScripts("./js/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v123";
+const cacheName = cachePrefix + "v126";
 const files = [
   "./", "index.html", "manifest.webmanifest",
   "styles/style.css", "styles/controls.css", "styles/board.css", "styles/chest.css", "styles/drag.css", "styles/tutorial.css",

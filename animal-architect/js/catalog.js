@@ -64,6 +64,7 @@ const worlds = {
   clouds: {label: "Sky", outline: "macaw", glide: true},
   arctic: {label: "Arctic", outline: "polar-bear"},
   farm: {label: "Farmyard", outline: "cow"},
+  insects: {label: "Insect pond", outline: "ladybug"},
   dinosaur: {label: "Dinosaur", outline: "velociraptor"},
 };
 const scenes = Object.keys(worlds);

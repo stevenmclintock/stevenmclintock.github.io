@@ -9,11 +9,12 @@ function setScenePicker(open) {
   if (!open && sceneOptions.contains(document.activeElement)) sceneButton.focus();
 }
 
-function positionSceneOption(option, index, prefix, maxRows) {
-  const columns = Math.ceil(scenes.length / maxRows);
+function positionSceneOption(option, index, prefix, columns) {
   const rows = Math.ceil(scenes.length / columns);
-  option.style.setProperty("--" + prefix + "-row", rows - 1 - Math.floor(index / columns));
-  option.style.setProperty("--" + prefix + "-column", index % columns);
+  const row = Math.floor(index / columns);
+  const rowSize = Math.min(columns, scenes.length - row * columns);
+  option.style.setProperty("--" + prefix + "-row", rows - 1 - row);
+  option.style.setProperty("--" + prefix + "-column", index % columns - (rowSize - 1) / 2);
 }
 
 for (const [index, scene] of scenes.entries()) {
@@ -23,7 +24,7 @@ for (const [index, scene] of scenes.entries()) {
   icon.src = sceneIcon(scene);
   option.className = "glass-button";
   positionSceneOption(option, index, "grid", 3);
-  positionSceneOption(option, index, "short", 2);
+  positionSceneOption(option, index, "short", Math.ceil(scenes.length / 2));
   option.style.setProperty("--reveal-delay", index * 22 + "ms");
   option.disabled = index === 0;
   option.append(icon);
