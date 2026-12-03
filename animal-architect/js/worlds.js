@@ -34,6 +34,7 @@ for (const [index, scene] of scenes.entries()) {
     stage.style.setProperty("--scene-image", 'url("' + background + '")');
     setScenePicker(false);
     for (const button of sceneOptions.children) button.disabled = button === option;
+    if (parts.size === 0) showWorldHeads();
     drawBoard();
     announcement.textContent = label + " world.";
   };

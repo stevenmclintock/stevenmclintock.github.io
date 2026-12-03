@@ -12,12 +12,11 @@ function resetAnimal(message) {
   }
   activeEffects.clear();
   parts.clear();
-  setHighlightedTile(null);
   activeDrag = null;
   ghost.hidden = true;
   chest.classList.remove("return-target");
   stopCelebration();
-  showTrayPart(trayKinds[0]);
+  showWorldHeads();
   drawBoard();
   announcement.textContent = message;
 }

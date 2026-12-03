@@ -68,6 +68,12 @@ function visiblePieceCount() {
   return largeCarousel.matches ? 3 : 1;
 }
 
+function showWorldHeads() {
+  const animal = firstWorldAnimal(stage.dataset.scene ?? "jungle");
+  setHighlightedTile(null);
+  showTrayPart("head", animalNames.indexOf(animal));
+}
+
 function showTrayPart(part, index = 0, focusIndex = index) {
   const {tiles, shortcut} = chests.get(part);
   const count = visiblePieceCount();
