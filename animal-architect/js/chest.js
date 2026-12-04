@@ -22,6 +22,7 @@ const chests = new Map();
 let openPart;
 let pieceIndex = 0;
 let pieceJiggle;
+let pieceSlides = [];
 
 let highlightedTile = null;
 
@@ -81,6 +82,8 @@ function showTrayPart(part, index = 0, focusIndex = index) {
   const visibleTiles = Array.from({length: Math.min(count, tiles.length)}, (_, offset) =>
     tiles[wrapPieceIndex(start + offset, tiles.length)]);
   const focusWasInTray = tray.contains(document.activeElement);
+  for (const slide of pieceSlides) slide.cancel();
+  pieceSlides = [];
   pieceJiggle?.cancel();
   openPart = part;
   pieceIndex = start;
@@ -171,15 +174,36 @@ function suggestMatchingPiece() {
 
   const {tiles} = chests.get(nextPart);
   const index = tiles.findIndex(tile => tile.dataset.animal === animal);
-  showTrayPart(nextPart, Math.max(0, index - Math.floor(visiblePieceCount() / 2)), index);
-  if (!reducedMotion.matches) {
-    pieceJiggle = tiles[index].firstElementChild.animate([
+  const windowChanged = openPart !== nextPart || pieceIndex !== index;
+  showTrayPart(nextPart, index);
+  const tile = tiles[index];
+  setHighlightedTile(tile);
+  if (reducedMotion.matches) return true;
+
+  const jiggle = () => {
+    pieceJiggle = tile.firstElementChild.animate([
       {transform: "none"},
       {transform: "rotate(-9deg) scale(1.09)"},
       {transform: "rotate(8deg) scale(1.13)"},
       {transform: "rotate(-4deg) scale(1.06)"},
       {transform: "none"},
     ], {duration: 750, iterations: 2, easing: "ease-in-out"});
+  };
+  if (windowChanged) {
+    const offset = matchMedia("(orientation: portrait)").matches ? "18% 0" : "0 18%";
+    // Move the artwork while keeping the newly visible buttons ready for taps and drags.
+    pieceSlides = Array.from(tray.children, ({firstElementChild}) => firstElementChild.animate([
+      {translate: offset, opacity: .65},
+      {translate: "0 0", opacity: 1},
+    ], {duration: 220, easing: "ease-out"}));
+    const [firstSlide] = pieceSlides;
+    firstSlide.addEventListener("finish", () => {
+      if (pieceSlides[0] !== firstSlide) return;
+      pieceSlides = [];
+      if (highlightedTile === tile && !reducedMotion.matches) jiggle();
+    }, {once: true});
+  } else {
+    jiggle();
   }
   return true;
 }
