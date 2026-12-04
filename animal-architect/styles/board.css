@@ -23,6 +23,10 @@ button.slot::before { content: ""; position: absolute; inset: 27% 23%; pointer-e
 [data-scene="insects"] .slot.head[data-animal="ladybug"] img {
   translate: 8% 16%;
 }
+/* Move the slot so the silhouette and snap point follow the artwork. */
+[data-scene="insects"] .slot:is(.front, .back)[data-animal="ladybug"] {
+  top: calc(var(--slot-y) + 4%);
+}
 [data-scene="insects"] .slot:is(.front, .back)[data-animal="ladybug"] img {
   scale: .8;
   transform-origin: center top;

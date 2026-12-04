@@ -58,14 +58,14 @@ function drawBoard() {
     const animal = parts.get(key);
     const occupied = Boolean(animal);
     const visibleAnimal = animal ?? world.outline;
-    const visibleSlot = occupied ? button : outlineSlot;
     const visibleImage = occupied ? image : outlineImage;
     const src = animalAsset(visibleAnimal, part);
 
     button.setAttribute("aria-label", occupied ? pieceLabel(animal, label) : "Place " + label);
     image.hidden = !occupied;
     outlineSlot.hidden = occupied;
-    visibleSlot.dataset.animal = visibleAnimal;
+    button.dataset.animal = visibleAnimal;
+    outlineSlot.dataset.animal = world.outline;
     if (visibleImage.getAttribute("src") !== src) visibleImage.setAttribute("src", src);
   }
 }
