@@ -86,8 +86,15 @@ function place(key, animal, origin = null) {
   setHighlightedTile(null);
   drawBoard();
   playSound("snap");
-  const nextPart = trayKinds[trayKinds.indexOf(part) + 1];
-  if (!tutorialPiecePlaced() && !suggestMatchingPiece() && nextPart) showTrayPart(nextPart);
+  if (!tutorialPiecePlaced()) {
+    const missingParts = new Set();
+    for (const [slot, entry] of slots) {
+      if (!parts.has(slot)) missingParts.add(entry.part);
+    }
+    const nextPart = trayKinds.find(kind => missingParts.has(kind)) ??
+      trayKinds[trayKinds.indexOf(part) + 1];
+    if (nextPart) suggestWorldPiece(nextPart);
+  }
 
   announcement.textContent = pieceLabel(animal, label) + " placed";
   if (!animalIsComplete()) return;

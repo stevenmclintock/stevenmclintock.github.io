@@ -68,7 +68,8 @@ const worlds = {
   dinosaur: {label: "Dinosaur", outline: "velociraptor"},
 };
 const scenes = Object.keys(worlds);
-const firstWorldAnimal = scene => collections.find(([, animals]) =>
-  animals.includes(worlds[scene].outline))[1][0];
+const worldAnimals = scene => collections.find(([, animals]) =>
+  animals.includes(worlds[scene].outline))[1];
+const firstWorldAnimal = scene => worldAnimals(scene)[0];
 const sceneImage = scene => "assets/" + scene + ".jpg";
 const sceneIcon = scene => "assets/scene-" + scene + ".svg";

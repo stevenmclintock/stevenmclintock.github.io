@@ -157,29 +157,22 @@ function setHighlightedTile(tile) {
   highlightTargets();
 }
 
-function suggestMatchingPiece() {
+function suggestWorldPiece(part) {
+  const scene = stage.dataset.scene ?? "jungle";
+  const animals = worldAnimals(scene);
   const counts = new Map();
-  const missingParts = new Set();
-  for (const [key, {part}] of slots) {
-    const animal = parts.get(key);
-    if (animal) counts.set(animal, (counts.get(animal) ?? 0) + 1);
-    else missingParts.add(part);
+  for (const animal of parts.values()) {
+    if (animals.includes(animal)) counts.set(animal, (counts.get(animal) ?? 0) + 1);
   }
-
   const [leader, runnerUp] = [...counts].sort((a, b) => b[1] - a[1]);
-  if (!leader || leader[1] === runnerUp?.[1]) return false;
-
-  const [animal] = leader;
-  const nextPart = trayKinds.find(part => missingParts.has(part));
-  if (!nextPart) return false;
-
-  const {tiles} = chests.get(nextPart);
-  const index = tiles.findIndex(tile => tile.dataset.animal === animal);
-  const windowChanged = openPart !== nextPart || pieceIndex !== index;
-  showTrayPart(nextPart, index);
+  const animal = leader && leader[1] !== runnerUp?.[1] ? leader[0] : animals[0];
+  const {tiles} = chests.get(part);
+  const index = animalNames.indexOf(animal);
+  const windowChanged = openPart !== part || pieceIndex !== index;
+  showTrayPart(part, index);
   const tile = tiles[index];
   setHighlightedTile(tile);
-  if (reducedMotion.matches) return true;
+  if (reducedMotion.matches) return;
 
   const jiggle = () => jigglePiece(tile);
   if (windowChanged) {
@@ -198,7 +191,6 @@ function suggestMatchingPiece() {
   } else {
     jiggle();
   }
-  return true;
 }
 
 function jigglePiece(tile) {
