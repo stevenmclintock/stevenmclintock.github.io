@@ -61,24 +61,23 @@
       border: 0; border-radius: 999px; background: transparent; touch-action: manipulation;
     }
     #start:active { background: rgb(87 44 0 / 14%); }
-    /* Reuse the painted button from the splash so only its artwork moves. */
+    /* Move the painted button and feather the surrounding artwork into the splash. */
     @media (prefers-reduced-motion: no-preference) {
-      #start::before {
+      #welcome[open] #start::before {
         content: "";
         position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-        width: 112%; aspect-ratio: 3.36;
-        background: url("assets/welcome-splash.png") 50% 90% / 178.5714% auto no-repeat;
-        mask-image: radial-gradient(ellipse farthest-corner, #000 73%, transparent 100%);
-        opacity: 0; pointer-events: none;
-        animation: welcome-button-jiggle 4.2s ease-in-out;
+        width: 136%; aspect-ratio: 2.97;
+        background: url("assets/welcome-splash.png") 50% 91% / 147.0588% auto no-repeat;
+        mask-image: linear-gradient(to right, transparent, #000 8% 92%, transparent),
+                    linear-gradient(to bottom, transparent, #000 10% 90%, transparent);
+        mask-composite: intersect;
+        pointer-events: none;
+        animation: welcome-button-swing 900ms ease-in-out infinite alternate;
       }
-      #start:active::before { animation: none; }
     }
-    @keyframes welcome-button-jiggle {
-      0%, 16%, 32%, 64%, 80%, 100% { opacity: 0; transform: none; }
-      20%, 68% { opacity: 1; transform: scale(1.045) rotate(-.5deg); }
-      24%, 72% { opacity: 1; transform: scale(1.035) rotate(.5deg); }
-      28%, 76% { opacity: 1; transform: scale(1.015); }
+    @keyframes welcome-button-swing {
+      from { transform: rotate(-3deg); }
+      to { transform: rotate(3deg); }
     }
   </style>
   <script src="js/catalog.js" defer></script>
