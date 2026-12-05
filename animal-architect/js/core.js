@@ -6,8 +6,6 @@ const stage = document.querySelector("#stage");
 
 const announcement = document.querySelector("#announcement");
 
-const playControls = document.querySelector("#play-controls");
-
 function pieceLabel(animal, part) {
   return animal.replaceAll("-", " ") + " " + part;
 }

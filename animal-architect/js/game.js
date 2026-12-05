@@ -15,4 +15,4 @@ document.querySelector("#start").onclick = () => {
 welcome.showModal();
 
 drawBoard();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.warn);
+if (location.protocol !== "file:" && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.warn);

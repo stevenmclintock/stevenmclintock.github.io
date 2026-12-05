@@ -21,7 +21,7 @@
 .glass-button:not(:disabled):active { scale: .92; }
 #play-controls img, #play-controls svg { width: 57%; height: 57%; pointer-events: none; }
 #play-controls button:disabled { cursor: default; }
-#play-controls button:disabled img { opacity: .48; }
+#play-controls button:disabled :is(img, svg) { opacity: .48; }
 #scene-picker { position: relative; }
 #scene-options button {
   --stack-row: var(--grid-row);

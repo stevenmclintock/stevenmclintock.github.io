@@ -9,7 +9,7 @@ const ghostImage = makeImage();
 ghost.append(ghostImage);
 
 function beginDrag(event, part, animal, origin = null) {
-  if (board.inert || (origin && board.classList.contains("gallop")) || activeDrag || !event.isPrimary || event.button !== 0) return;
+  if (!tutorialAllowsDrag(part, animal, origin) || board.inert || (origin && board.classList.contains("gallop")) || activeDrag || !event.isPrimary || event.button !== 0) return;
   const {pointerId, clientX, clientY, currentTarget: button} = event;
   button.setPointerCapture(pointerId);
   activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, moved: false};
@@ -114,7 +114,8 @@ function endDrag(event) {
       announcement.textContent = pieceLabel(animal, slots.get(origin).label) + " returned to the chest";
       return;
     }
-    const key = containsPoint(chest, clientX, clientY) ? null : dropTarget(part, clientX, clientY, !origin);
+    const key = containsPoint(chest, clientX, clientY) ? null :
+      tutorialActive() ? tutorialDropTarget(clientX, clientY) : dropTarget(part, clientX, clientY, !origin);
     if (key) {
       place(key, animal, origin);
       return;

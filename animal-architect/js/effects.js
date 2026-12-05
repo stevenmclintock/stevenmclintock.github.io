@@ -30,9 +30,11 @@ function animateEffect(element, frames, timing, sounds = []) {
   };
   animation.addEventListener("finish", release, {once: true});
   animation.addEventListener("cancel", release, {once: true});
+  return animation;
 }
 
 reset.onclick = () => {
+  if (reset.disabled) return;
   const returns = [];
   const stageBounds = stage.getBoundingClientRect();
   if (!reducedMotion.matches) {
@@ -50,6 +52,7 @@ reset.onclick = () => {
     }
   }
   resetAnimal("Playboard cleared");
+  tutorialAnimalDeleted();
 
   const target = tray.getBoundingClientRect();
   for (const [index, {piece, x, y}] of returns.entries()) {
@@ -90,6 +93,7 @@ layEgg.onclick = () => {
     {transform: `translate(${drift * .23}px, 10px) rotate(0deg)`, opacity: 1, offset: .14, easing: "ease-in"},
     {transform: `translate(${drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 1},
   ];
-  animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
+  const animation = animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
+  tutorialEggLaid(animation);
   announcement.textContent = "Your animal laid an egg!";
 };

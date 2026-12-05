@@ -7,6 +7,7 @@ function setScenePicker(open) {
   sceneButton.setAttribute("aria-expanded", String(open));
   sceneOptions.inert = !open;
   if (!open && sceneOptions.contains(document.activeElement)) sceneButton.focus();
+  tutorialPickerChanged();
 }
 
 function positionSceneOption(option, index, prefix, columns) {
@@ -23,27 +24,36 @@ for (const [index, scene] of scenes.entries()) {
   const icon = makeImage();
   icon.src = sceneIcon(scene);
   option.className = "glass-button";
+  option.dataset.scene = scene;
   positionSceneOption(option, index, "grid", 3);
   positionSceneOption(option, index, "short", Math.ceil(scenes.length / 2));
   option.style.setProperty("--reveal-delay", index * 22 + "ms");
   option.disabled = index === 0;
   option.append(icon);
   option.onclick = () => {
-    stage.dataset.scene = scene;
-    const background = new URL(sceneImage(scene), document.baseURI).href;
-    stage.style.setProperty("--scene-image", 'url("' + background + '")');
-    setScenePicker(false);
-    for (const button of sceneOptions.children) button.disabled = button === option;
-    if (parts.size === 0) showWorldHeads();
-    drawBoard();
-    announcement.textContent = label + " world.";
+    if (option.disabled || sceneOptions.inert) return;
+    selectWorld(scene);
+    tutorialWorldChanged();
   };
   sceneOptions.append(option);
 }
 
-sceneButton.onclick = () => setScenePicker(sceneOptions.inert);
+function selectWorld(scene) {
+  stage.dataset.scene = scene;
+  const background = new URL(sceneImage(scene), document.baseURI).href;
+  stage.style.setProperty("--scene-image", 'url("' + background + '")');
+  for (const button of sceneOptions.children) button.disabled = button.dataset.scene === scene;
+  setScenePicker(false);
+  if (parts.size === 0) showWorldHeads();
+  drawBoard();
+  announcement.textContent = worlds[scene].label + " world.";
+}
+
+sceneButton.onclick = () => {
+  if (!sceneButton.disabled) setScenePicker(sceneOptions.inert);
+};
 document.addEventListener("pointerdown", event => {
-  if (!event.target.closest("#scene-picker")) setScenePicker(false);
+  if (!sceneOptions.inert && !event.target.closest("#scene-picker")) setScenePicker(false);
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !sceneOptions.inert) setScenePicker(false);

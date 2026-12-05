@@ -32,8 +32,9 @@ function partForSlot(slot) {
 function highlightTargets() {
   const target = activeDrag?.moved ? activeDrag.part :
     tray.contains(highlightedTile) ? highlightedTile.dataset.part : null;
-  for (const slot of slots.values()) {
-    const matches = slot.part === target;
+  for (const [key, slot] of slots) {
+    const matches = slot.part === target &&
+      (!tutorialActive() || key === nextTutorialSlot());
     slot.button.classList.toggle("target", matches);
     slot.outlineSlot.classList.toggle("target", matches);
   }
@@ -51,8 +52,7 @@ function animalIsComplete() {
 }
 
 function drawBoard() {
-  reset.disabled = parts.size === 0;
-  layEgg.disabled = !animalIsComplete();
+  updateTutorialControls();
   const world = worlds[stage.dataset.scene ?? "jungle"];
   for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {
     const animal = parts.get(key);
@@ -71,7 +71,7 @@ function drawBoard() {
 }
 
 function place(key, animal, origin = null) {
-  if (board.classList.contains("gallop") || key === origin) {
+  if (!tutorialAllowsPlacement(key, animal, origin) || board.classList.contains("gallop") || key === origin) {
     highlightTargets();
     return;
   }
@@ -87,7 +87,7 @@ function place(key, animal, origin = null) {
   drawBoard();
   playSound("snap");
   const nextPart = trayKinds[trayKinds.indexOf(part) + 1];
-  if (!suggestMatchingPiece() && nextPart) showTrayPart(nextPart);
+  if (!tutorialPiecePlaced() && !suggestMatchingPiece() && nextPart) showTrayPart(nextPart);
 
   announcement.textContent = pieceLabel(animal, label) + " placed";
   if (!animalIsComplete()) return;
@@ -99,7 +99,7 @@ function place(key, animal, origin = null) {
       // Start the run even if the browser skips the dance's animationend event.
       celebrationTimer = setTimeout(finishDance, 2100);
     }
-    playSound("finish");
+    if (!tutorialActive()) playSound("finish");
     announcement.textContent = "Animal complete!";
   }
 }

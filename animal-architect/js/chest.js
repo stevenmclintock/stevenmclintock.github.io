@@ -95,7 +95,8 @@ function showTrayPart(part, index = 0, focusIndex = index) {
 
   showNeighbor(previousPeek, enteringPiece(tiles, count, -1));
   showNeighbor(nextPeek, enteringPiece(tiles, count, 1));
-  const browsingDisabled = String(tiles.length <= count);
+  configureTutorialTray();
+  const browsingDisabled = String(previousPiece.disabled || tiles.length <= count);
   previousPiece.setAttribute("aria-disabled", browsingDisabled);
   nextPiece.setAttribute("aria-disabled", browsingDisabled);
   for (const entry of chests.values()) {
@@ -180,15 +181,7 @@ function suggestMatchingPiece() {
   setHighlightedTile(tile);
   if (reducedMotion.matches) return true;
 
-  const jiggle = () => {
-    pieceJiggle = tile.firstElementChild.animate([
-      {transform: "none"},
-      {transform: "rotate(-9deg) scale(1.09)"},
-      {transform: "rotate(8deg) scale(1.13)"},
-      {transform: "rotate(-4deg) scale(1.06)"},
-      {transform: "none"},
-    ], {duration: 750, iterations: 2, easing: "ease-in-out"});
-  };
+  const jiggle = () => jigglePiece(tile);
   if (windowChanged) {
     const offset = matchMedia("(orientation: portrait)").matches ? "18% 0" : "0 18%";
     // Move the artwork while keeping the newly visible buttons ready for taps and drags.
@@ -206,4 +199,16 @@ function suggestMatchingPiece() {
     jiggle();
   }
   return true;
+}
+
+function jigglePiece(tile) {
+  if (reducedMotion.matches) return;
+  pieceJiggle?.cancel();
+  pieceJiggle = tile.firstElementChild.animate([
+    {transform: "none"},
+    {transform: "rotate(-9deg) scale(1.09)"},
+    {transform: "rotate(8deg) scale(1.13)"},
+    {transform: "rotate(-4deg) scale(1.06)"},
+    {transform: "none"},
+  ], {duration: 750, iterations: 2, easing: "ease-in-out"});
 }
