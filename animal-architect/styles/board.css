@@ -37,19 +37,25 @@ button.slot::before { content: ""; position: absolute; inset: 27% 23%; pointer-e
 
 /* Size the ocean slots against the same square so the dolphin's seams
    stay aligned across board aspect ratios, including during drag and drop. */
-[data-scene="ocean"] #board { container-type: size; }
-[data-scene="ocean"] .slot {
-  --ocean-unit: min(1cqw, 1cqh);
-  left: calc(50% + var(--ocean-x) * var(--ocean-unit));
-  top: calc(50% + var(--ocean-y) * var(--ocean-unit));
-  width: calc(var(--ocean-size) * var(--ocean-unit));
-  height: calc(var(--ocean-size) * var(--ocean-unit));
+:is([data-scene="ocean"], [data-scene="rainbow"]) #board { container-type: size; }
+:is([data-scene="ocean"], [data-scene="rainbow"]) .slot {
+  --board-unit: min(1cqw, 1cqh);
+  left: calc(50% + var(--piece-x) * var(--board-unit));
+  top: calc(50% + var(--piece-y) * var(--board-unit));
+  width: calc(var(--piece-size) * var(--board-unit));
+  height: calc(var(--piece-size) * var(--board-unit));
 }
-[data-scene="ocean"] .head { --ocean-x: -27; --ocean-y: 5; --ocean-size: 40; }
-[data-scene="ocean"] .body { --ocean-x: 0; --ocean-y: 0; --ocean-size: 59; }
-[data-scene="ocean"] .tail { --ocean-x: 26; --ocean-y: 4; --ocean-size: 40; }
-[data-scene="ocean"] .front { --ocean-x: -11; --ocean-y: 12; --ocean-size: 29; }
-[data-scene="ocean"] .back { --ocean-x: 7; --ocean-y: 11; --ocean-size: 24; }
+[data-scene="ocean"] .head { --piece-x: -27; --piece-y: 5; --piece-size: 40; }
+[data-scene="ocean"] .body { --piece-x: 0; --piece-y: 0; --piece-size: 59; }
+[data-scene="ocean"] .tail { --piece-x: 26; --piece-y: 4; --piece-size: 40; }
+[data-scene="ocean"] .front { --piece-x: -11; --piece-y: 12; --piece-size: 29; }
+[data-scene="ocean"] .back { --piece-x: 7; --piece-y: 11; --piece-size: 24; }
+
+[data-scene="rainbow"] .head { --piece-x: -22; --piece-y: -12; --piece-size: 41; }
+[data-scene="rainbow"] .body { --piece-x: 0; --piece-y: 0; --piece-size: 58; }
+[data-scene="rainbow"] .tail { --piece-x: 24; --piece-y: 1; --piece-size: 38; }
+[data-scene="rainbow"] .front { --piece-x: -12; --piece-y: 17; --piece-size: 29; }
+[data-scene="rainbow"] .back { --piece-x: 13; --piece-y: 17; --piece-size: 29; }
 
 /* Taper the dolphin's flat body edge into the tail root. */
 [data-scene="ocean"] .body[data-animal="dolphin"] img {

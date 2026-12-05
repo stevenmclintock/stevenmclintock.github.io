@@ -16,6 +16,8 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   --control-gap: clamp(13px, 2vw, 24px);
   --control-pitch: calc(var(--control-size) + var(--control-gap));
   --controls-bottom: max(10px, env(safe-area-inset-bottom));
+  --clearing-wash: radial-gradient(ellipse clamp(175px, 35vw, 470px) 55% at var(--play-center) 47%,
+    var(--clearing-light) 12%, var(--clearing-edge) 64%, transparent);
 
   position: relative; height: 100%; overflow: hidden;
   background: var(--scene-wash), var(--scene-image, url("../assets/jungle.jpg")) center 56% / cover, #dce3c7;
@@ -30,14 +32,26 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 }
 #stage[data-scene="dinosaur"] {
   --glass-tint: #f2d4a8e6;
-  --scene-wash: linear-gradient(#f4efd653 8%, #f1ead3a6 46%, #eee4c682 100%);
-  background-position: center 24%;
+  --clearing-light: #fff4debd;
+  --clearing-edge: #fff4de8c;
+  --scene-wash: var(--clearing-wash), linear-gradient(#f4efd620, #eee4c642);
+  background-position: left 60%;
+  background-repeat: no-repeat;
+}
+#stage[data-scene="rainbow"] {
+  --glass-tint: #f9dcf4e6;
+  --clearing-light: #fff5efc4;
+  --clearing-edge: #fff5ef8c;
+  --scene-wash: var(--clearing-wash), linear-gradient(#fff4fc12, #fff8f34a);
+  background-position: left 28%;
+  background-repeat: no-repeat;
 }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (orientation: portrait) {
   #stage { --chest-width: 44vw; }
+  #stage[data-scene="rainbow"] { background-position: 12% center; }
   #board { height: min(62%, 480px); }
 }
 @media (orientation: portrait) and (max-width: 600px) {
@@ -45,6 +59,11 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
   #stage[data-scene="clouds"]::before {
     content: ""; position: absolute; inset: 0 0 auto; height: var(--play-height);
     background: var(--scene-image) center bottom / cover; pointer-events: none;
+  }
+  #stage:is([data-scene="rainbow"], [data-scene="dinosaur"])::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: var(--play-height);
+    background: var(--scene-wash), var(--scene-image) 16% center / cover no-repeat;
+    pointer-events: none;
   }
   #board {
     top: env(safe-area-inset-top); translate: -50% 0;

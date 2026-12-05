@@ -4,6 +4,8 @@ Before making any changes, fetch the latest `main` from https://github.com/steve
 
 Include only animals with their own head, body, tail, and reusable leg or foot pieces. Every animal must have its own artwork for all four piece types. Use pieces from the same animal for its world outline and matching-piece suggestions.
 
+Match the game's realistic art direction for every new animal piece and world background, including fantasy subjects. Give animal pieces believable anatomy, naturalistic lighting, and detailed fur, feathers, scales, or skin. Give worlds realistic depth, lighting, and materials even when the scenery is fantastical.
+
 When adding animals, put each piece in its matching chest and keep the chests in this order: heads, bodies, tails, and reusable legs or feet. In each carousel, place farm animals immediately after jungle animals.
 
 All game features and designs must also work when `index.html` is opened directly from the filesystem (`file://`) in a supported browser. Use relative paths for bundled assets and keep gameplay and layout independent of a local server, network requests, and service workers. Before shipping a change, open `index.html` from the extracted source folder and verify the affected visuals and interactions, including the welcome screen in Microsoft Edge on Windows when available.

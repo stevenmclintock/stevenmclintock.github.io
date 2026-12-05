@@ -53,6 +53,10 @@ const collections = [
       "brachiosaurus",
       "velociraptor"
     ]
+  ],
+  [
+    "Rainbow",
+    ["unicorn", "dragon", "loch-ness-monster", "griffin"]
   ]
 ];
 const trayKinds = ["head", "body", "tail", "leg"];
@@ -66,6 +70,7 @@ const worlds = {
   farm: {label: "Farmyard", outline: "cow"},
   insects: {label: "Insect pond", outline: "ladybug"},
   dinosaur: {label: "Dinosaur", outline: "velociraptor"},
+  rainbow: {label: "Rainbow", outline: "unicorn"},
 };
 const scenes = Object.keys(worlds);
 const worldAnimals = scene => collections.find(([, animals]) =>
