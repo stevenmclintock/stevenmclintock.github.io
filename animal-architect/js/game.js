@@ -2,7 +2,7 @@
 
 // Classic deferred scripts keep the game playable directly from index.html.
 
-showTrayPart(trayKinds[0]);
+showWorldChest();
 
 const welcome = document.querySelector("#welcome");
 

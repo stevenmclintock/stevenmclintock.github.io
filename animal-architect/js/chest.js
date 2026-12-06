@@ -59,7 +59,10 @@ for (const part of trayKinds) {
   chestArt.append(carving);
   shortcut.append(chestArt);
   shortcut.onclick = () => {
-    if (openPart !== part) showTrayPart(part);
+    if (openPart !== part) {
+      if (parts.size === 0) showWorldChest(part);
+      else showTrayPart(part);
+    }
   };
   partShortcuts.append(shortcut);
   chests.set(part, {tiles, shortcut});
@@ -69,10 +72,14 @@ function visiblePieceCount() {
   return largeCarousel.matches ? 3 : 1;
 }
 
-function showWorldHeads() {
+function showWorldChest(part = "head") {
   const animal = firstWorldAnimal(stage.dataset.scene ?? "jungle");
   setHighlightedTile(null);
-  showTrayPart("head", animalNames.indexOf(animal));
+  showTrayAnimal(part, animal);
+}
+
+function showTrayAnimal(part, animal) {
+  showTrayPart(part, animalNames.indexOf(animal));
 }
 
 function showTrayPart(part, index = 0, focusIndex = index) {
@@ -157,9 +164,7 @@ function setHighlightedTile(tile) {
   highlightTargets();
 }
 
-function suggestWorldPiece(part) {
-  const scene = stage.dataset.scene ?? "jungle";
-  const animal = matchingWorldAnimal(scene);
+function suggestAnimalPiece(part, animal) {
   const {tiles} = chests.get(part);
   const index = animalNames.indexOf(animal);
   const windowChanged = openPart !== part || pieceIndex !== index;

@@ -7,11 +7,11 @@ window.addEventListener("load", async () => {
     if (!condition) throw new Error(message);
   };
 
-  function expectSuggestion(scene, part, expected = firstWorldAnimal(scene)) {
+  function expectChest(scene, part, expected, highlighted) {
     const first = tray.firstElementChild;
     assert(first.dataset.part === part && first.dataset.animal === expected,
       scene + " should start the " + part + " chest on " + expected);
-    assert(first.getAttribute("aria-pressed") === "true", "Highlight the first visible piece");
+    assert(first.getAttribute("aria-pressed") === String(highlighted), "Set the first piece's highlight");
     assert(tray.children.length === visiblePieceCount(), "Fill the visible carousel");
     const index = animalNames.indexOf(expected);
     assert(previousPeek.firstElementChild.getAttribute("src") ===
@@ -37,60 +37,40 @@ window.addEventListener("load", async () => {
     assert(!welcome.open && !tutorialActive(), "Open gameplay after the welcome splash");
 
     for (const scene of scenes) {
-      stopCelebration();
-      parts.clear();
+      resetAnimal("");
       selectWorld(scene);
-      const expected = firstWorldAnimal(scene);
-      const foreign = ["monkey", "bumblebee", "cow"].filter(animal => animal !== expected);
+      const defaultAnimal = firstWorldAnimal(scene);
+      const [, matching] = worldAnimals(scene);
+      const [foreignHead, foreignBody] = animalNames.filter(animal => !worldAnimals(scene).includes(animal));
+      expectChest(scene, "head", defaultAnimal, false);
+      chests.get("tail").shortcut.click();
+      expectChest(scene, "tail", defaultAnimal, false);
 
-      place("head", foreign[0]);
-      expectSuggestion(scene, "body");
-      previousPiece.click();
-      nextPiece.click();
-      assert(tray.firstElementChild.dataset.animal === expected, "Browse in both directions");
-      // Browse to a piece from another collection and place it using the tray.
-      const steps = wrapPieceIndex(animalNames.indexOf(foreign[1]) - pieceIndex, animalNames.length);
-      for (let step = 0; step < steps; step++) nextPiece.click();
-      const foreignBody = tray.firstElementChild;
-      assert(foreignBody.dataset.animal === foreign[1], "Browse to another world's body");
-      foreignBody.click();
-      foreignBody.click();
-      assert(parts.get("body") === foreign[1], "Keep the manually selected body");
-      expectSuggestion(scene, "tail");
-
-      place("tail", foreign[0]);
-      expectSuggestion(scene, "leg");
-      place("front", foreign[1]);
-      expectSuggestion(scene, "leg");
-      place("back", expected);
-      assert(animalIsComplete(), "Complete the mixed-world animal");
-
-      stopCelebration();
-      parts.clear();
-      place("tail", foreign[0]);
-      expectSuggestion(scene, "head");
-
-      parts.clear();
-      const [, matching, other] = worldAnimals(scene);
-      place("head", matching);
-      expectSuggestion(scene, "body", matching);
-      place("body", matching);
-      expectSuggestion(scene, "tail", matching);
-      place("tail", foreign[0]);
-      expectSuggestion(scene, "leg", matching);
-
-      parts.clear();
-      place("head", foreign[0]);
-      place("body", foreign[0]);
-      expectSuggestion(scene, "tail");
-
-      parts.clear();
-      place("head", matching);
-      place("body", other);
-      expectSuggestion(scene, "tail");
+      place("head", foreignHead);
+      expectChest(scene, "body", foreignHead, true);
+      place("body", foreignBody);
+      expectChest(scene, "tail", foreignBody, true);
       place("tail", matching);
-      place("front", other);
-      expectSuggestion(scene, "leg");
+      expectChest(scene, "leg", matching, true);
+      place("front", foreignBody);
+      expectChest(scene, "leg", foreignBody, true);
+      reset.click();
+      assert(parts.size === 0, "Clear all pieces with the trash button");
+      expectChest(scene, "head", defaultAnimal, false);
+
+      place("tail", foreignBody);
+      expectChest(scene, "head", foreignBody, true);
+      const {x, y, width, height} = chest.getBoundingClientRect();
+      activeDrag = {pointerId: 1, part: "tail", animal: foreignBody, button: slots.get("tail").button,
+        moved: true, origin: "tail"};
+      endDrag({type: "pointerup", pointerId: 1, clientX: x + width / 2, clientY: y + height / 2});
+      assert(parts.size === 0, "Return the last piece to the chest");
+      expectChest(scene, "head", defaultAnimal, false);
+
+      place("head", matching);
+      place("body", matching);
+      place("tail", foreignBody);
+      expectChest(scene, "leg", foreignBody, true);
     }
 
     if (!reducedMotion.matches) {

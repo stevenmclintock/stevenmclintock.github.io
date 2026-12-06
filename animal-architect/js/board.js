@@ -107,7 +107,7 @@ function place(key, animal, origin = null) {
     }
     const nextPart = trayKinds.find(kind => missingParts.has(kind)) ??
       trayKinds[trayKinds.indexOf(part) + 1];
-    if (nextPart) suggestWorldPiece(nextPart);
+    if (nextPart) suggestAnimalPiece(nextPart, animal);
   }
 
   announcement.textContent = pieceLabel(animal, label) + " placed";

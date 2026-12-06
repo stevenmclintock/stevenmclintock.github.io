@@ -108,7 +108,7 @@ function tutorialAnimalDeleted() {
   tutorialListeners.abort();
   stopGuide();
   updateTutorialControls();
-  showWorldHeads();
+  showWorldChest();
 }
 
 function advanceTutorial(task, checkpoint = task) {

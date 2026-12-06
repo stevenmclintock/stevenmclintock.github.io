@@ -107,9 +107,12 @@ function endDrag(event) {
       parts.delete(origin);
       stopCelebration();
       drawBoard();
-      setHighlightedTile(null);
-      const index = chests.get(part).tiles.findIndex(tile => tile.dataset.animal === animal);
-      showTrayPart(part, index);
+      if (parts.size === 0) {
+        showWorldChest();
+      } else {
+        setHighlightedTile(null);
+        showTrayAnimal(part, animal);
+      }
       playSound("return");
       announcement.textContent = pieceLabel(animal, slots.get(origin).label) + " returned to the chest";
       return;

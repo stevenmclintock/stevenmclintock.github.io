@@ -16,7 +16,7 @@ function resetAnimal(message) {
   ghost.hidden = true;
   chest.classList.remove("return-target");
   stopCelebration();
-  showWorldHeads();
+  showWorldChest();
   drawBoard();
   announcement.textContent = message;
 }
