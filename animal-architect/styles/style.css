@@ -79,6 +79,11 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 @media (orientation: portrait) and (max-width: 600px) {
   #stage { --control-size: clamp(46px, 6dvh, 58px); }
 }
+@media (orientation: portrait) and (max-width: 600px) and (max-height: 500px) {
+  #stage:is([data-scene="ocean"], [data-scene="clouds"], [data-scene="rainbow"]) #board {
+    height: calc(var(--play-height) - env(safe-area-inset-top) - 28px);
+  }
+}
 @media (orientation: landscape) and (max-height: 450px) {
   #stage { --control-size: 46px; }
 }

@@ -20,7 +20,7 @@ const collections = [
       "dolphin",
       "shark",
       "sea-turtle",
-      "crocodile"
+      "orca"
     ]
   ],
   [
@@ -41,8 +41,8 @@ const collections = [
     [
       "macaw",
       "toucan",
-      "peacock",
-      "flamingo"
+      "american-robin",
+      "bald-eagle"
     ]
   ],
   [
@@ -56,7 +56,7 @@ const collections = [
   ],
   [
     "Rainbow",
-    ["unicorn", "dragon", "loch-ness-monster", "griffin"]
+    ["unicorn", "fantasy-pony", "cute-cat", "pink-poodle"]
   ]
 ];
 const trayKinds = ["head", "body", "tail", "leg"];
@@ -64,8 +64,8 @@ const animalNames = collections.flatMap(([, animals]) => animals);
 const animalAsset = (animal, part) => "assets/animals/" + animal + "-" + part + ".png";
 const worlds = {
   jungle: {label: "Jungle", outline: "monkey"},
-  ocean: {label: "Ocean", outline: "dolphin", glide: true},
-  clouds: {label: "Sky", outline: "macaw", glide: true},
+  ocean: {label: "Ocean", outline: "dolphin", fittedOutline: "orca", glide: true},
+  clouds: {label: "Sky", outline: "macaw", fittedOutline: "bald-eagle", glide: true},
   arctic: {label: "Arctic", outline: "polar-bear"},
   farm: {label: "Farmyard", outline: "cow"},
   insects: {label: "Insect pond", outline: "ladybug"},

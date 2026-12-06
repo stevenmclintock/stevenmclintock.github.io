@@ -159,13 +159,7 @@ function setHighlightedTile(tile) {
 
 function suggestWorldPiece(part) {
   const scene = stage.dataset.scene ?? "jungle";
-  const animals = worldAnimals(scene);
-  const counts = new Map();
-  for (const animal of parts.values()) {
-    if (animals.includes(animal)) counts.set(animal, (counts.get(animal) ?? 0) + 1);
-  }
-  const [leader, runnerUp] = [...counts].sort((a, b) => b[1] - a[1]);
-  const animal = leader && leader[1] !== runnerUp?.[1] ? leader[0] : animals[0];
+  const animal = matchingWorldAnimal(scene);
   const {tiles} = chests.get(part);
   const index = animalNames.indexOf(animal);
   const windowChanged = openPart !== part || pieceIndex !== index;

@@ -7,7 +7,7 @@ const stage = document.querySelector("#stage");
 const announcement = document.querySelector("#announcement");
 
 function pieceLabel(animal, part) {
-  const name = animal === "loch-ness-monster" ? "Loch Ness monster" : animal.replaceAll("-", " ");
+  const name = animal === "american-robin" ? "American robin" : animal.replaceAll("-", " ");
   return name + " " + part;
 }
 

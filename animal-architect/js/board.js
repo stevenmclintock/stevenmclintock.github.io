@@ -51,13 +51,26 @@ function animalIsComplete() {
   return parts.size === slots.size;
 }
 
+function matchingWorldAnimal(scene) {
+  const animals = worldAnimals(scene);
+  const counts = new Map();
+  for (const animal of parts.values()) {
+    if (animals.includes(animal)) counts.set(animal, (counts.get(animal) ?? 0) + 1);
+  }
+  const [leader, runnerUp] = [...counts].sort((a, b) => b[1] - a[1]);
+  return leader && leader[1] !== runnerUp?.[1] ? leader[0] : animals[0];
+}
+
 function drawBoard() {
   updateTutorialControls();
-  const world = worlds[stage.dataset.scene ?? "jungle"];
+  const scene = stage.dataset.scene ?? "jungle";
+  const world = worlds[scene];
+  const outlineAnimal = world.fittedOutline && matchingWorldAnimal(scene) === world.fittedOutline
+    ? world.fittedOutline : world.outline;
   for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {
     const animal = parts.get(key);
     const occupied = Boolean(animal);
-    const visibleAnimal = animal ?? world.outline;
+    const visibleAnimal = animal ?? outlineAnimal;
     const visibleImage = occupied ? image : outlineImage;
     const src = animalAsset(visibleAnimal, part);
 
@@ -65,13 +78,14 @@ function drawBoard() {
     image.hidden = !occupied;
     outlineSlot.hidden = occupied;
     button.dataset.animal = visibleAnimal;
-    outlineSlot.dataset.animal = world.outline;
+    outlineSlot.dataset.animal = outlineAnimal;
     if (visibleImage.getAttribute("src") !== src) visibleImage.setAttribute("src", src);
   }
 }
 
 function place(key, animal, origin = null) {
-  if (!tutorialAllowsPlacement(key, animal, origin) || board.classList.contains("gallop") || key === origin) {
+  if (!animalNames.includes(animal) || !tutorialAllowsPlacement(key, animal, origin) ||
+      board.classList.contains("gallop") || key === origin) {
     highlightTargets();
     return;
   }

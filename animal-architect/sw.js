@@ -1,14 +1,14 @@
 importScripts("./js/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v150";
+const cacheName = cachePrefix + "v158";
 const files = [
   "./", "index.html", "manifest.webmanifest",
   "styles/style.css", "styles/controls.css", "styles/board.css", "styles/chest.css", "styles/drag.css", "styles/tutorial.css",
   "js/catalog.js", "js/core.js", "js/board.js", "js/chest.js", "js/drag.js",
   "js/audio.js", "js/effects.js", "js/worlds.js", "js/tutorial.js", "js/game.js",
   "assets/chest-tray.png", "assets/small-chest-closed.webp", "assets/small-chest-open.webp",
-  "assets/trash.svg", "assets/egg.svg", "assets/carousel-chevron.svg", "assets/welcome-splash.png",
+  "assets/trash.svg", "assets/egg.svg", "assets/carousel-chevron.svg", "assets/welcome-splash.png", "assets/welcome-jungle-bumble.png",
   "assets/audio-on.svg", "assets/audio-off.svg", "assets/game-music.mp3", "assets/tutorial-paw.png",
   ...scenes.flatMap(scene => [sceneImage(scene), sceneIcon(scene)]),
   ...[32, 180, 192, 512].map(size => "assets/animal-architect-icon-" + size + ".png"),

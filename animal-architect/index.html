@@ -55,6 +55,10 @@
     }
     #welcome::backdrop { background: var(--game-overlay, rgb(196 196 196 / 76%)); }
     .welcome-art { display: block; width: 100%; height: auto; }
+    .welcome-creature {
+      position: absolute; left: 11.787%; top: 35.221%; width: 75.506%; height: auto;
+      filter: drop-shadow(0 3px 4px rgb(34 43 25 / 35%)); pointer-events: none;
+    }
     #start {
       position: absolute; left: 50%; top: 85%; translate: -50% -50%;
       width: 50%; height: 9.5%; min-height: 44px; padding: 0;
@@ -133,8 +137,9 @@
   </main>
   <dialog id="welcome" aria-labelledby="game-title" aria-describedby="welcome-description">
     <h1 id="game-title" class="sr">Animal Architect</h1>
-    <p id="welcome-description" class="sr">Mix, match and create your own wild creatures!</p>
+    <p id="welcome-description" class="sr">Mix, match and create your own wild creatures! This creature has a tiger head, a bumblebee body, a chicken tail and two unicorn hooves.</p>
     <img class="welcome-art" src="assets/welcome-splash.png" width="1086" height="1448" alt="">
+    <img class="welcome-creature" src="assets/welcome-jungle-bumble.png" width="820" height="540" alt="">
     <button id="start" type="button" autofocus><span class="sr">Let’s build!</span></button>
   </dialog>
   <audio id="game-music" src="assets/game-music.mp3" preload="auto" loop></audio>
