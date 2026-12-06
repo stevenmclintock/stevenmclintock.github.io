@@ -65,8 +65,9 @@ function drawBoard() {
   updateTutorialControls();
   const scene = stage.dataset.scene ?? "jungle";
   const world = worlds[scene];
-  const outlineAnimal = world.fittedOutline && matchingWorldAnimal(scene) === world.fittedOutline
-    ? world.fittedOutline : world.outline;
+  const matchingAnimal = (world.matchCollectionOutline || world.fittedOutline) && matchingWorldAnimal(scene);
+  const outlineAnimal = matchingAnimal && (world.matchCollectionOutline || matchingAnimal === world.fittedOutline)
+    ? matchingAnimal : world.outline;
   for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {
     const animal = parts.get(key);
     const occupied = Boolean(animal);

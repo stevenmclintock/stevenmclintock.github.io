@@ -26,6 +26,12 @@ main { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
 #stage[data-scene="clouds"] { --glass-tint: #d4e3f9e6; background-position: center bottom; }
 #stage[data-scene="arctic"] { --glass-tint: #dbeff8e6; }
 #stage[data-scene="farm"] { --glass-tint: #f4e3b6e6; }
+#stage[data-scene="stable"] {
+  --glass-tint: #eddfc5e6;
+  --clearing-light: #fff2de96;
+  --clearing-edge: #fff2de54;
+  --scene-wash: var(--clearing-wash), linear-gradient(#f7ead52e, #f7ead54d);
+}
 #stage[data-scene="insects"] {
   --glass-tint: #ccebd5e6;
   --scene-wash: linear-gradient(#e9f4df38, #e9f4df68);

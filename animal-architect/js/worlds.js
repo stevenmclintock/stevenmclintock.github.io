@@ -13,9 +13,8 @@ function setScenePicker(open) {
 function positionSceneOption(option, index, prefix, columns) {
   const rows = Math.ceil(scenes.length / columns);
   const row = Math.floor(index / columns);
-  const rowSize = Math.min(columns, scenes.length - row * columns);
   option.style.setProperty("--" + prefix + "-row", rows - 1 - row);
-  option.style.setProperty("--" + prefix + "-column", index % columns - (rowSize - 1) / 2);
+  option.style.setProperty("--" + prefix + "-column", index % columns);
 }
 
 for (const [index, scene] of scenes.entries()) {

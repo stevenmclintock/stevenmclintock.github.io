@@ -30,7 +30,7 @@ Always call the selectable backgrounds “worlds” in player-facing text, inclu
 
 Start every tooltip with a capital letter. Use sentence case and preserve the capitalization of proper names.
 
-Make button consistency a design priority. Give new controls the shared Liquid Glass treatment and match the existing buttons' shape, spacing, and interaction states. Use the same dark monochrome color and stroke weight for control symbols. Keep the habitat picker trigger recognizable as a globe in every state. Use one shared Liquid Glass tint for all in-game glass buttons and update it when the player changes worlds. Indicate pressed, selected, and disabled states without changing the shared glass tint.
+Make button consistency a design priority. Give new controls the shared Liquid Glass treatment and match the existing buttons' shape, spacing, and interaction states. Use the same dark monochrome color and stroke weight for control symbols. Draw every world picker icon in the shared near-black stroke with a transparent interior. Keep the habitat picker trigger recognizable as a globe in every state. Use one shared Liquid Glass tint for all in-game glass buttons and update it when the player changes worlds. Indicate pressed, selected, and disabled states without changing the shared glass tint.
 
 Show the welcome splash screen every time the game opens. Call music playback directly from the player's Let’s build! tap so browsers such as iOS Safari receive a user gesture.
 

@@ -25,7 +25,7 @@
 #scene-picker { position: relative; }
 #scene-options button {
   --stack-row: var(--grid-row);
-  --stack-column: var(--grid-column);
+  --stack-column: calc(var(--grid-column) - 1);
   position: absolute; top: 50%; left: 50%;
   translate: -50% -50%;
   transform: scale(.5);
@@ -49,7 +49,7 @@
        (orientation: landscape) and (max-height: 245px) {
   #scene-options button {
     --stack-row: var(--short-row);
-    --stack-column: var(--short-column);
+    --stack-column: calc(var(--short-column) - 1.5);
   }
 }
 

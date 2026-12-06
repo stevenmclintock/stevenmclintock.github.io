@@ -47,11 +47,10 @@ window.addEventListener("load", () => {
       : [chestInside[0], chestBounds.top - 5];
 
     for (const input of ["mouse", "touch"]) {
-      for (const scene of ["ocean", "rainbow"]) {
+      for (const [scene, foreign] of [["ocean", "shire-horse"], ["rainbow", "tiger"], ["stable", "tiger"]]) {
         resetAnimal("");
         selectWorld(scene);
         const slot = key => slots.get(key).button;
-        const foreign = "tiger";
         const other = "chicken";
         const head = center(slot("head"));
         const animalBounds = outlineBounds();

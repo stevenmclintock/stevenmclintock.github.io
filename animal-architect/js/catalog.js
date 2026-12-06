@@ -57,8 +57,19 @@ const collections = [
   [
     "Rainbow",
     ["unicorn", "fantasy-pony", "cute-cat", "pink-poodle"]
+  ],
+  [
+    "Stable",
+    ["shire-horse", "arabian-horse", "american-quarter-horse", "appaloosa"]
   ]
 ];
+const animalLabels = {
+  "american-robin": "American robin",
+  "shire-horse": "Shire Horse",
+  "arabian-horse": "Arabian Horse",
+  "american-quarter-horse": "American Quarter Horse",
+  appaloosa: "Appaloosa",
+};
 const trayKinds = ["head", "body", "tail", "leg"];
 const animalNames = collections.flatMap(([, animals]) => animals);
 const animalAsset = (animal, part) => "assets/animals/" + animal + "-" + part + ".png";
@@ -71,6 +82,7 @@ const worlds = {
   insects: {label: "Insect pond", outline: "ladybug"},
   dinosaur: {label: "Dinosaur", outline: "velociraptor"},
   rainbow: {label: "Rainbow", outline: "unicorn"},
+  stable: {label: "Stable", outline: "shire-horse", matchCollectionOutline: true},
 };
 const scenes = Object.keys(worlds);
 const worldAnimals = scene => collections.find(([, animals]) =>

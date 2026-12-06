@@ -113,6 +113,7 @@ window.addEventListener("load", async () => {
       clouds: ["macaw", "toucan", "american-robin", "bald-eagle"],
       dinosaur: ["tyrannosaurus", "triceratops", "brachiosaurus", "velociraptor"],
       rainbow: ["unicorn", "fantasy-pony", "cute-cat", "pink-poodle"],
+      stable: ["shire-horse", "arabian-horse", "american-quarter-horse", "appaloosa"],
     };
     const expectedAnimals = Object.values(expectedCollections).flat();
     assert(scenes.length === Object.keys(expectedCollections).length, "Check every world");
@@ -137,11 +138,12 @@ window.addEventListener("load", async () => {
         assert([...slots.values()].some(slot => slot.part === part && slot.button.classList.contains("target")),
           "Highlight a destination for " + part);
         tile.click();
-        if (worlds[scene].fittedOutline === animal) {
+        if ((worlds[scene].fittedOutline === animal || worlds[scene].matchCollectionOutline) &&
+            Object.values(creature).every(piece => piece === animal)) {
           for (const [key, {outlineSlot, outlineImage, part: slotPart}] of slots) {
             if (parts.has(key)) continue;
             assert(outlineSlot.dataset.animal === animal &&
-              outlineImage.getAttribute("src") === animalAsset(animal, slotPart), "Draw the matching outline");
+              outlineImage.getAttribute("src") === animalAsset(animal, slotPart), "Draw the matching outline for " + animal);
           }
         }
       }
@@ -158,6 +160,22 @@ window.addEventListener("load", async () => {
         await buildFromChests(scene, {head: animal, body: animal, tail: animal, leg: animal});
       }
     }
+    selectWorld("jungle");
+    sceneButton.click();
+    const stableOption = sceneOptions.querySelector('[data-scene="stable"]');
+    assert(!sceneOptions.inert && stableOption.title === "Stable world", "Offer Stable World in the picker");
+    await stableOption.firstElementChild.decode();
+    stableOption.click();
+    assert(sceneOptions.inert && stableOption.disabled && stage.dataset.scene === "stable", "Enter Stable World");
+    const stableBackground = new Image();
+    stableBackground.src = sceneImage("stable");
+    await stableBackground.decode();
+    sceneButton.click();
+    sceneOptions.querySelector('[data-scene="jungle"]').click();
+    assert(sceneOptions.inert && stage.dataset.scene === "jungle", "Leave Stable World");
+
+    await buildFromChests("stable", {head: "arabian-horse", body: "tiger", tail: "appaloosa", leg: "cow"});
+    await buildFromChests("ocean", {head: "dolphin", body: "shire-horse", tail: "orca", leg: "american-quarter-horse"});
     const welcomeCreature = {head: "tiger", body: "bumblebee", tail: "chicken", leg: "unicorn"};
     const welcomeWorlds = scenes.filter(scene => worldAnimals(scene).some(animal =>
       Object.values(welcomeCreature).includes(animal)));
