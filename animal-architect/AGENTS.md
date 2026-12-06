@@ -8,6 +8,8 @@ Match the game's realistic art direction for every new animal piece and world ba
 
 When adding animals, put each piece in its matching chest and keep the chests in this order: heads, bodies, tails, and reusable legs or feet. In each carousel, place farm animals immediately after jungle animals.
 
+Allow players to combine pieces from any animal in every world. Base automatic suggestions on the most recently placed piece, including in mixed animals. Put the suggested piece first in the carousel and preserve its highlight and jiggle. When the outline is empty, open chests at the start of the current world's collection. Use the same reset behavior for the trash button and returning the final piece to the chest. Both should open the Heads chest at the world's default. Derive suggestions and defaults from the existing animal and world catalog, and test mixed-animal suggestions and both reset paths across worlds.
+
 All game features and designs must also work when `index.html` is opened directly from the filesystem (`file://`) in a supported browser. Use relative paths for bundled assets and keep gameplay and layout independent of a local server, network requests, and service workers. Before shipping a change, open `index.html` from the extracted source folder and verify the affected visuals and interactions, including the welcome screen in Microsoft Edge on Windows when available.
 
 Avoid scrollbars in new features. Use visible tap controls, such as back and forward buttons, to help preschool players browse content.
