@@ -48,17 +48,6 @@ function tutorialAllowsPlacement(key, animal, origin) {
     animal === tutorialAnimal && key === nextTutorialSlot());
 }
 
-function tutorialDropTarget(x, y) {
-  if (tutorialTask !== "assemble") return null;
-  const key = nextTutorialSlot();
-  const {button} = slots.get(key);
-  const box = button.getBoundingClientRect();
-  // Use a generous region around the demonstrated attachment point.
-  const dx = (x - box.left - box.width / 2) / Math.max(28, box.width * .35);
-  const dy = (y - box.top - box.height / 2) / Math.max(28, box.height * .3);
-  return Math.hypot(dx, dy) <= 1 ? key : null;
-}
-
 function saveTutorialCheckpoint(task = tutorialTask) {
   if (previewTutorial) return;
   savePreference(tutorialStepKey, JSON.stringify({

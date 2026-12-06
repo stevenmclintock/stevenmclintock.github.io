@@ -1,6 +1,8 @@
 "use strict";
 
 const ghost = document.querySelector("#drag");
+const dragThreshold = 8;
+const dropPadding = {min: 24, max: 48, fraction: .075};
 
 let activeDrag = null;
 let draggedButton = null;
@@ -26,35 +28,71 @@ stage.addEventListener("pointermove", event => {
   if (!activeDrag.moved) {
     const dx = clientX - activeDrag.clientX;
     const dy = clientY - activeDrag.clientY;
-    if (Math.hypot(dx, dy) < 8) return;
+    if (Math.hypot(dx, dy) < dragThreshold) return;
     activeDrag.moved = true;
     if (board.classList.contains("celebrate")) stopCelebration();
     ghostImage.src = animalAsset(activeDrag.animal, activeDrag.part);
     highlightTargets();
     if (audio?.state === "running") playSound("lift");
   }
-  chest.classList.toggle("return-target", Boolean(activeDrag.origin && nearChest(clientX, clientY)));
-  const tailGuide = raptorTailGuideAt(clientX, clientY);
-  ghost.style.left = (tailGuide ? tailGuide.x + tailGuide.width / 2 : clientX) + "px";
-  ghost.style.top = (tailGuide ? tailGuide.y + tailGuide.height / 2 : clientY) + "px";
-  ghost.style.width = tailGuide ? Math.min(tailGuide.width, tailGuide.height) + "px" : "";
+  ghost.style.left = clientX + "px";
+  ghost.style.top = clientY + "px";
   ghost.hidden = false;
+  const destination = dragDestination(clientX, clientY);
+  chest.classList.toggle("return-target", destination === chest && Boolean(activeDrag.origin));
+  board.classList.toggle("drop-target", destination === board);
 });
 
-function raptorTailGuideAt(x, y) {
-  if (stage.dataset.scene !== "dinosaur" || activeDrag.part !== "tail" ||
-      activeDrag.animal !== "velociraptor" || board.classList.contains("gallop") ||
-      containsPoint(chest, x, y)) return null;
+function distanceToRegion({left, right, top, bottom}, x, y) {
+  return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+}
 
-  const {outlineSlot, outlineImage} = slots.get("tail");
-  if (outlineSlot.hidden) return null;
-  const bounds = outlineImage.getBoundingClientRect();
-  const size = Math.min(bounds.width, bounds.height);
-  // The tail is a narrow strip across the center of its square sprite.
-  const centerX = bounds.x + bounds.width / 2;
-  const centerY = bounds.y + bounds.height / 2;
-  return Math.abs(x - centerX) <= size / 2 && Math.abs(y - centerY) <= size / 5
-    ? bounds : null;
+function outlineBounds() {
+  const pieces = Array.from(slots.values(), ({image, outlineImage, outlineSlot}) => {
+    const sprite = outlineSlot.hidden ? image : outlineImage;
+    const {left, top, width, height} = sprite.getBoundingClientRect();
+    const aspect = sprite.naturalWidth / sprite.naturalHeight || 1;
+    const fittedWidth = Math.min(width, height * aspect);
+    const fittedHeight = Math.min(height, width / aspect);
+    return {
+      left: left + (width - fittedWidth) / 2,
+      right: left + (width + fittedWidth) / 2,
+      top: top + (height - fittedHeight) / 2,
+      bottom: top + (height + fittedHeight) / 2,
+    };
+  });
+  return {
+    left: Math.min(...pieces.map(piece => piece.left)),
+    right: Math.max(...pieces.map(piece => piece.right)),
+    top: Math.min(...pieces.map(piece => piece.top)),
+    bottom: Math.max(...pieces.map(piece => piece.bottom)),
+  };
+}
+
+function dragDestination(x, y) {
+  const stageBounds = stage.getBoundingClientRect();
+  if (distanceToRegion(stageBounds, x, y)) return null;
+  const padding = Math.max(dropPadding.min, Math.min(dropPadding.max,
+    Math.min(stageBounds.width, stageBounds.height) * dropPadding.fraction));
+  const chestBounds = chest.getBoundingClientRect();
+  const animalBounds = outlineBounds();
+  const chestDistance = distanceToRegion(chestBounds, x, y);
+  const animalDistance = distanceToRegion(animalBounds, x, y);
+
+  // The chest is drawn over the outline where their visible regions meet.
+  if (chestDistance === 0) return chest;
+  if (animalDistance === 0) return board;
+  if (chestDistance === animalDistance) return null;
+
+  const nearest = chestDistance < animalDistance ? chest : board;
+  const distance = Math.min(chestDistance, animalDistance);
+  if (distance <= padding) return nearest;
+  if (distance > 2 * padding) return null;
+  const bounds = nearest === chest ? chestBounds : animalBounds;
+  // Test the sprite at the release point, which may differ from its last move.
+  const {width, height} = ghostImage.getBoundingClientRect();
+  return x + width / 2 > bounds.left && x - width / 2 < bounds.right &&
+    y + height / 2 > bounds.top && y - height / 2 < bounds.bottom ? nearest : null;
 }
 
 // Pointer capture retargets the click after a drag to its source button.
@@ -64,18 +102,9 @@ stage.addEventListener("click", event => {
   event.stopPropagation();
 }, true);
 
-function containsPoint(element, x, y, padding = 0) {
-  const {left, right, top, bottom} = element.getBoundingClientRect();
-  return x >= left - padding && x <= right + padding && y >= top - padding && y <= bottom + padding;
-}
-
-function nearChest(x, y) {
-  const padding = Math.max(24, Math.min(48, stage.clientWidth * .075));
-  return containsPoint(chest, x, y, padding);
-}
-
-function dropTarget(part, x, y, preferEmpty) {
-  if (!containsPoint(stage, x, y)) return null;
+function attachmentSlot(part, x, y, preferEmpty) {
+  if (tutorialActive()) return nextTutorialSlot();
+  if (part !== "leg") return part;
   const compatible = [...slots].filter(([, slot]) => slot.part === part);
   const empty = preferEmpty ? compatible.filter(([key]) => !parts.has(key)) : [];
   let nearest = null;
@@ -98,12 +127,14 @@ function endDrag(event) {
   const {part, animal, button, moved, origin} = activeDrag;
   activeDrag = null;
   if (!moved) return;
+  const {clientX, clientY} = event;
+  const destination = event.type === "pointerup" ? dragDestination(clientX, clientY) : null;
   ghost.hidden = true;
   chest.classList.remove("return-target");
+  board.classList.remove("drop-target");
   if (event.type === "pointerup") {
     draggedButton = button;
-    const {clientX, clientY} = event;
-    if (origin && nearChest(clientX, clientY)) {
+    if (origin && destination === chest) {
       parts.delete(origin);
       stopCelebration();
       drawBoard();
@@ -117,10 +148,8 @@ function endDrag(event) {
       announcement.textContent = pieceLabel(animal, slots.get(origin).label) + " returned to the chest";
       return;
     }
-    const key = containsPoint(chest, clientX, clientY) ? null :
-      tutorialActive() ? tutorialDropTarget(clientX, clientY) : dropTarget(part, clientX, clientY, !origin);
-    if (key) {
-      place(key, animal, origin);
+    if (destination === board) {
+      place(attachmentSlot(part, clientX, clientY, !origin), animal, origin);
       return;
     }
   }

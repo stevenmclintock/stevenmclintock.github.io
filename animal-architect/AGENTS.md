@@ -2,6 +2,16 @@
 
 Before making any changes, fetch the latest `main` from https://github.com/stevenmclintock/stevenmclintock.github.io and use its `animal-architect/` directory as the source of truth. Apply and test changes against that revision before updating any deployed copy or source archive.
 
+## Child-friendly interaction design
+
+Design every gameplay interaction for preschool-aged children who are still developing fine motor skills, hand-eye coordination, and spatial awareness.
+
+- Prioritise player intent over gesture precision. Use generous touch targets and forgiving drop zones. Never require pixel-perfect positioning or unnecessarily precise gestures. Snap objects into place automatically when the player's intent is reasonably clear.
+- Make interactions predictable, consistent, and easy to discover without written instructions. Let players recover naturally from accidental or unsuccessful actions. Avoid punitive feedback, unnecessary friction, and frustrating interaction requirements.
+- Give immediate, positive, and satisfying feedback for successful actions. Keep interactions accessible across supported screen sizes and input methods.
+
+## Game implementation
+
 Include only animals with their own head, body, tail, and reusable leg or foot pieces. Every animal must have its own artwork for all four piece types. Use pieces from the same animal for its world outline and matching-piece suggestions.
 
 Match the game's realistic art direction for every new animal piece and world background, including fantasy subjects. Give animal pieces believable anatomy, naturalistic lighting, and detailed fur, feathers, scales, or skin. Give worlds realistic depth, lighting, and materials even when the scenery is fantastical.
