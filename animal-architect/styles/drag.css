@@ -1,6 +1,11 @@
+/* A placed-piece drag can begin on the backdrop just outside the artwork. */
+#stage { touch-action: none; }
+
 #drag {
   position: fixed; z-index: 30; pointer-events: none; transform: translate(-50%, -50%);
   width: clamp(172.2px, 29.4vw, 336px); aspect-ratio: 1; filter: drop-shadow(0 6px 5px #24362755);
 }
 
 #board.drop-target #animal-outline { opacity: .32; }
+#drag.placed-piece img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.slot.dragging img { visibility: hidden; }

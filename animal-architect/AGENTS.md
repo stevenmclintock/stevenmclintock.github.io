@@ -7,12 +7,15 @@ Before making any changes, fetch the latest `main` from https://github.com/steve
 Design every gameplay interaction for preschool-aged children who are still developing fine motor skills, hand-eye coordination, and spatial awareness.
 
 - Prioritise player intent over gesture precision. Use generous touch targets and forgiving drop zones. Never require pixel-perfect positioning or unnecessarily precise gestures. Snap objects into place automatically when the player's intent is reasonably clear.
+- Give interactive elements touch targets of at least 48 × 48 CSS pixels where practical. Extend the invisible hit area around small, thin, or irregular artwork so preschool players can grab it easily. If targets overlap, prefer the visible element touched directly, then the nearest candidate.
 - Make interactions predictable, consistent, and easy to discover without written instructions. Let players recover naturally from accidental or unsuccessful actions. Avoid punitive feedback, unnecessary friction, and frustrating interaction requirements.
 - Give immediate, positive, and satisfying feedback for successful actions. Keep interactions accessible across supported screen sizes and input methods.
 
 ## Game implementation
 
 Include only animals with their own head, body, tail, and reusable leg or foot pieces. Every animal must have its own artwork for all four piece types. Use pieces from the same animal for its world outline and matching-piece suggestions.
+
+Regenerate the touch masks with `tests/generate-piece-masks.ps1` after adding or changing animal artwork so direct touches follow each piece's visible shape, including during file launches.
 
 Match the game's realistic art direction for every new animal piece and world background, including fantasy subjects. Give animal pieces believable anatomy, naturalistic lighting, and detailed fur, feathers, scales, or skin. Give worlds realistic depth, lighting, and materials even when the scenery is fantastical.
 
@@ -59,3 +62,5 @@ Account for portrait and landscape layouts on small and large screens in every g
 Organize code and styles into small, focused files by feature where practical. Keep related logic together and make dependencies clear. This keeps pull request diffs easier to review, helps isolate bugs to the affected feature, and reduces the risk of regressions when changing other parts of the game.
 
 Place game JavaScript files in `js/` and CSS files in `styles/`. Keep the service worker at the app root so it can cover the whole game. Keep the welcome screen’s inline styles with its HTML so its layout is available on direct file launches. When moving or adding files, update the HTML references, stylesheet asset paths, and offline cache list.
+
+Keep automated test scripts, fixtures, and other test-only files in `tests/`, separate from the files loaded by the game.

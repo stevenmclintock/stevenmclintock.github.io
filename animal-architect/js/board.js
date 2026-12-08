@@ -181,10 +181,6 @@ for (const [key, [x, y, width, height]] of Object.entries(layout)) {
   button.append(image);
   outlineSlot.append(outlineImage);
   outlineLayer.append(outlineSlot);
-  button.addEventListener("pointerdown", event => {
-    const animal = parts.get(key);
-    if (animal) beginDrag(event, part, animal, key);
-  });
   slots.set(key, {button, image, outlineSlot, outlineImage, part, label});
   board.append(button);
 }

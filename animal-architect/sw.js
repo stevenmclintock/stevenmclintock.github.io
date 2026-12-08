@@ -1,11 +1,12 @@
 importScripts("./js/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v169";
+const cacheName = cachePrefix + "v170";
 const files = [
   "./", "index.html", "manifest.webmanifest",
   "styles/style.css", "styles/controls.css", "styles/board.css", "styles/chest.css", "styles/drag.css", "styles/assistance.css",
   "js/catalog.js", "js/core.js", "js/board.js", "js/chest.js", "js/drag.js",
+  "js/piece-masks.js", "js/piece-hit-test.js",
   "js/audio.js", "js/effects.js", "js/worlds.js", "js/assistance.js", "js/game.js",
   "assets/chest-tray.png", "assets/small-chest-closed.webp", "assets/small-chest-open.webp",
   "assets/trash.svg", "assets/egg.svg", "assets/carousel-chevron.svg", "assets/welcome-splash.png", "assets/welcome-jungle-bumble.png",

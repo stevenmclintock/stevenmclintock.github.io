@@ -2,6 +2,7 @@
 
 const ghost = document.querySelector("#drag");
 const dragThreshold = 8;
+const placedDragThreshold = 3;
 const dropPadding = {min: 24, max: 48, fraction: .075};
 
 let activeDrag = null;
@@ -10,9 +11,9 @@ let draggedButton = null;
 const ghostImage = makeImage();
 ghost.append(ghostImage);
 
-function beginDrag(event, part, animal, origin = null) {
+function beginDrag(event, part, animal, origin = null, button = event.currentTarget) {
   if (board.inert || (origin && board.classList.contains("gallop")) || activeDrag || !event.isPrimary || event.button !== 0) return;
-  const {pointerId, clientX, clientY, currentTarget: button} = event;
+  const {pointerId, clientX, clientY} = event;
   button.setPointerCapture(pointerId);
   activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, moved: false};
 }
@@ -22,21 +23,43 @@ stage.addEventListener("pointerdown", event => {
   prepareAudio();
 }, {capture: true, passive: true});
 
+stage.addEventListener("pointerdown", event => {
+  if (board.inert || !sceneOptions.inert || board.classList.contains("gallop") || activeDrag ||
+      !event.isPrimary || event.button !== 0) return;
+  if (event.target !== stage && !board.contains(event.target)) return;
+  const key = placedPieceAt(event.clientX, event.clientY);
+  if (!key) return;
+  const {button, part} = slots.get(key);
+  beginDrag(event, part, parts.get(key), key, button);
+});
+
 stage.addEventListener("pointermove", event => {
   if (event.pointerId !== activeDrag?.pointerId) return;
   const {clientX, clientY} = event;
+  const {origin, button} = activeDrag;
   if (!activeDrag.moved) {
     const dx = clientX - activeDrag.clientX;
     const dy = clientY - activeDrag.clientY;
-    if (Math.hypot(dx, dy) < dragThreshold) return;
+    if (Math.hypot(dx, dy) < (origin ? placedDragThreshold : dragThreshold)) return;
     activeDrag.moved = true;
+    if (origin) {
+      const {image} = slots.get(origin);
+      const {left, top, width, height} = image.getBoundingClientRect();
+      activeDrag.offsetX = left + width / 2 - activeDrag.clientX;
+      activeDrag.offsetY = top + height / 2 - activeDrag.clientY;
+      ghost.classList.add("placed-piece");
+      ghostImage.style.width = width + "px";
+      ghostImage.style.height = height + "px";
+      ghostImage.style.clipPath = getComputedStyle(image).clipPath;
+      button.classList.add("dragging");
+    }
     if (board.classList.contains("celebrate")) stopCelebration();
     ghostImage.src = animalAsset(activeDrag.animal, activeDrag.part);
     highlightTargets();
     if (audio?.state === "running") playSound("lift");
   }
-  ghost.style.left = clientX + "px";
-  ghost.style.top = clientY + "px";
+  ghost.style.left = (clientX + (activeDrag.offsetX ?? 0)) + "px";
+  ghost.style.top = (clientY + (activeDrag.offsetY ?? 0)) + "px";
   ghost.hidden = false;
   const destination = dragDestination(clientX, clientY);
   chest.classList.toggle("return-target", destination === chest && Boolean(activeDrag.origin));
@@ -50,16 +73,7 @@ function distanceToRegion({left, right, top, bottom}, x, y) {
 function outlineBounds() {
   const pieces = Array.from(slots.values(), ({image, outlineImage, outlineSlot}) => {
     const sprite = outlineSlot.hidden ? image : outlineImage;
-    const {left, top, width, height} = sprite.getBoundingClientRect();
-    const aspect = sprite.naturalWidth / sprite.naturalHeight || 1;
-    const fittedWidth = Math.min(width, height * aspect);
-    const fittedHeight = Math.min(height, width / aspect);
-    return {
-      left: left + (width - fittedWidth) / 2,
-      right: left + (width + fittedWidth) / 2,
-      top: top + (height - fittedHeight) / 2,
-      bottom: top + (height + fittedHeight) / 2,
-    };
+    return fittedSpriteBounds(sprite);
   });
   return {
     left: Math.min(...pieces.map(piece => piece.left)),
@@ -90,7 +104,7 @@ function dragDestination(x, y) {
   if (distance > 2 * padding) return null;
   const bounds = nearest === chest ? chestBounds : animalBounds;
   // Test the sprite at the release point, which may differ from its last move.
-  const {width, height} = ghostImage.getBoundingClientRect();
+  const {width, height} = ghost.getBoundingClientRect();
   return x + width / 2 > bounds.left && x - width / 2 < bounds.right &&
     y + height / 2 > bounds.top && y - height / 2 < bounds.bottom ? nearest : null;
 }
@@ -123,12 +137,17 @@ function attachmentSlot(part, x, y, preferEmpty) {
 
 function endDrag(event) {
   if (event.pointerId !== activeDrag?.pointerId) return;
-  const {part, animal, button, moved, origin} = activeDrag;
+  const {part, animal, button, moved, origin, clientX: startX, clientY: startY} = activeDrag;
   activeDrag = null;
   if (!moved) return;
   const {clientX, clientY} = event;
   const destination = event.type === "pointerup" ? dragDestination(clientX, clientY) : null;
   ghost.hidden = true;
+  if (origin) {
+    button.classList.remove("dragging");
+    ghost.classList.remove("placed-piece");
+    ghostImage.removeAttribute("style");
+  }
   chest.classList.remove("return-target");
   board.classList.remove("drop-target");
   if (event.type === "pointerup") {
@@ -149,7 +168,15 @@ function endDrag(event) {
       return;
     }
     if (destination === board) {
-      place(attachmentSlot(part, clientX, clientY, !origin), animal, origin);
+      let x = clientX;
+      let y = clientY;
+      if (origin && part === "leg") {
+        // A grab near a leg's edge should carry that same offset to its snap point.
+        const {left, top, width, height} = button.getBoundingClientRect();
+        x += left + width / 2 - startX;
+        y += top + height / 2 - startY;
+      }
+      place(attachmentSlot(part, x, y, !origin), animal, origin);
       return;
     }
   }
