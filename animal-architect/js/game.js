@@ -10,7 +10,7 @@ welcome.addEventListener("cancel", event => event.preventDefault());
 document.querySelector("#start").onclick = () => {
   startGameAudio();
   welcome.close();
-  showTutorial();
+  startAssistance();
 };
 welcome.showModal();
 

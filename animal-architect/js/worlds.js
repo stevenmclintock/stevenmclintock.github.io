@@ -7,7 +7,7 @@ function setScenePicker(open) {
   sceneButton.setAttribute("aria-expanded", String(open));
   sceneOptions.inert = !open;
   if (!open && sceneOptions.contains(document.activeElement)) sceneButton.focus();
-  tutorialPickerChanged();
+  restartAssistance();
 }
 
 function positionSceneOption(option, index, prefix, columns) {
@@ -32,7 +32,6 @@ for (const [index, scene] of scenes.entries()) {
   option.onclick = () => {
     if (option.disabled || sceneOptions.inert) return;
     selectWorld(scene);
-    tutorialWorldChanged();
   };
   sceneOptions.append(option);
 }
@@ -45,6 +44,7 @@ function selectWorld(scene) {
   setScenePicker(false);
   if (parts.size === 0) showWorldChest();
   drawBoard();
+  assistanceBoardChanged();
   announcement.textContent = worlds[scene].label + " world.";
 }
 

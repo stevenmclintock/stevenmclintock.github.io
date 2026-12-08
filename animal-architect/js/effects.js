@@ -18,6 +18,7 @@ function resetAnimal(message) {
   stopCelebration();
   showWorldChest();
   drawBoard();
+  assistanceBoardChanged();
   announcement.textContent = message;
 }
 
@@ -52,7 +53,6 @@ reset.onclick = () => {
     }
   }
   resetAnimal("Playboard cleared");
-  tutorialAnimalDeleted();
 
   const target = tray.getBoundingClientRect();
   for (const [index, {piece, x, y}] of returns.entries()) {
@@ -93,7 +93,7 @@ layEgg.onclick = () => {
     {transform: `translate(${drift * .23}px, 10px) rotate(0deg)`, opacity: 1, offset: .14, easing: "ease-in"},
     {transform: `translate(${drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 1},
   ];
-  const animation = animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
-  tutorialEggLaid(animation);
+  stopAssistance();
+  animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
   announcement.textContent = "Your animal laid an egg!";
 };

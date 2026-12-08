@@ -11,7 +11,7 @@ const ghostImage = makeImage();
 ghost.append(ghostImage);
 
 function beginDrag(event, part, animal, origin = null) {
-  if (!tutorialAllowsDrag(part, animal, origin) || board.inert || (origin && board.classList.contains("gallop")) || activeDrag || !event.isPrimary || event.button !== 0) return;
+  if (board.inert || (origin && board.classList.contains("gallop")) || activeDrag || !event.isPrimary || event.button !== 0) return;
   const {pointerId, clientX, clientY, currentTarget: button} = event;
   button.setPointerCapture(pointerId);
   activeDrag = {pointerId, clientX, clientY, button, part, animal, origin, moved: false};
@@ -103,7 +103,6 @@ stage.addEventListener("click", event => {
 }, true);
 
 function attachmentSlot(part, x, y, preferEmpty) {
-  if (tutorialActive()) return nextTutorialSlot();
   if (part !== "leg") return part;
   const compatible = [...slots].filter(([, slot]) => slot.part === part);
   const empty = preferEmpty ? compatible.filter(([key]) => !parts.has(key)) : [];
@@ -144,6 +143,7 @@ function endDrag(event) {
         setHighlightedTile(null);
         showTrayAnimal(part, animal);
       }
+      assistanceBoardChanged();
       playSound("return");
       announcement.textContent = pieceLabel(animal, slots.get(origin).label) + " returned to the chest";
       return;
@@ -153,6 +153,7 @@ function endDrag(event) {
       return;
     }
   }
+  if (!origin && event.type === "pointerup") assistanceDragMissed(part, animal);
   highlightTargets();
 }
 

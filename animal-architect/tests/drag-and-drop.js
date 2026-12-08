@@ -31,14 +31,6 @@ window.addEventListener("load", () => {
 
   try {
     assert(welcome.open && welcome.getBoundingClientRect().width > 0, "Show the welcome splash");
-    if (previewTutorial) {
-      document.querySelector("#start").click();
-      drag(tray.firstElementChild, center(slots.get("body").button), "touch");
-      assert(parts.get("head") === tutorialAnimal, "Use the forgiving outline in the tutorial");
-      document.body.dataset.dragAndDropTest = "passed (tutorial preview)";
-      return;
-    }
-    savePreference(tutorialKey, "seen");
     document.querySelector("#start").click();
     const chestBounds = chest.getBoundingClientRect();
     const chestInside = [chestBounds.right - 12, chestBounds.bottom - 12];
@@ -48,6 +40,7 @@ window.addEventListener("load", () => {
 
     for (const input of ["mouse", "touch"]) {
       for (const [scene, foreign] of [["ocean", "shire-horse"], ["rainbow", "tiger"], ["stable", "tiger"]]) {
+        firstAnimalComplete = false;
         resetAnimal("");
         selectWorld(scene);
         const slot = key => slots.get(key).button;

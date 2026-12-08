@@ -22,7 +22,6 @@ const chests = new Map();
 let openPart;
 let pieceIndex = 0;
 let pieceJiggle;
-let pieceSlides = [];
 
 let highlightedTile = null;
 
@@ -39,7 +38,10 @@ for (const part of trayKinds) {
     tile.setAttribute("aria-pressed", "false");
     tile.onclick = () => {
       if (tile === highlightedTile) placeTrayPiece(part, animal);
-      else setHighlightedTile(tile);
+      else {
+        setHighlightedTile(tile);
+        restartAssistance(true);
+      }
     };
     tile.addEventListener("pointerdown", event => beginDrag(event, part, animal));
     return tile;
@@ -89,8 +91,6 @@ function showTrayPart(part, index = 0, focusIndex = index) {
   const visibleTiles = Array.from({length: Math.min(count, tiles.length)}, (_, offset) =>
     tiles[wrapPieceIndex(start + offset, tiles.length)]);
   const focusWasInTray = tray.contains(document.activeElement);
-  for (const slide of pieceSlides) slide.cancel();
-  pieceSlides = [];
   pieceJiggle?.cancel();
   openPart = part;
   pieceIndex = start;
@@ -102,8 +102,7 @@ function showTrayPart(part, index = 0, focusIndex = index) {
 
   showNeighbor(previousPeek, enteringPiece(tiles, count, -1));
   showNeighbor(nextPeek, enteringPiece(tiles, count, 1));
-  configureTutorialTray();
-  const browsingDisabled = String(previousPiece.disabled || tiles.length <= count);
+  const browsingDisabled = String(tiles.length <= count);
   previousPiece.setAttribute("aria-disabled", browsingDisabled);
   nextPiece.setAttribute("aria-disabled", browsingDisabled);
   for (const entry of chests.values()) {
@@ -164,34 +163,6 @@ function setHighlightedTile(tile) {
   highlightTargets();
 }
 
-function suggestAnimalPiece(part, animal) {
-  const {tiles} = chests.get(part);
-  const index = animalNames.indexOf(animal);
-  const windowChanged = openPart !== part || pieceIndex !== index;
-  showTrayPart(part, index);
-  const tile = tiles[index];
-  setHighlightedTile(tile);
-  if (reducedMotion.matches) return;
-
-  const jiggle = () => jigglePiece(tile);
-  if (windowChanged) {
-    const offset = matchMedia("(orientation: portrait)").matches ? "18% 0" : "0 18%";
-    // Move the artwork while keeping the newly visible buttons ready for taps and drags.
-    pieceSlides = Array.from(tray.children, ({firstElementChild}) => firstElementChild.animate([
-      {translate: offset, opacity: .65},
-      {translate: "0 0", opacity: 1},
-    ], {duration: 220, easing: "ease-out"}));
-    const [firstSlide] = pieceSlides;
-    firstSlide.addEventListener("finish", () => {
-      if (pieceSlides[0] !== firstSlide) return;
-      pieceSlides = [];
-      if (highlightedTile === tile && !reducedMotion.matches) jiggle();
-    }, {once: true});
-  } else {
-    jiggle();
-  }
-}
-
 function jigglePiece(tile) {
   if (reducedMotion.matches) return;
   pieceJiggle?.cancel();
@@ -201,5 +172,5 @@ function jigglePiece(tile) {
     {transform: "rotate(8deg) scale(1.13)"},
     {transform: "rotate(-4deg) scale(1.06)"},
     {transform: "none"},
-  ], {duration: 750, iterations: 2, easing: "ease-in-out"});
+  ], {duration: 750, iterations: Infinity, easing: "ease-in-out"});
 }

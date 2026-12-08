@@ -11,7 +11,7 @@ window.addEventListener("load", async () => {
     const first = tray.firstElementChild;
     assert(first.dataset.part === part && first.dataset.animal === expected,
       scene + " should start the " + part + " chest on " + expected);
-    assert(first.getAttribute("aria-pressed") === String(highlighted), "Set the first piece's highlight");
+    assert(first.classList.contains("assistance-highlight") === highlighted, "Set the first piece's highlight");
     assert(tray.children.length === visiblePieceCount(), "Fill the visible carousel");
     const index = animalNames.indexOf(expected);
     assert(previousPeek.firstElementChild.getAttribute("src") ===
@@ -23,18 +23,10 @@ window.addEventListener("load", async () => {
 
   try {
     assert(welcome.open && welcome.getBoundingClientRect().width > 0, "Show the welcome splash");
-    if (previewTutorial) {
-      document.querySelector("#start").click();
-      assert(tutorialActive() && previousPiece.disabled && nextPiece.disabled, "Require the tutorial");
-      place("head", tutorialAnimal);
-      assert(tray.firstElementChild.dataset.part === "body" && highlightedTile.dataset.animal === tutorialAnimal,
-        "Keep the tutorial's own piece suggestion");
-      document.body.dataset.worldNavigationTest = "passed (tutorial preview)";
-      return;
-    }
-    savePreference(tutorialKey, "seen");
+    firstAnimalComplete = false;
     document.querySelector("#start").click();
-    assert(!welcome.open && !tutorialActive(), "Open gameplay after the welcome splash");
+    firstAnimalComplete = false;
+    assert(!welcome.open && !previousPiece.disabled && !nextPiece.disabled, "Open unrestricted gameplay");
 
     for (const scene of scenes) {
       resetAnimal("");
@@ -42,7 +34,7 @@ window.addEventListener("load", async () => {
       const defaultAnimal = firstWorldAnimal(scene);
       const [, matching] = worldAnimals(scene);
       const [foreignHead, foreignBody] = animalNames.filter(animal => !worldAnimals(scene).includes(animal));
-      expectChest(scene, "head", defaultAnimal, false);
+      expectChest(scene, "head", defaultAnimal, true);
       chests.get("tail").shortcut.click();
       expectChest(scene, "tail", defaultAnimal, false);
 
@@ -56,7 +48,7 @@ window.addEventListener("load", async () => {
       expectChest(scene, "leg", foreignBody, true);
       reset.click();
       assert(parts.size === 0, "Clear all pieces with the trash button");
-      expectChest(scene, "head", defaultAnimal, false);
+      expectChest(scene, "head", defaultAnimal, true);
 
       place("tail", foreignBody);
       expectChest(scene, "head", foreignBody, true);
@@ -65,7 +57,7 @@ window.addEventListener("load", async () => {
         moved: true, origin: "tail"};
       endDrag({type: "pointerup", pointerId: 1, clientX: x + width / 2, clientY: y + height / 2});
       assert(parts.size === 0, "Return the last piece to the chest");
-      expectChest(scene, "head", defaultAnimal, false);
+      expectChest(scene, "head", defaultAnimal, true);
 
       place("head", matching);
       place("body", matching);
@@ -73,16 +65,6 @@ window.addEventListener("load", async () => {
       expectChest(scene, "leg", foreignBody, true);
     }
 
-    if (!reducedMotion.matches) {
-      const slide = pieceSlides[0];
-      if (slide) {
-        const finished = new Promise(resolve => slide.addEventListener("finish", resolve, {once: true}));
-        slide.finish();
-        await finished;
-      }
-      assert(pieceJiggle?.effect.target === tray.firstElementChild.firstElementChild,
-        "Jiggle the first piece after the carousel slides");
-    }
     await Promise.all([previousPeek, nextPeek].map(peek => peek.firstElementChild.decode()));
 
     async function expectWrapPreviews(part) {

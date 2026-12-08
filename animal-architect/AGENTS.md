@@ -26,7 +26,7 @@ Avoid scrollbars in new features. Use visible tap controls, such as back and for
 
 Keep both carousel previews in sync with the pieces their buttons will bring into view. Update the visible previews after every navigation, including wrapping between the end and the start of each carousel, rapid alternating taps, chest switches, automatic jumps, and orientation or viewport changes. Verify both directions in the one-piece and three-piece layouts. Check the visible artwork under the transparent buttons, since a correct image URL alone does not prove the preview repainted.
 
-Always call the selectable backgrounds “worlds” in player-facing text, including tooltips, accessible labels, and tutorial steps.
+Always call the selectable backgrounds “worlds” in player-facing text, including tooltips and accessible labels.
 
 Start every tooltip with a capital letter. Use sentence case and preserve the capitalization of proper names.
 
@@ -34,11 +34,19 @@ Make button consistency a design priority. Give new controls the shared Liquid G
 
 Show the welcome splash screen every time the game opens. Call music playback directly from the player's Let’s build! tap so browsers such as iOS Safari receive a user gesture.
 
-Use the shared CSS `--game-overlay` color for every grey backdrop that covers gameplay, including the welcome splash and tutorial spotlight. Keep it a light, neutral grey with enough opacity that playfield details remain subdued. Adjust the shared value to change the tint or opacity across the game.
+Use the shared CSS `--game-overlay` color for every grey backdrop that covers gameplay, including the welcome splash. Keep it a light, neutral grey with enough opacity that playfield details remain subdued. Adjust the shared value to change the tint or opacity across the game.
 
-Add a tutorial step for every new button in the main control row alongside the mute, globe, egg, and trash controls.
+## Adaptive assistance
 
-Require new players to finish the full tutorial before enabling gameplay. Resume an unfinished tutorial at its current step and do not repeat it after completion. Honor existing tutorial completion and keep stored keys stable. During development and review, use `?tutorial=preview` to replay the current tutorial after Let’s build! without changing normal-play tutorial progress.
+**Guide when necessary. Encourage when appropriate. Get out of the way whenever possible.**
+
+Gameplay begins as soon as the welcome screen closes. Integrate future features and worlds with the shared assistance controller in `js/assistance.js`. Keep help visual and preserve the game's interaction sounds.
+
+Manage delays in `assistanceTimings`. Measure each delay from the same idle period. Before the first animal is completed, highlight immediately, jiggle after 3 seconds, and consider the paw after 6 seconds. After completion, use 2, 4, and 8 seconds. Store first completion locally. Allow a quiet period after interaction before moving the carousel again.
+
+Use the world catalog and the current animal to suggest pieces for empty slots. After each placement, immediately show the next suggestion first in the carousel and restart the idle timers. Keep navigation hints available at every experience level. Once the jiggle starts, keep it running until input or a state change, respecting reduced-motion preferences. Use the configured paw delay for the first demonstration in an idle period and wait out any remaining cooldown. Repeat after each cooldown while the same suggested piece is still waiting and the player is idle. Cancel visual help immediately on input and suspend it during dragging, browsing, and world selection. Reevaluate after changes to the board or world and leave completed animals clear of assistance.
+
+## Deployment and maintenance
 
 Enable Google Analytics (G-HD39GMR9RV) only on the top-level production URL https://mclintock.dev/animal-architect, including the trailing-slash form of the same route. Never load the tag on Codex or ChatGPT Sites, preview URLs, other paths, or other origins. Keep the production URL check before creating the tag or making an Analytics request.
 

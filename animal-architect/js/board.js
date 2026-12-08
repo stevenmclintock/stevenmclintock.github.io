@@ -33,8 +33,7 @@ function highlightTargets() {
   const target = activeDrag?.moved ? activeDrag.part :
     tray.contains(highlightedTile) ? highlightedTile.dataset.part : null;
   for (const [key, slot] of slots) {
-    const matches = slot.part === target &&
-      (!tutorialActive() || key === nextTutorialSlot());
+    const matches = slot.part === target;
     slot.button.classList.toggle("target", matches);
     slot.outlineSlot.classList.toggle("target", matches);
   }
@@ -62,7 +61,8 @@ function matchingWorldAnimal(scene) {
 }
 
 function drawBoard() {
-  updateTutorialControls();
+  layEgg.disabled = !animalIsComplete();
+  reset.disabled = parts.size === 0;
   const scene = stage.dataset.scene ?? "jungle";
   const world = worlds[scene];
   const matchingAnimal = (world.matchCollectionOutline || world.fittedOutline) && matchingWorldAnimal(scene);
@@ -85,7 +85,7 @@ function drawBoard() {
 }
 
 function place(key, animal, origin = null) {
-  if (!animalNames.includes(animal) || !tutorialAllowsPlacement(key, animal, origin) ||
+  if (!animalNames.includes(animal) || !slots.has(key) || board.inert ||
       board.classList.contains("gallop") || key === origin) {
     highlightTargets();
     return;
@@ -101,15 +101,7 @@ function place(key, animal, origin = null) {
   setHighlightedTile(null);
   drawBoard();
   playSound("snap");
-  if (!tutorialPiecePlaced()) {
-    const missingParts = new Set();
-    for (const [slot, entry] of slots) {
-      if (!parts.has(slot)) missingParts.add(entry.part);
-    }
-    const nextPart = trayKinds.find(kind => missingParts.has(kind)) ??
-      trayKinds[trayKinds.indexOf(part) + 1];
-    if (nextPart) suggestAnimalPiece(nextPart, animal);
-  }
+  assistancePiecePlaced(animal);
 
   announcement.textContent = pieceLabel(animal, label) + " placed";
   if (!animalIsComplete()) return;
@@ -121,7 +113,7 @@ function place(key, animal, origin = null) {
       // Start the run even if the browser skips the dance's animationend event.
       celebrationTimer = setTimeout(finishDance, 2100);
     }
-    if (!tutorialActive()) playSound("finish");
+    playSound("finish");
     announcement.textContent = "Animal complete!";
   }
 }
