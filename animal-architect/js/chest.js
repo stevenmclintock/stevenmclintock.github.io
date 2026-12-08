@@ -167,10 +167,10 @@ function jigglePiece(tile) {
   if (reducedMotion.matches) return;
   pieceJiggle?.cancel();
   pieceJiggle = tile.firstElementChild.animate([
+    {transform: "none", easing: "ease-in-out"},
+    {transform: "rotate(-4.5deg) scale(1.045)", easing: "ease-in-out"},
+    {transform: "rotate(4deg) scale(1.065)", easing: "ease-in-out"},
+    {transform: "rotate(-2deg) scale(1.03)", easing: "ease-in-out"},
     {transform: "none"},
-    {transform: "rotate(-9deg) scale(1.09)"},
-    {transform: "rotate(8deg) scale(1.13)"},
-    {transform: "rotate(-4deg) scale(1.06)"},
-    {transform: "none"},
-  ], {duration: 750, iterations: Infinity, easing: "ease-in-out"});
+  ], {duration: 900, iterations: Infinity});
 }

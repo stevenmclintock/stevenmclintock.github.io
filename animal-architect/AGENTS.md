@@ -40,6 +40,8 @@ Use the shared CSS `--game-overlay` color for every grey backdrop that covers ga
 
 **Guide when necessary. Encourage when appropriate. Get out of the way whenever possible.**
 
+Make suggested chest pieces wiggle gently and playfully. Use small movements and smooth easing at each change of direction. Keep the artwork recognisable and the tap and drag target steady throughout the animation.
+
 Gameplay begins as soon as the welcome screen closes. Integrate future features and worlds with the shared assistance controller in `js/assistance.js`. Keep help visual and preserve the game's interaction sounds.
 
 Manage delays in `assistanceTimings`. Measure each delay from the same idle period. Before the first animal is completed, highlight immediately, jiggle after 3 seconds, and consider the paw after 6 seconds. After completion, use 2, 4, and 8 seconds. Store first completion locally. Allow a quiet period after interaction before moving the carousel again.
