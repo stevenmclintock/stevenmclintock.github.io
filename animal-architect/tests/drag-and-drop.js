@@ -6,6 +6,8 @@ const dragTestWorlds = [["ocean", "shire-horse"], ["rainbow", "tiger"], ["stable
 // Give newly occupied slots decoded dimensions before the synchronous pointer tests.
 const dragTestAssets = new Set([
   ...scenes.map(scene => animalAsset(firstWorldAnimal(scene), "head")),
+  ...Object.values(worlds).flatMap(({outline, fittedOutline}) =>
+    [outline, fittedOutline].filter(Boolean).flatMap(animal => trayKinds.map(part => animalAsset(animal, part)))),
   ...["chicken", ...dragTestWorlds.map(([, animal]) => animal)]
     .flatMap(animal => trayKinds.map(part => animalAsset(animal, part))),
 ]);
@@ -41,6 +43,20 @@ window.addEventListener("load", () => {
 
   function drag(source, destination, pointerType, end = "pointerup", key = null, near = false) {
     const start = key ? grabPoint(key, near) : center(source);
+    const originalPosition = destination === null;
+    if (originalPosition) destination = start;
+    const outlineVisibility = () => Array.from(slots.values(), ({outlineImage}) =>
+      outlineImage.checkVisibility({visibilityProperty: true}));
+    const beforeDrag = key ? outlineVisibility() : null;
+    const originIndex = [...slots.keys()].indexOf(key);
+    const expectOutline = (originVisible, phase) => {
+      outlineVisibility().forEach((visible, index) => {
+        assert(visible === (index === originIndex ? originVisible : beforeDrag[index]),
+          "Preserve outline visibility for " + [...slots.keys()][index] + " " + phase + " " + key);
+      });
+      if (originVisible) assert(slots.get(key).outlineImage.naturalWidth > 0,
+        "Show loaded outline artwork " + phase + " " + key);
+    };
     const dispatch = (type, [clientX, clientY], target = source) => target.dispatchEvent(new PointerEvent(type, {
       bubbles: true, isPrimary: true, pointerId: 1, pointerType, clientX, clientY,
     }));
@@ -50,18 +66,31 @@ window.addEventListener("load", () => {
       dispatch("pointerdown", start, key ? document.elementFromPoint(...start) : source);
       assert(activeDrag?.button === source, "Start drag from the source");
       if (key) {
+        assert(!beforeDrag[originIndex], "Hide the outline under the placed " + key);
         const before = center(slots.get(key).image);
         dispatch("pointermove", [start[0] + 2, start[1]]);
         assert(ghost.hidden, "Ignore a small wobble");
+        expectOutline(false, "before lifting");
         dispatch("pointermove", [start[0] + 3, start[1]]);
         const after = center(ghostImage);
         assert(!ghost.hidden && Math.abs(after[0] - before[0] - 3) < 1 &&
           Math.abs(after[1] - before[1]) < 1, "Lift with three pixels of movement and keep the grab offset");
+        expectOutline(true, "when lifting");
       }
       dispatch("pointermove", destination);
       assert(!ghost.hidden && activeDrag.button === source, "Keep the original piece selected during the drag");
-      if (key) assert(dragDestination(...destination) === chest, "Find return destination for " + key);
+      if (key) {
+        expectOutline(true, "while dragging");
+        assert(dragDestination(...destination) === (originalPosition ? board : chest),
+          "Find drop destination for " + key);
+      }
       dispatch(end, destination);
+      if (key) {
+        const returned = end === "pointerup" && !originalPosition;
+        expectOutline(returned, "after ending the drag of");
+        assert(slots.get(key).image.checkVisibility({visibilityProperty: true}) === !returned,
+          "Restore the placed artwork unless the piece was returned");
+      }
       assert(ghost.hidden && !activeDrag && !board.classList.contains("drop-target") &&
         !chest.classList.contains("return-target"), "Clear drag feedback");
     } finally {
@@ -117,8 +146,12 @@ window.addEventListener("load", () => {
           assert(parts.size === 3, "Keep the animal after " + end);
         }
 
-        drag(slot("tail"), chestInside, input, "pointercancel", "tail", true);
-        assert(parts.has("tail"), "Keep a placed piece after cancelling");
+        for (const end of ["pointercancel", "lostpointercapture"]) {
+          drag(slot("tail"), chestInside, input, end, "tail", true);
+          assert(parts.get("tail") === other, "Keep a placed piece after " + end);
+        }
+        drag(slot("tail"), null, input, "pointerup", "tail");
+        assert(parts.get("tail") === other, "Keep a piece dropped at its original position");
         drag(slot("tail"), chestInside, input, "pointerup", "tail", true);
         assert(!parts.has("tail"), "Return to any part of the chest");
         drag(slot("body"), outsideChest, input, "pointerup", "body");

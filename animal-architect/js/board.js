@@ -71,16 +71,19 @@ function drawBoard() {
   for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {
     const animal = parts.get(key);
     const occupied = Boolean(animal);
-    const visibleAnimal = animal ?? outlineAnimal;
-    const visibleImage = occupied ? image : outlineImage;
-    const src = animalAsset(visibleAnimal, part);
+    const outlineSrc = animalAsset(outlineAnimal, part);
 
     button.setAttribute("aria-label", occupied ? pieceLabel(animal, label) : "Place " + label);
     image.hidden = !occupied;
-    outlineSlot.hidden = occupied;
-    button.dataset.animal = visibleAnimal;
+    outlineSlot.hidden = occupied && !(activeDrag?.moved && activeDrag.origin === key);
+    button.dataset.animal = animal ?? outlineAnimal;
     outlineSlot.dataset.animal = outlineAnimal;
-    if (visibleImage.getAttribute("src") !== src) visibleImage.setAttribute("src", src);
+    // Keep the world silhouette ready even while a placed piece covers this slot.
+    if (outlineImage.getAttribute("src") !== outlineSrc) outlineImage.setAttribute("src", outlineSrc);
+    if (occupied) {
+      const src = animalAsset(animal, part);
+      if (image.getAttribute("src") !== src) image.setAttribute("src", src);
+    }
   }
 }
 

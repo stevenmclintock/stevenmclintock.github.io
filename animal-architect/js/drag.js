@@ -43,7 +43,7 @@ stage.addEventListener("pointermove", event => {
     if (Math.hypot(dx, dy) < (origin ? placedDragThreshold : dragThreshold)) return;
     activeDrag.moved = true;
     if (origin) {
-      const {image} = slots.get(origin);
+      const {image, outlineSlot} = slots.get(origin);
       const {left, top, width, height} = image.getBoundingClientRect();
       activeDrag.offsetX = left + width / 2 - activeDrag.clientX;
       activeDrag.offsetY = top + height / 2 - activeDrag.clientY;
@@ -52,6 +52,7 @@ stage.addEventListener("pointermove", event => {
       ghostImage.style.height = height + "px";
       ghostImage.style.clipPath = getComputedStyle(image).clipPath;
       button.classList.add("dragging");
+      outlineSlot.hidden = false;
     }
     if (board.classList.contains("celebrate")) stopCelebration();
     ghostImage.src = animalAsset(activeDrag.animal, activeDrag.part);
@@ -71,8 +72,8 @@ function distanceToRegion({left, right, top, bottom}, x, y) {
 }
 
 function outlineBounds() {
-  const pieces = Array.from(slots.values(), ({image, outlineImage, outlineSlot}) => {
-    const sprite = outlineSlot.hidden ? image : outlineImage;
+  const pieces = Array.from(slots, ([key, {image, outlineImage}]) => {
+    const sprite = parts.has(key) ? image : outlineImage;
     return fittedSpriteBounds(sprite);
   });
   return {
@@ -145,6 +146,7 @@ function endDrag(event) {
   ghost.hidden = true;
   if (origin) {
     button.classList.remove("dragging");
+    slots.get(origin).outlineSlot.hidden = parts.has(origin);
     ghost.classList.remove("placed-piece");
     ghostImage.removeAttribute("style");
   }
