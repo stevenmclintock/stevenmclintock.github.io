@@ -1,6 +1,6 @@
 "use strict";
 
-// Add this as a deferred script after game.js on a fresh copy of index.html.
+// Add this as a deferred script after js/app.js on a fresh copy of index.html.
 // Open it directly. The result appears in body[data-drag-and-drop-test].
 const dragTestWorlds = [["ocean", "shire-horse"], ["rainbow", "tiger"], ["stable", "tiger"]];
 // Give newly occupied slots decoded dimensions before the synchronous pointer tests.

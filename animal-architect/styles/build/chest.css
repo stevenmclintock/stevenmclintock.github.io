@@ -1,5 +1,5 @@
 #chest {
-  --chest-art: url("../assets/chest-tray.png");
+  --chest-art: url("../../assets/chest-tray.png");
   position: absolute; inset: var(--edge) var(--edge) var(--edge) auto;
   width: var(--chest-width);
   display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px;
@@ -50,7 +50,7 @@
 .carousel-arrow::before {
   position: relative; z-index: 1;
   content: ""; width: clamp(24px, 3.2vw, 30px); aspect-ratio: 1;
-  background: url("../assets/carousel-chevron.svg") center / contain no-repeat;
+  background: url("../../assets/carousel-chevron.svg") center / contain no-repeat;
   rotate: 45deg;
 }
 #previous-piece::before, .carousel-arrow.previous::before { rotate: -135deg; }
@@ -86,9 +86,9 @@
   content: ""; position: absolute; inset: 0;
   background: center / contain no-repeat;
 }
-.small-chest-art::before { background-image: url("../assets/small-chest-closed.webp"); }
+.small-chest-art::before { background-image: url("../../assets/small-chest-closed.webp"); }
 .small-chest-art::after {
-  background-image: url("../assets/small-chest-open.webp");
+  background-image: url("../../assets/small-chest-open.webp");
   opacity: 0;
 }
 #part-shortcuts button[aria-pressed="true"] .small-chest-art {

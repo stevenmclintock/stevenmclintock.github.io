@@ -31,4 +31,4 @@ foreach ($file in Get-ChildItem assets/animals/*.png | Sort-Object Name) {
     }
 }
 $lines += '};'
-Set-Content js/piece-masks.js -Value $lines -Encoding ASCII
+Set-Content js/build/piece-masks.js -Value $lines -Encoding ASCII

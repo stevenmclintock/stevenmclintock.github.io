@@ -2,6 +2,15 @@
 
 Before making any changes, fetch the latest `main` from https://github.com/stevenmclintock/stevenmclintock.github.io and use its `animal-architect/` directory as the source of truth. Apply and test changes against that revision before updating any deployed copy or source archive.
 
+## Application architecture
+
+- `js/app.js` is the application entry point. Load it last with classic deferred scripts for direct file launches. It coordinates the welcome screen, Build Mode startup and service worker registration. Keep future mode transitions here.
+- `js/build/` and `styles/build/` own animal construction, board and chest layout, piece masks and hit testing, dragging, world selection, guidance and completion effects.
+- Reserve `js/play/` and `styles/play/` for future interactions with saved, completed animals. Build Mode remains the only startup mode.
+- Modes may use shared code. Never call another mode's internals or depend on its DOM, styles or mutable state. Shared code must work independently of either mode.
+- Keep the animal and world catalog, audio, preferences and common DOM helpers in `js/shared/`. Keep the catalog usable by the service worker without a DOM. Use `styles/shared/` for base styles and reusable Liquid Glass buttons. Keep feature-specific code with its mode until there is a concrete reason to share it.
+- When saved animals are introduced, put their data format and storage in `js/shared/` so both modes can use the same records. Keep a single asset tree in `assets/`. CSS in mode and shared folders references it via `../../assets/`.
+
 ## Child-friendly interaction design
 
 Design every gameplay interaction for preschool-aged children who are still developing fine motor skills, hand-eye coordination, and spatial awareness.
@@ -45,7 +54,7 @@ Use the shared CSS `--game-overlay` color for every grey backdrop that covers ga
 
 Make suggested chest pieces wiggle gently and playfully. Use small movements and smooth easing at each change of direction. Keep the artwork recognisable and the tap and drag target steady throughout the animation.
 
-Gameplay begins as soon as the welcome screen closes. Integrate future features and worlds with the shared assistance controller in `js/assistance.js`. Keep help visual and preserve the game's interaction sounds.
+Gameplay begins as soon as the welcome screen closes. Integrate future Build Mode features and worlds with the assistance controller in `js/build/assistance.js`. Keep help visual and preserve the game's interaction sounds.
 
 Manage delays in `assistanceTimings`. Measure each delay from the same idle period. Before the first animal is completed, highlight immediately, jiggle after 3 seconds, and consider the paw after 6 seconds. After completion, use 2, 4, and 8 seconds. Store first completion locally. Allow a quiet period after interaction before moving the carousel again.
 

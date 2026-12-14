@@ -1,13 +1,13 @@
-importScripts("./js/catalog.js");
+importScripts("./js/shared/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v172";
+const cacheName = cachePrefix + "v173";
 const files = [
   "./", "index.html", "manifest.webmanifest",
-  "styles/style.css", "styles/controls.css", "styles/board.css", "styles/chest.css", "styles/drag.css", "styles/assistance.css",
-  "js/catalog.js", "js/core.js", "js/board.js", "js/chest.js", "js/drag.js",
-  "js/piece-masks.js", "js/piece-hit-test.js",
-  "js/audio.js", "js/effects.js", "js/worlds.js", "js/assistance.js", "js/game.js",
+  "styles/shared/base.css", "styles/build/style.css", "styles/shared/glass.css", "styles/build/controls.css", "styles/build/board.css", "styles/build/chest.css", "styles/build/drag.css", "styles/build/assistance.css",
+  "js/shared/catalog.js", "js/shared/core.js", "js/build/board.js", "js/build/chest.js", "js/build/drag.js",
+  "js/build/piece-masks.js", "js/build/piece-hit-test.js",
+  "js/shared/audio.js", "js/build/effects.js", "js/build/worlds.js", "js/build/assistance.js", "js/app.js",
   "assets/chest-tray.png", "assets/small-chest-closed.webp", "assets/small-chest-open.webp",
   "assets/trash.svg", "assets/egg.svg", "assets/carousel-chevron.svg", "assets/welcome-splash.png", "assets/welcome-jungle-bumble.png",
   "assets/audio-on.svg", "assets/audio-off.svg", "assets/game-music.mp3", "assets/leopard-paw.png",

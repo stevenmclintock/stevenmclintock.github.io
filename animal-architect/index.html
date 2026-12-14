@@ -38,12 +38,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/animal-architect-icon-180.png">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/animal-architect-icon-32.png">
-  <link rel="stylesheet" href="styles/controls.css">
-  <link rel="stylesheet" href="styles/board.css">
-  <link rel="stylesheet" href="styles/chest.css">
-  <link rel="stylesheet" href="styles/drag.css">
-  <link rel="stylesheet" href="styles/assistance.css">
-  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/shared/glass.css">
+  <link rel="stylesheet" href="styles/build/controls.css">
+  <link rel="stylesheet" href="styles/build/board.css">
+  <link rel="stylesheet" href="styles/build/chest.css">
+  <link rel="stylesheet" href="styles/build/drag.css">
+  <link rel="stylesheet" href="styles/build/assistance.css">
+  <link rel="stylesheet" href="styles/shared/base.css">
+  <link rel="stylesheet" href="styles/build/style.css">
   <style>
     /* Keep splash sizing and its painted button together for local-file launches. */
     #welcome {
@@ -84,18 +86,18 @@
       to { transform: rotate(3deg); }
     }
   </style>
-  <script src="js/catalog.js" defer></script>
-  <script src="js/core.js" defer></script>
-  <script src="js/board.js" defer></script>
-  <script src="js/chest.js" defer></script>
-  <script src="js/piece-masks.js" defer></script>
-  <script src="js/piece-hit-test.js" defer></script>
-  <script src="js/drag.js" defer></script>
-  <script src="js/audio.js" defer></script>
-  <script src="js/effects.js" defer></script>
-  <script src="js/worlds.js" defer></script>
-  <script src="js/assistance.js" defer></script>
-  <script src="js/game.js" defer></script>
+  <script src="js/shared/catalog.js" defer></script>
+  <script src="js/shared/core.js" defer></script>
+  <script src="js/build/board.js" defer></script>
+  <script src="js/build/chest.js" defer></script>
+  <script src="js/build/piece-masks.js" defer></script>
+  <script src="js/build/piece-hit-test.js" defer></script>
+  <script src="js/build/drag.js" defer></script>
+  <script src="js/shared/audio.js" defer></script>
+  <script src="js/build/effects.js" defer></script>
+  <script src="js/build/worlds.js" defer></script>
+  <script src="js/build/assistance.js" defer></script>
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <main>

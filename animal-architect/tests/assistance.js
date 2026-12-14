@@ -1,6 +1,6 @@
 "use strict";
 
-// Load after game.js in a test copy of index.html.
+// Load after js/app.js in a test copy of index.html.
 window.addEventListener("load", () => {
   const assert = (condition, message) => {
     if (!condition) throw new Error(message);
