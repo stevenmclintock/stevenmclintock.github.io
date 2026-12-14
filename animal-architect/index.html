@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="styles/shared/glass.css">
   <link rel="stylesheet" href="styles/build/controls.css">
   <link rel="stylesheet" href="styles/build/board.css">
+  <link rel="stylesheet" href="styles/shared/animal-layout.css">
   <link rel="stylesheet" href="styles/build/chest.css">
   <link rel="stylesheet" href="styles/build/drag.css">
   <link rel="stylesheet" href="styles/build/assistance.css">
@@ -87,6 +88,8 @@
     }
   </style>
   <script src="js/shared/catalog.js" defer></script>
+  <script src="js/shared/animal-layout.js" defer></script>
+  <script src="js/shared/saved-animals.js" defer></script>
   <script src="js/shared/core.js" defer></script>
   <script src="js/build/board.js" defer></script>
   <script src="js/build/chest.js" defer></script>
@@ -102,7 +105,7 @@
 <body>
   <main>
     <section id="stage" aria-label="Build your animal" tabindex="-1">
-      <div id="board"></div>
+      <div id="board" class="animal-layout"></div>
       <div id="effects" aria-hidden="true"></div>
       <div id="play-controls">
         <button id="mute" class="glass-button" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute audio">

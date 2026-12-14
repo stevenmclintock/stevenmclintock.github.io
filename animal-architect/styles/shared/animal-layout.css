@@ -1,0 +1,79 @@
+/* Base bounds are percentages of the layout container. */
+.animal-layout .slot {
+  left: var(--slot-x); top: var(--slot-y);
+  width: var(--slot-width); height: var(--slot-height);
+}
+.animal-layout .slot img {
+  width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+}
+
+/* Fit the ladybug's head and legs against its shell in the pond. */
+[data-scene="insects"] .slot.head[data-animal="ladybug"] img {
+  translate: 8% 16%;
+}
+/* Move the slot so the silhouette and snap point follow the artwork. */
+[data-scene="insects"] .slot:is(.front, .back)[data-animal="ladybug"] {
+  top: calc(var(--slot-y) + 4%);
+}
+[data-scene="insects"] .slot:is(.front, .back)[data-animal="ladybug"] img {
+  scale: .8;
+  transform-origin: center top;
+}
+[data-scene="insects"] .slot.tail[data-animal="ladybug"] img {
+  translate: -19% 0;
+}
+
+/* Size these pieces against the same square to keep seams and snap points
+   aligned as the board changes aspect ratio. */
+:is([data-scene="ocean"], [data-scene="rainbow"], [data-scene="clouds"]) .animal-layout { container-type: size; }
+:is([data-scene="ocean"], [data-scene="rainbow"], [data-scene="clouds"]) .slot {
+  --board-unit: min(1cqw, 1cqh);
+  left: calc(50% + var(--piece-x) * var(--board-unit));
+  top: calc(50% + var(--piece-y) * var(--board-unit));
+  width: calc(var(--piece-size) * var(--board-unit));
+  height: calc(var(--piece-size) * var(--board-unit));
+}
+[data-scene="ocean"] .head { --piece-x: -27; --piece-y: 5; --piece-size: 40; }
+[data-scene="ocean"] .body { --piece-x: 0; --piece-y: 0; --piece-size: 59; }
+[data-scene="ocean"] .tail { --piece-x: 26; --piece-y: 4; --piece-size: 40; }
+[data-scene="ocean"] .front { --piece-x: -11; --piece-y: 12; --piece-size: 29; }
+[data-scene="ocean"] .back { --piece-x: 7; --piece-y: 11; --piece-size: 24; }
+[data-scene="ocean"] .head[data-animal="orca"] { --piece-y: 1; }
+[data-scene="ocean"] .tail[data-animal="orca"] { --piece-x: 24; }
+[data-scene="ocean"] :is(.front, .back)[data-animal="orca"] { --piece-y: 18; }
+/* Round off the torso under the orca's jaw and keep the join behind the head. */
+[data-scene="ocean"] .body[data-animal="orca"] img {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 32% 100%, 29% 81%, 22% 74%, 15% 67%, 0 67%);
+}
+
+[data-scene="rainbow"] .head { --piece-x: -22; --piece-y: -12; --piece-size: 41; }
+[data-scene="rainbow"] .body { --piece-x: 0; --piece-y: 0; --piece-size: 58; }
+[data-scene="rainbow"] .tail { --piece-x: 24; --piece-y: 1; --piece-size: 38; }
+[data-scene="rainbow"] .front { --piece-x: -12; --piece-y: 17; --piece-size: 29; }
+[data-scene="rainbow"] .back { --piece-x: 13; --piece-y: 17; --piece-size: 29; }
+
+[data-scene="clouds"] .head { --piece-x: -19; --piece-y: -15; --piece-size: 41; }
+[data-scene="clouds"] .body { --piece-x: 0; --piece-y: -1; --piece-size: 57; }
+[data-scene="clouds"] .tail { --piece-x: 27; --piece-y: 1; --piece-size: 41; }
+[data-scene="clouds"] .front { --piece-x: -6; --piece-y: 18; --piece-size: 24; }
+[data-scene="clouds"] .back { --piece-x: 6; --piece-y: 17; --piece-size: 22; }
+[data-scene="clouds"] .head[data-animal="bald-eagle"] { --piece-x: -17; --piece-y: -12; }
+[data-scene="clouds"] .tail[data-animal="bald-eagle"] { --piece-x: 24; --piece-y: 3; }
+
+/* Taper the dolphin's flat body edge into the tail root. */
+[data-scene="ocean"] .body[data-animal="dolphin"] img {
+  clip-path: polygon(0 0, 82% 0, 82% 30%, 77% 36%, 76% 41%, 77% 45%,
+    80% 48%, 85% 52%, 85% 62%, 81% 63%, 77% 65%, 73% 68%, 69% 72%,
+    65% 75%, 60% 77%, 55% 100%, 0 100%);
+}
+/* Short tails have extra transparent canvas on the right. Keep their tips
+   exposed while the root stays behind the body. */
+.slot.tail:is([data-animal="polar-bear"], [data-animal="sheep"], [data-animal="pig"]) img {
+  translate: 17% 0;
+}
+.slot.tail[data-animal="chicken"] img { translate: 8% 0; }
+
+/* Tuck the raptor's square tail root behind its hip. */
+[data-scene="dinosaur"] .slot.tail[data-animal="velociraptor"] img {
+  translate: -12% -9%;
+}

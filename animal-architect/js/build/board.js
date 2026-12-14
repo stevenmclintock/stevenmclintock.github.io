@@ -1,12 +1,5 @@
 "use strict";
 
-const layout = {
-  tail: [77, 48, 36, 67],
-  back: [63, 66, 29, 66],
-  front: [43, 67, 29, 66],
-  body: [54, 48, 54, 83],
-  head: [35, 36, 40, 74],
-};
 const slotLabels = {head: "head", body: "body", front: "front leg", back: "back leg", tail: "tail"};
 
 const board = document.querySelector("#board");
@@ -24,10 +17,6 @@ board.append(outlineLayer);
 let gallopSounds = [];
 let celebrationTimer;
 let travelAnimation;
-
-function partForSlot(slot) {
-  return slot === "front" || slot === "back" ? "leg" : slot;
-}
 
 function highlightTargets() {
   const target = activeDrag?.moved ? activeDrag.part :
@@ -50,24 +39,19 @@ function animalIsComplete() {
   return parts.size === slots.size;
 }
 
-function matchingWorldAnimal(scene) {
-  const animals = worldAnimals(scene);
-  const counts = new Map();
-  for (const animal of parts.values()) {
-    if (animals.includes(animal)) counts.set(animal, (counts.get(animal) ?? 0) + 1);
-  }
-  const [leader, runnerUp] = [...counts].sort((a, b) => b[1] - a[1]);
-  return leader && leader[1] !== runnerUp?.[1] ? leader[0] : animals[0];
+async function saveCompletedAnimal(store = savedAnimals) {
+  if (!animalIsComplete()) throw new TypeError("Incomplete animal");
+  return store.save({
+    world: stage.dataset.scene ?? "jungle",
+    pieces: Object.keys(layout).map(slot => ({slot, animal: parts.get(slot)})),
+  });
 }
 
 function drawBoard() {
   layEgg.disabled = !animalIsComplete();
   reset.disabled = parts.size === 0;
   const scene = stage.dataset.scene ?? "jungle";
-  const world = worlds[scene];
-  const matchingAnimal = (world.matchCollectionOutline || world.fittedOutline) && matchingWorldAnimal(scene);
-  const outlineAnimal = matchingAnimal && (world.matchCollectionOutline || matchingAnimal === world.fittedOutline)
-    ? matchingAnimal : world.outline;
+  const outlineAnimal = animalOutline(scene, parts);
   for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {
     const animal = parts.get(key);
     const occupied = Boolean(animal);

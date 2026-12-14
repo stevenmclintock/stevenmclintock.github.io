@@ -9,7 +9,15 @@ Before making any changes, fetch the latest `main` from https://github.com/steve
 - Reserve `js/play/` and `styles/play/` for future interactions with saved, completed animals. Build Mode remains the only startup mode.
 - Modes may use shared code. Never call another mode's internals or depend on its DOM, styles or mutable state. Shared code must work independently of either mode.
 - Keep the animal and world catalog, audio, preferences and common DOM helpers in `js/shared/`. Keep the catalog usable by the service worker without a DOM. Use `styles/shared/` for base styles and reusable Liquid Glass buttons. Keep feature-specific code with its mode until there is a concrete reason to share it.
-- When saved animals are introduced, put their data format and storage in `js/shared/` so both modes can use the same records. Keep a single asset tree in `assets/`. CSS in mode and shared folders references it via `../../assets/`.
+- Keep a single asset tree in `assets/`. CSS in mode and shared folders references it via `../../assets/`.
+
+## Saved animals
+
+- Keep persistence in `js/shared/saved-animals.js`. Build Mode captures completed boards with `saveCompletedAnimal()`. Future Play Mode should read records through the shared API without accessing Build Mode. Keep startup and gameplay independent of storage availability.
+- The asynchronous `savedAnimals` API opens IndexedDB lazily. Use `init()` to check readiness, `save({world, pieces})` to create a new snapshot, `get(id)` to return a record or `undefined`, `getAll()` to list records and `delete(id)` to remove one. Handle rejected promises at the interaction boundary. Writes resolve after commit. Keep all operations local and offline, including direct file launches where browser storage is available.
+- Record schema 1 includes a generated numeric `id`, ISO UTC `createdAt`, `schemaVersion`, original `world`, fitted `outline` and five independent `{slot, animal}` entries in painting order (tail, back, front, body, head). Both leg slots resolve to the leg asset. Preserve stable catalog IDs and logical placement for hybrids. Never store image data, screen coordinates or transient animation state.
+- Use `resolveSavedAnimal(record)` for asset paths, layers and base bounds. Skip unresolved records without deleting them. In `js/shared/animal-layout.js`, bounds are center x, center y, width and height as percentages. Apply `styles/shared/animal-layout.css` for world and species adjustments. Use a positioned `.animal-layout` inside a `data-scene` ancestor, with centered absolute `.slot` elements carrying their slot class, `data-animal`, layer and four `--slot-*` bounds. Keep these rules shared across renderers.
+- IndexedDB database `animal-architect` version 1 uses the `animals` store with auto-incrementing key path `id`. Increment the database version for store changes and append ordered `oldVersion` checks in `upgradeAnimalDatabase`. Preserve records across skipped versions. Version record and layout changes separately from database upgrades. Retain readers or migrate older records before changing slot semantics or catalog identifiers. Test upgrades and offline round trips in `tests/persistence.js`.
 
 ## Child-friendly interaction design
 
