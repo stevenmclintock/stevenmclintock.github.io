@@ -13,6 +13,8 @@ Before making any changes, fetch the latest `main` from https://github.com/steve
 
 ## Saved animals
 
+- With `save=preview`, show the + button only for a complete animal. After a successful commit, chime and jiggle the checkmark for 1.2 seconds, then restore the + in the same disabled style as the egg and trash buttons. Ignore repeat taps until a piece changes or is removed. Redrawing or switching worlds alone must keep the button disabled. Allow retries after failures and allow identical animals to be saved again after rebuilding. Never disable a changed animal when an earlier save finishes.
+
 - Keep persistence in `js/shared/saved-animals.js`. Build Mode captures completed boards with `saveCompletedAnimal()`. Future Play Mode should read records through the shared API without accessing Build Mode. Keep startup and gameplay independent of storage availability.
 - The asynchronous `savedAnimals` API opens IndexedDB lazily. Use `init()` to check readiness, `save({world, pieces})` to create a new snapshot, `get(id)` to return a record or `undefined`, `getAll()` to list records and `delete(id)` to remove one. Handle rejected promises at the interaction boundary. Writes resolve after commit. Keep all operations local and offline, including direct file launches where browser storage is available.
 - Record schema 1 includes a generated numeric `id`, ISO UTC `createdAt`, `schemaVersion`, original `world`, fitted `outline` and five independent `{slot, animal}` entries in painting order (tail, back, front, body, head). Both leg slots resolve to the leg asset. Preserve stable catalog IDs and logical placement for hybrids. Never store image data, screen coordinates or transient animation state.

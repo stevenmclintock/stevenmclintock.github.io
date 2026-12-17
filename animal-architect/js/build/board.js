@@ -7,7 +7,8 @@ const board = document.querySelector("#board");
 const reset = document.querySelector("#reset");
 const layEgg = document.querySelector("#lay-egg");
 const addAnimal = document.querySelector("#add-animal");
-document.querySelector("#play-preview").hidden = new URLSearchParams(location.search).get("save") !== "preview";
+const savePreview = new URLSearchParams(location.search).get("save") === "preview";
+document.querySelector("#play-preview").hidden = !savePreview;
 
 const parts = new Map();
 const slots = new Map();
@@ -49,7 +50,40 @@ async function saveCompletedAnimal(store = savedAnimals) {
   });
 }
 
+let savingAnimal = false;
+let savedParts = null;
+let confirmationTimer;
+addAnimal.addEventListener("click", async () => {
+  if (!savePreview || savingAnimal || savedParts || !animalIsComplete()) return;
+  savingAnimal = true;
+  savedParts = new Map(parts);
+  try {
+    await saveCompletedAnimal();
+  } catch (error) {
+    savedParts = null;
+    console.warn("Could not save the completed animal", error);
+    return;
+  } finally {
+    savingAnimal = false;
+  }
+  if (savedParts) {
+    addAnimal.classList.add("saved");
+    confirmationTimer = setTimeout(() => {
+      addAnimal.classList.remove("saved");
+      addAnimal.disabled = true;
+    }, 1200);
+  }
+  playSound("saved");
+});
+
 function drawBoard() {
+  // A redraw or world switch alone doesn't change the animal being saved.
+  if (savedParts && [...savedParts].some(([slot, animal]) => parts.get(slot) !== animal)) {
+    savedParts = null;
+    clearTimeout(confirmationTimer);
+    addAnimal.classList.remove("saved");
+    addAnimal.disabled = false;
+  }
   layEgg.disabled = !animalIsComplete();
   addAnimal.hidden = layEgg.disabled;
   reset.disabled = parts.size === 0;

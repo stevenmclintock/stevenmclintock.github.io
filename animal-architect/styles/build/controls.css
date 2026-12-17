@@ -1,3 +1,12 @@
+#add-animal:not(.saved) .save-check,
+#add-animal.saved path:not(.save-check) { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #add-animal.saved svg { animation: saved-jiggle .4s ease-in-out infinite; }
+}
+@keyframes saved-jiggle {
+  25% { transform: rotate(-10deg) scale(1.08); }
+  75% { transform: rotate(10deg) scale(1.08); }
+}
 #play-controls {
   position: absolute; bottom: var(--controls-bottom);
   left: max(var(--edge), env(safe-area-inset-left));
