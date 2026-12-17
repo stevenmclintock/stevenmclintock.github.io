@@ -108,6 +108,19 @@
       <div id="board" class="animal-layout"></div>
       <div id="effects" aria-hidden="true"></div>
       <div id="play-controls">
+        <div id="play-preview" hidden>
+          <button id="play-mode" class="glass-button" type="button" aria-label="Play Mode" title="Play Mode" aria-disabled="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#202824" stroke-width="1.9" stroke-linejoin="round">
+              <path d="M4 21V10a8 8 0 0 1 16 0v11Z"/>
+              <path d="m10 8 6 4-6 4Z" fill="#202824"/>
+            </svg>
+          </button>
+          <button id="add-animal" class="glass-button" type="button" aria-label="Add animal to Play Mode" title="Add animal to Play Mode" aria-disabled="true" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#202824" stroke-width="1.9" stroke-linecap="round">
+              <path d="M12 3v18M3 12h18"/>
+            </svg>
+          </button>
+        </div>
         <button id="mute" class="glass-button" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute audio">
           <img src="assets/audio-on.svg" alt="">
         </button>

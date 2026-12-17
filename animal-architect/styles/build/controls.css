@@ -1,11 +1,35 @@
 #play-controls {
   position: absolute; bottom: var(--controls-bottom);
-  left: var(--play-center); translate: -50% 0;
-  z-index: 10; display: flex; gap: var(--control-gap);
+  left: max(var(--edge), env(safe-area-inset-left));
+  z-index: 10; display: flex; align-items: end; gap: var(--control-gap);
 }
-#play-controls button {
+#play-controls button:not([hidden]) {
   display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
   border-radius: 50%; padding: 0;
+}
+#play-preview { position: relative; margin-right: 10px; }
+#play-controls #play-mode { width: calc(1.35 * var(--control-size)); border-radius: 32%; }
+#play-controls #add-animal {
+  position: absolute; top: -10px; right: -10px;
+  width: clamp(34px, calc(.6 * var(--control-size)), 46px);
+}
+#add-animal::after {
+  content: ""; position: absolute; top: 50%; left: 50%;
+  translate: -50% -50%; width: 48px; height: 48px; border-radius: 50%;
+}
+/* Keep all five buttons inside the play area on narrow screens. */
+#play-controls { --available: calc(100vw - var(--chest-width) - var(--edge)); }
+#play-controls:has(#play-preview:not([hidden])) {
+  gap: clamp(2px, (var(--available) - 5.35 * var(--control-size) - 30px) / 4, var(--control-gap));
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #play-controls { --available: 100vw; }
+}
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 650px),
+       (orientation: landscape) and (max-width: 570px) {
+  #play-controls #play-mode { width: calc(1.2 * var(--control-size)); }
+  #play-preview { margin-right: 4px; }
+  #play-controls #add-animal { right: -4px; }
 }
 #play-controls img, #play-controls svg { width: 57%; height: 57%; pointer-events: none; }
 #play-controls button:disabled { cursor: default; }
@@ -37,7 +61,10 @@
        (orientation: landscape) and (max-height: 245px) {
   #scene-options button {
     --stack-row: var(--short-row);
-    --stack-column: calc(var(--short-column) - 1.5);
+    --stack-column: calc(var(--short-column) - 1);
+  }
+  #play-preview:not([hidden]) ~ #scene-picker #scene-options button {
+    --stack-column: calc(var(--short-column) - 2);
   }
 }
 
