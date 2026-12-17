@@ -50,40 +50,59 @@ async function saveCompletedAnimal(store = savedAnimals) {
   });
 }
 
-let savingAnimal = false;
-let savedParts = null;
-let confirmationTimer;
+const transferDuration = 900;
+
+async function transferAnimal(confirmation) {
+  const from = board.getBoundingClientRect();
+  const to = document.querySelector("#play-mode").getBoundingClientRect();
+  const x = to.left + to.width / 2 - (from.left + from.width / 2);
+  const y = to.top + to.height / 2 - (from.top + from.height / 2);
+  const flight = reducedMotion.matches
+    ? board.animate([{opacity: 1}, {opacity: 0}], {duration: 160, fill: "forwards"})
+    : board.animate([
+      {transformOrigin: "center", transform: "translate(0, 0) scale(1)"},
+      {transformOrigin: "center", transform: `translate(${x * .45}px, ${y * .25}px) scale(.72)`, offset: .45},
+      {transformOrigin: "center", transform: `translate(${x}px, ${y}px) scale(0)`},
+    ], {duration: transferDuration, easing: "cubic-bezier(.42, 0, .58, 1)", fill: "forwards"});
+  // A rotation invalidates the measured destination. Complete the committed transfer.
+  const finish = () => flight.finish();
+  window.addEventListener("resize", finish);
+  reducedMotion.addEventListener("change", finish);
+  try {
+    // Hold the final frame until the checkmark also finishes.
+    await Promise.all([flight.finished, confirmation.finished]);
+  } finally {
+    window.removeEventListener("resize", finish);
+    reducedMotion.removeEventListener("change", finish);
+    flight.cancel();
+  }
+}
+
 addAnimal.addEventListener("click", async () => {
-  if (!savePreview || savingAnimal || savedParts || !animalIsComplete()) return;
-  savingAnimal = true;
-  savedParts = new Map(parts);
+  if (!savePreview || stage.inert || activeDrag || !animalIsComplete()) return;
+  stage.inert = true;
+  stopCelebration();
+  let committed = false;
   try {
     await saveCompletedAnimal();
-  } catch (error) {
-    savedParts = null;
-    console.warn("Could not save the completed animal", error);
-    return;
-  } finally {
-    savingAnimal = false;
-  }
-  if (savedParts) {
+    committed = true;
+    playSound("saved");
     addAnimal.classList.add("saved");
-    confirmationTimer = setTimeout(() => {
-      addAnimal.classList.remove("saved");
-      addAnimal.disabled = true;
-    }, 1200);
+    // Three 400 ms jiggles, or a still checkmark for the same time with reduced motion.
+    const jiggle = addAnimal.querySelector("svg").getAnimations().find(a => a.animationName === "saved-jiggle");
+    await transferAnimal(jiggle ?? addAnimal.animate([], 1200));
+  } catch (error) {
+    if (!committed || error.name !== "AbortError") {
+      console.warn(committed ? "Animal transfer interrupted" : "Could not save the completed animal", error);
+    }
+  } finally {
+    addAnimal.classList.remove("saved");
+    stage.inert = false;
+    if (committed) resetAnimal("Animal saved");
   }
-  playSound("saved");
 });
 
 function drawBoard() {
-  // A redraw or world switch alone doesn't change the animal being saved.
-  if (savedParts && [...savedParts].some(([slot, animal]) => parts.get(slot) !== animal)) {
-    savedParts = null;
-    clearTimeout(confirmationTimer);
-    addAnimal.classList.remove("saved");
-    addAnimal.disabled = false;
-  }
   layEgg.disabled = !animalIsComplete();
   addAnimal.hidden = layEgg.disabled;
   reset.disabled = parts.size === 0;

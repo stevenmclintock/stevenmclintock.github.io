@@ -42,6 +42,7 @@ window.addEventListener("load", async () => {
     sceneButton.click();
     assert(!sceneOptions.inert, "Open worlds");
     sceneButton.click();
+    if (enabled) selectWorld("farm");
     for (const key of slots.keys()) {
       assert(!visible(add), "Incomplete animal");
       add.click();
@@ -75,23 +76,48 @@ window.addEventListener("load", async () => {
       assert(checked() && chimes === 1, "Confirm successful save once");
       add.click();
       assert(writes === 2, "Ignore taps on the checkmark");
-      await new Promise(resolve => setTimeout(resolve, 1300));
-      drawBoard();
-      assert(!checked() && add.disabled, "Restore disabled plus after confirmation");
+      const confirmation = () => add.querySelector("svg").getAnimations()[0] ?? add.getAnimations()[0];
+      const feedback = confirmation();
+      assert(Math.round(feedback.effect.getComputedTiming().activeDuration) === 1200, "Full 1.2 second checkmark");
+      assert(reducedMotion.matches || feedback.animationName === "saved-jiggle", "Jiggle checkmark");
+      const flight = board.getAnimations()[0];
+      assert(stage.inert && flight && checked() && animalIsComplete(), "Fly as the checkmark appears");
+      flight.pause();
+      flight.currentTime = 0;
+      const world = stage.dataset.scene;
+      const geometry = () => {
+        const box = board.getBoundingClientRect();
+        return [...slots.values()].flatMap(({image}) => {
+          const r = image.getBoundingClientRect();
+          return [(r.x - box.x) / box.width, (r.y - box.y) / box.height,
+            r.width / box.width, r.height / box.height];
+        });
+      };
+      const initial = geometry();
+      const fullWidth = board.getBoundingClientRect().width;
+      flight.currentTime = flight.effect.getTiming().duration / 2;
+      assert(reducedMotion.matches || board.getBoundingClientRect().width < fullWidth, "Shrink during flight");
+      assert(geometry().every((value, i) => Math.abs(value - initial[i]) < .001), "Keep pieces together");
       add.click();
-      assert(writes === 2, "Block unchanged saves");
-      place("tail", "lion");
-      stopCelebration();
-      assert(!add.disabled, "Enable after replacement");
+      assert(stage.inert && writes === 2 && animalIsComplete(), "Ignore taps during flight");
+      flight.play();
+      await flight.finished;
+      assert(checked() && stage.inert, "Keep confirmation visible after arrival");
+      await feedback.finished;
+      await new Promise(requestAnimationFrame);
+      assert(!stage.inert && !parts.size && !visible(add) && layEgg.disabled && reset.disabled, "Reset after arrival");
+      assert(stage.dataset.scene === world && [...slots.values()].every(s => visible(s.outlineSlot)), "Keep world and outline");
+      assert((await store.getAll()).length === 1 && (await store.get(first.id)), "One committed animal after reset");
+
+      const rebuild = () => record.pieces.forEach(piece => place(piece.slot, piece.animal));
+      rebuild();
       add.click();
-      place("tail", "chicken");
-      stopCelebration();
-      await pending;
-      await new Promise(resolve => setTimeout(resolve, 0));
-      assert(!checked() && !add.disabled, "Previous commit cannot lock a changed animal");
-      add.click();
-      assert(writes === 4 && (await pending).id !== first.id, "Allow rebuilt identical animals");
-      await new Promise(resolve => setTimeout(resolve, 0));
+      assert((await pending).id !== first.id, "Allow rebuilt identical animals");
+      await new Promise(requestAnimationFrame);
+      board.getAnimations()[0].cancel();
+      await new Promise(requestAnimationFrame);
+      assert(!stage.inert && !parts.size && !board.getAnimations().length && writes === 3, "Recover after interrupted flight");
+      rebuild();
     }
     layEgg.click();
     assert(effects.querySelector(".laid-egg"), "Lay egg");

@@ -1,13 +1,17 @@
 #add-animal:not(.saved) .save-check,
 #add-animal.saved path:not(.save-check) { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  #add-animal.saved svg { animation: saved-jiggle .4s ease-in-out infinite; }
+  #add-animal.saved svg { animation: saved-jiggle .4s ease-in-out 3; }
 }
 @keyframes saved-jiggle {
   25% { transform: rotate(-10deg) scale(1.08); }
   75% { transform: rotate(10deg) scale(1.08); }
 }
 #play-controls {
+  --preview-scale: 1.428;
+  --play-size: calc(1.35 * var(--control-size) * var(--preview-scale));
+  --add-offset: calc(10px * var(--preview-scale));
+  --available: calc(100vw - var(--chest-width) - var(--edge));
   position: absolute; bottom: var(--controls-bottom);
   left: max(var(--edge), env(safe-area-inset-left));
   z-index: 10; display: flex; align-items: end; gap: var(--control-gap);
@@ -16,29 +20,43 @@
   display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
   border-radius: 50%; padding: 0;
 }
-#play-preview { position: relative; margin-right: 10px; }
-#play-controls #play-mode { width: calc(1.35 * var(--control-size)); border-radius: 32%; }
+#play-preview { position: relative; margin-right: var(--add-offset); }
+#play-controls #play-mode { width: var(--play-size); border-radius: 32%; }
 #play-controls #add-animal {
-  position: absolute; top: -10px; right: -10px;
-  width: clamp(34px, calc(.6 * var(--control-size)), 46px);
+  position: absolute; top: calc(-10px * var(--preview-scale)); right: calc(-1 * var(--add-offset));
+  width: calc(clamp(34px, .6 * var(--control-size), 46px) * var(--preview-scale));
 }
 #add-animal::after {
   content: ""; position: absolute; top: 50%; left: 50%;
   translate: -50% -50%; width: 48px; height: 48px; border-radius: 50%;
 }
 /* Keep all five buttons inside the play area on narrow screens. */
-#play-controls { --available: calc(100vw - var(--chest-width) - var(--edge)); }
 #play-controls:has(#play-preview:not([hidden])) {
-  gap: clamp(2px, (var(--available) - 5.35 * var(--control-size) - 30px) / 4, var(--control-gap));
+  gap: clamp(2px, (var(--available) - var(--play-size) - var(--add-offset) - 4 * var(--control-size) - 20px) / 4, var(--control-gap));
 }
 @media (orientation: portrait) and (max-width: 600px) {
   #play-controls { --available: 100vw; }
 }
 @media (orientation: portrait) and (min-width: 601px) and (max-width: 650px),
        (orientation: landscape) and (max-width: 570px) {
-  #play-controls #play-mode { width: calc(1.2 * var(--control-size)); }
-  #play-preview { margin-right: 4px; }
-  #play-controls #add-animal { right: -4px; }
+  #play-controls {
+    --play-size: calc(1.2 * var(--control-size) * var(--preview-scale));
+    --add-offset: calc(4px * var(--preview-scale));
+  }
+}
+@media (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 5.928 + 33px)),
+       (orientation: landscape) and (max-width: 470px) {
+  #play-controls { --add-offset: 2px; }
+}
+/* Pair the configuration buttons when a single row would reach the chest or screen edge. */
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 695px),
+       (orientation: landscape) and (max-width: 610px) and (min-height: 451px),
+       (orientation: landscape) and (max-width: 460px),
+       (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 5.928 + 20px)) {
+  #play-controls:has(#play-preview:not([hidden])) {
+    display: grid; grid-template-columns: auto auto auto; gap: 4px;
+  }
+  #play-preview { grid-row: span 2; }
 }
 #play-controls img, #play-controls svg { width: 57%; height: 57%; pointer-events: none; }
 #play-controls button:disabled { cursor: default; }
