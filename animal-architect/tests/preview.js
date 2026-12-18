@@ -64,8 +64,18 @@ window.addEventListener("load", async () => {
     assert(writes === Number(enabled) && location.href === url && state() === before, "Gate, failure and inactive Play");
     let record;
     if (enabled) {
+      assert(assistanceTimers.size, "Offer help again after a failed save");
+      for (const [element, property] of [[add, "disabled"], [add.parentElement, "hidden"], [stage, "inert"]]) {
+        element[property] = true;
+        await Promise.resolve();
+        assert(!assistanceTimers.size, "Cancel hints when the plus becomes unavailable");
+        element[property] = false;
+        await Promise.resolve();
+        assert(assistanceTimers.size, "Restart from availability");
+      }
       add.click();
       add.click();
+      assert(!assistanceTimers.size && !assistanceTarget && assistancePaw.hidden, "Suspend hints during save");
       assert(writes === 2, "Retry once while transaction is pending");
       assert(!checked() && !chimes, "Wait for commit");
       const first = await pending;
@@ -111,6 +121,7 @@ window.addEventListener("load", async () => {
 
       const rebuild = () => record.pieces.forEach(piece => place(piece.slot, piece.animal));
       rebuild();
+      assert(assistanceTimers.size, "Resume save hints on rebuilding");
       add.click();
       assert((await pending).id !== first.id, "Allow rebuilt identical animals");
       await new Promise(requestAnimationFrame);

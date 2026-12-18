@@ -80,6 +80,7 @@ async function transferAnimal(confirmation) {
 
 addAnimal.addEventListener("click", async () => {
   if (!savePreview || stage.inert || activeDrag || !animalIsComplete()) return;
+  stopAssistance();
   stage.inert = true;
   stopCelebration();
   let committed = false;
@@ -99,6 +100,7 @@ addAnimal.addEventListener("click", async () => {
     addAnimal.classList.remove("saved");
     stage.inert = false;
     if (committed) resetAnimal("Animal saved");
+    else restartAssistance();
   }
 });
 

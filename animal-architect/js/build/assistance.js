@@ -12,7 +12,8 @@ const assistancePaw = document.querySelector("#assistance-paw");
 let firstAnimalComplete = readPreference(firstAnimalKey) === "yes";
 let assistanceStarted = false;
 const assistanceTimers = new Set();
-let assistanceTile = null;
+let assistanceJiggle;
+let assistanceTarget = null;
 let pawAnimation;
 let lastPawAt = -Infinity;
 let missedPiece = null;
@@ -58,16 +59,32 @@ function assistanceDragMissed(part, animal) {
 function stopAssistance() {
   for (const timer of assistanceTimers) clearTimeout(timer);
   assistanceTimers.clear();
-  assistanceTile?.classList.remove("assistance-highlight");
-  assistanceTile = null;
-  pieceJiggle?.cancel();
+  assistanceTarget?.classList.remove("assistance-highlight");
+  assistanceTarget = null;
+  assistanceJiggle?.cancel();
   pawAnimation?.cancel();
   assistancePaw.hidden = true;
 }
 
 function canAssist() {
   return assistanceStarted && !document.hidden &&
-    !assistancePointers.size && !activeDrag && sceneOptions.inert && !board.inert && !animalIsComplete();
+    !assistancePointers.size && !activeDrag && sceneOptions.inert && !board.inert && !stage.inert &&
+    (!animalIsComplete() || saveHintAvailable());
+}
+
+function saveHintAvailable() {
+  return savePreview && !addAnimal.disabled && !addAnimal.closest("[hidden], [inert]") &&
+    addAnimal.getClientRects().length > 0;
+}
+
+// Build Mode and its controls may be hidden or made inert independently of input.
+const saveAvailability = new MutationObserver(() => {
+  if (!animalIsComplete()) return;
+  if (!saveHintAvailable()) stopAssistance();
+  else if (!assistanceTimers.size) restartAssistance();
+});
+for (let element = addAnimal; element; element = element.parentElement) {
+  saveAvailability.observe(element, {attributeFilter: ["hidden", "disabled", "inert"]});
 }
 
 function assistanceCandidate() {
@@ -88,17 +105,22 @@ function restartAssistance(afterInput = false) {
   if (!canAssist()) return;
 
   const timings = firstAnimalComplete ? assistanceTimings.normal : assistanceTimings.onboarding;
-  const candidate = assistanceCandidate();
+  const saving = animalIsComplete();
+  const candidate = saving ? null : assistanceCandidate();
   const highlight = () => {
-    const selected = highlightedTile?.dataset;
-    if (selected?.part === candidate.part && selected.animal === candidate.animal) {
-      assistanceTile = highlightedTile;
+    if (saving) {
+      assistanceTarget = addAnimal;
     } else {
-      if (selected && !missedPiece) return;
-      showTrayAnimal(candidate.part, candidate.animal);
-      assistanceTile = tray.firstElementChild;
+      const selected = highlightedTile?.dataset;
+      if (selected?.part === candidate.part && selected.animal === candidate.animal) {
+        assistanceTarget = highlightedTile;
+      } else {
+        if (selected && !missedPiece) return;
+        showTrayAnimal(candidate.part, candidate.animal);
+        assistanceTarget = tray.firstElementChild;
+      }
     }
-    assistanceTile.classList.add("assistance-highlight");
+    assistanceTarget.classList.add("assistance-highlight");
   };
   const schedule = (delay, action) => {
     if (!delay) {
@@ -107,33 +129,46 @@ function restartAssistance(afterInput = false) {
     }
     const timer = setTimeout(() => {
       assistanceTimers.delete(timer);
-      if (canAssist()) action();
+      if (canAssist() && saving === animalIsComplete()) action();
+      else stopAssistance();
     }, delay);
     assistanceTimers.add(timer);
   };
 
   schedule(Math.max(timings.highlight, afterInput ? assistanceBrowsePause : 0), highlight);
   schedule(timings.jiggle, () => {
-    if (assistanceTile) jigglePiece(assistanceTile);
+    if (assistanceTarget) jiggleSuggestion(assistanceTarget);
   });
   const showPaw = () => {
-    if (!assistanceTile || !tray.contains(assistanceTile) || parts.has(candidate.key)) return;
+    if (!assistanceTarget || (!saving && (!tray.contains(assistanceTarget) || parts.has(candidate.key)))) return;
     lastPawAt = performance.now();
     missedPiece = null;
-    demonstrateAssistanceDrag(assistanceTile, slots.get(candidate.key).button);
+    demonstrateAssistance(assistanceTarget, saving ? null : slots.get(candidate.key).button);
     schedule(assistancePawCooldown, showPaw);
   };
   const cooldownRemaining = lastPawAt + assistancePawCooldown - performance.now();
   schedule(Math.max(timings.paw, cooldownRemaining), showPaw);
 }
 
-function demonstrateAssistanceDrag(source, destination) {
+function jiggleSuggestion(target) {
+  if (reducedMotion.matches) return;
+  assistanceJiggle?.cancel();
+  assistanceJiggle = target.firstElementChild.animate([
+    {transform: "none", easing: "ease-in-out"},
+    {transform: "rotate(-4.5deg) scale(1.045)", easing: "ease-in-out"},
+    {transform: "rotate(4deg) scale(1.065)", easing: "ease-in-out"},
+    {transform: "rotate(-2deg) scale(1.03)", easing: "ease-in-out"},
+    {transform: "none"},
+  ], {duration: 900, iterations: Infinity});
+}
+
+function demonstrateAssistance(source, destination) {
   const center = element => {
     const {left, top, width, height} = element.getBoundingClientRect();
     return [left + width / 2, top + height / 2];
   };
   const [x, y] = center(source);
-  const [endX, endY] = center(destination);
+  const [endX, endY] = destination ? center(destination) : [x, y];
   const pose = (left, top, scale, opacity, offset) => ({
     transform: `translate(${left}px, ${top}px)
       translate(calc(-1 * var(--paw-tip-x)), calc(-1 * var(--paw-tip-y)))
@@ -143,7 +178,17 @@ function demonstrateAssistanceDrag(source, destination) {
   assistancePaw.hidden = false;
   const frames = reducedMotion.matches ? [
     pose(x, y, 1, 1, 0), pose(x, y, 1, 1, 1),
-  ] : [
+  ] : !destination ? [
+    // Hold the toe over the plus and press twice without travelling.
+    pose(x, y, 1.06, 0, 0),
+    pose(x, y, 1.06, 1, .14),
+    pose(x, y, .82, 1, .27),
+    pose(x, y, 1.06, 1, .43),
+    pose(x, y, 1.06, 1, .54),
+    pose(x, y, .82, 1, .67),
+    pose(x, y, 1.06, 1, .83),
+    pose(x, y, 1.06, 0, 1),
+  ].map(frame => ({...frame, easing: "ease-in-out"})) : [
     pose(x + 4, y + 6, 1.06, 0, 0),
     pose(x, y, 1, 1, .1),
     pose(x, y, .88, 1, .19),

@@ -21,7 +21,6 @@ const nextPeek = document.querySelector("#next-peek");
 const chests = new Map();
 let openPart;
 let pieceIndex = 0;
-let pieceJiggle;
 
 let highlightedTile = null;
 
@@ -91,7 +90,7 @@ function showTrayPart(part, index = 0, focusIndex = index) {
   const visibleTiles = Array.from({length: Math.min(count, tiles.length)}, (_, offset) =>
     tiles[wrapPieceIndex(start + offset, tiles.length)]);
   const focusWasInTray = tray.contains(document.activeElement);
-  pieceJiggle?.cancel();
+  if (assistanceTarget && tray.contains(assistanceTarget)) assistanceJiggle?.cancel();
   openPart = part;
   pieceIndex = start;
   if (tray.children.length !== visibleTiles.length || tray.firstElementChild !== visibleTiles[0]) {
@@ -161,16 +160,4 @@ function setHighlightedTile(tile) {
   highlightedTile = tile;
   highlightedTile?.setAttribute("aria-pressed", "true");
   highlightTargets();
-}
-
-function jigglePiece(tile) {
-  if (reducedMotion.matches) return;
-  pieceJiggle?.cancel();
-  pieceJiggle = tile.firstElementChild.animate([
-    {transform: "none", easing: "ease-in-out"},
-    {transform: "rotate(-4.5deg) scale(1.045)", easing: "ease-in-out"},
-    {transform: "rotate(4deg) scale(1.065)", easing: "ease-in-out"},
-    {transform: "rotate(-2deg) scale(1.03)", easing: "ease-in-out"},
-    {transform: "none"},
-  ], {duration: 900, iterations: Infinity});
 }

@@ -16,6 +16,7 @@
   width: 100%;
   filter: hue-rotate(17deg) brightness(1.08) saturate(1.08);
 }
-.tile.assistance-highlight img {
+.tile.assistance-highlight img,
+#add-animal.assistance-highlight svg {
   filter: drop-shadow(0 0 3px #fff2a0) drop-shadow(0 0 4px #ffe17a);
 }

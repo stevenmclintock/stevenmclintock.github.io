@@ -93,7 +93,7 @@ layEgg.onclick = () => {
     {transform: `translate(${drift * .23}px, 10px) rotate(0deg)`, opacity: 1, offset: .14, easing: "ease-in"},
     {transform: `translate(${drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 1},
   ];
-  stopAssistance();
+  restartAssistance(true);
   animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
   announcement.textContent = "Your animal laid an egg!";
 };
