@@ -7,6 +7,7 @@ window.addEventListener("load", async () => {
   };
   const enabled = new URL(location.href).searchParams.get("save") === "preview";
   const play = document.querySelector("#play-mode");
+  const navigation = document.querySelector("#play-navigation");
   const add = document.querySelector("#add-animal");
   const muteButton = document.querySelector("#mute");
   const visible = button => button.getClientRects().length > 0;
@@ -30,7 +31,7 @@ window.addEventListener("load", async () => {
   try {
     document.querySelector("#start").click();
     const left = muteButton.getBoundingClientRect().left;
-    assert(visible(play) === enabled && !visible(add), "Initial preview visibility");
+    assert(visible(play) === enabled && !visible(add) && !visible(navigation), "Initial preview visibility");
     const controls = document.querySelector("#play-controls").getBoundingClientRect();
     const chestBounds = chest.getBoundingClientRect();
     assert(enabled ? play.getBoundingClientRect().right < left : left === controls.left, "Left alignment");
@@ -56,10 +57,23 @@ window.addEventListener("load", async () => {
       assert(board.inert && chest.inert && add.inert && !assistanceTimers.size &&
         !assistanceTarget && assistancePaw.hidden, "Suspend Build Mode");
       assert(snapshot() === initial && getComputedStyle(playWorld).opacity === "1", "Stable Play World");
+      const [leftArrow, rightArrow] = navigation.children;
+      const leftBounds = leftArrow.getBoundingClientRect();
+      const rightBounds = rightArrow.getBoundingClientRect();
+      const margin = 10;
+      assert(leftBounds.left === margin && rightBounds.right === innerWidth - margin &&
+        [leftBounds, rightBounds].every(rect => rect.top === margin && rect.bottom === stage.clientHeight - margin &&
+          rect.width >= 48), "Inset Play Mode arrows");
+      const distance = () => parseFloat(playWorld.style.getPropertyValue("--play-offset")) || 0;
+      const origin = distance();
+      leftArrow.click();
+      assert(distance() < origin, "Explore left past the starting point");
+      rightArrow.click();
+      assert(distance() === origin, "Explore right to return");
       muteButton.click();
       play.click();
       await Promise.all(playWorld.getAnimations().map(animation => animation.finished));
-      assert(stage.dataset.mode === "build" && !board.inert && !chest.inert &&
+      assert(stage.dataset.mode === "build" && !visible(navigation) && !board.inert && !chest.inert &&
         snapshot() === initial, "Restore Build Mode");
       assert(muteButton.getAttribute("aria-pressed") !== pressed, "Keep audio state across modes");
       muteButton.click();

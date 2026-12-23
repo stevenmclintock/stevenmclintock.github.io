@@ -19,6 +19,7 @@ drawBoard();
 
 const modeButton = document.querySelector("#play-mode");
 const playWorld = document.querySelector("#play-world");
+const playCamera = createPlayCamera(playWorld, document.querySelector("#play-navigation"));
 const buildElements = [board, chest, addAnimal, layEgg, reset, document.querySelector("#scene-picker")];
 let switchingMode = false;
 
@@ -30,6 +31,8 @@ modeButton.onclick = async () => {
     for (const element of buildElements) element.inert = true;
     stopAssistance();
     stopCelebration();
+  } else {
+    playCamera.stop();
   }
 
   stage.dataset.mode = enteringPlay ? "play" : "build";
@@ -39,7 +42,9 @@ modeButton.onclick = async () => {
 
   // CSS may skip or cancel travel when the motion preference changes.
   await Promise.allSettled(playWorld.getAnimations().map(animation => animation.finished));
-  if (!enteringPlay) {
+  if (enteringPlay) {
+    playCamera.start();
+  } else {
     for (const element of buildElements) element.inert = false;
     restartAssistance(true);
   }

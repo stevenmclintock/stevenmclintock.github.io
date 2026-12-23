@@ -21,6 +21,9 @@
   border-radius: 50%; padding: 0;
 }
 #play-preview { position: relative; margin-right: var(--add-offset); }
+/* Let edge taps through the empty space reserved for Build Mode controls. */
+[data-mode="play"] #play-controls { pointer-events: none; }
+[data-mode="play"] :is(#play-mode, #mute) { pointer-events: auto; }
 #play-controls #play-mode { width: var(--play-size); border-radius: 32%; }
 #play-controls #add-animal {
   position: absolute; top: calc(-10px * var(--preview-scale)); right: calc(-1 * var(--add-offset));

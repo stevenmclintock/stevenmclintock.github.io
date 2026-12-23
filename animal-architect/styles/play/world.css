@@ -12,6 +12,12 @@
   background-repeat: repeat-x;
   background-position: calc(50% - var(--play-offset, 0px) * var(--speed, .5)) center;
 }
+/* The 3:1 panorama fills the stage height. Bound only the painted distance. */
+@supports (background-position: mod(1px, 300dvh) center) {
+  #play-world, #play-world::before, #play-world::after {
+    background-position: calc(50% - mod(var(--play-offset, 0px) * var(--speed, .5), 300dvh)) center;
+  }
+}
 #play-world::before, #play-world::after {
   content: ""; position: absolute; inset: 0;
   -webkit-mask-image: var(--blend);
@@ -32,6 +38,32 @@
 }
 
 #stage[data-mode="play"] { --glass-tint: #dcefc6e6; }
+#play-navigation {
+  position: absolute; inset: var(--edge, 10px); z-index: 9;
+  pointer-events: none;
+}
+#play-navigation button {
+  position: absolute; inset-block: 0;
+  padding: 0;
+  width: calc(clamp(48px, 7vw, 90px) + var(--safe));
+  border-color: #fffdf58c;
+  pointer-events: auto; touch-action: none;
+  -webkit-touch-callout: none;
+}
+#play-navigation button:not(:active) {
+  box-shadow: inset 1px 2px 3px #fffdf59c, inset -1px -2px 4px #25453947,
+    0 2px 5px #163c3152;
+}
+#play-navigation [data-direction="-1"] {
+  --safe: env(safe-area-inset-left, 0px);
+  left: 0; padding-left: var(--safe);
+}
+#play-navigation [data-direction="1"] {
+  --safe: env(safe-area-inset-right, 0px);
+  right: 0; padding-right: var(--safe);
+}
+#play-navigation [data-direction="-1"]::before { rotate: 135deg; }
+#play-navigation [data-direction="1"]::before { rotate: -45deg; }
 [data-mode="play"] #play-world { opacity: 1; }
 [data-mode="build"] .build-icon,
 [data-mode="play"] #play-mode svg:first-child { display: none; }
