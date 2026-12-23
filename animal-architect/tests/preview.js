@@ -30,16 +30,21 @@ window.addEventListener("load", async () => {
   try {
     document.querySelector("#start").click();
     const left = muteButton.getBoundingClientRect().left;
-    assert(visible(play) && !visible(add), "Initial preview visibility");
+    assert(visible(play) === enabled && !visible(add), "Initial preview visibility");
     const controls = document.querySelector("#play-controls").getBoundingClientRect();
     const chestBounds = chest.getBoundingClientRect();
-    assert(play.getBoundingClientRect().right < left, "Left alignment");
+    assert(enabled ? play.getBoundingClientRect().right < left : left === controls.left, "Left alignment");
     assert(controls.bottom <= chestBounds.top || controls.right <= chestBounds.left, "Clear of chest");
     const pressed = muteButton.getAttribute("aria-pressed");
     muteButton.click();
     assert(muteButton.getAttribute("aria-pressed") !== pressed, "Mute");
     muteButton.click();
     const roundTrip = async () => {
+      if (!enabled) {
+        play.click();
+        assert(stage.dataset.mode === "build" && !board.inert, "Reject Play Mode outside preview");
+        return;
+      }
       const snapshot = () => JSON.stringify([stage.dataset.scene, [...parts], openPart, pieceIndex,
         sceneOptions.inert, add.hidden, reset.disabled, layEgg.disabled, play.getBoundingClientRect(),
         muteButton.getBoundingClientRect()]);
@@ -70,7 +75,7 @@ window.addEventListener("load", async () => {
       assert(!writes, "Reject incomplete boards");
       place(key, key === "tail" ? "chicken" : "tiger");
     }
-    assert(visible(play) && visible(add) === enabled, "Completed preview visibility");
+    assert(visible(play) === enabled && visible(add) === enabled, "Completed preview visibility");
     await roundTrip();
     assert(left === muteButton.getBoundingClientRect().left, "Stable controls");
     const state = () => JSON.stringify([[...parts], stage.dataset.scene, tray.innerHTML, outlineLayer.innerHTML]);
@@ -160,7 +165,7 @@ window.addEventListener("load", async () => {
     place("head", "tiger");
     assert(!add.disabled && !checked(), "Removing and replacing a piece clears confirmation");
     reset.click();
-    assert(!parts.size && !visible(add) && visible(play), "Reset");
+    assert(!parts.size && !visible(add) && visible(play) === enabled, "Reset");
     if (enabled) assert((await store.get(record.id)).pieces[0].animal === "chicken", "Independent after reset");
     document.body.dataset.previewTest = "passed";
   } catch (error) {

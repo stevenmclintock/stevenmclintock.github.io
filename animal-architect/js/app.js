@@ -2,6 +2,7 @@
 
 // Classic deferred scripts keep the game playable directly from index.html.
 
+document.querySelector("#play-preview").hidden = !savePreview;
 showWorldChest();
 
 const welcome = document.querySelector("#welcome");
@@ -22,7 +23,7 @@ const buildElements = [board, chest, addAnimal, layEgg, reset, document.querySel
 let switchingMode = false;
 
 modeButton.onclick = async () => {
-  if (switchingMode || stage.inert || activeDrag || welcome.open) return;
+  if (!savePreview || switchingMode || stage.inert || activeDrag || welcome.open) return;
   switchingMode = true;
   const enteringPlay = stage.dataset.mode === "build";
   if (enteringPlay) {
