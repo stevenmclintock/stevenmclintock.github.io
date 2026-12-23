@@ -84,3 +84,19 @@
 @media (orientation: landscape) and (max-height: 450px) {
   #stage { --control-size: 46px; }
 }
+
+/* Keep the control row's layout intact so audio and mode never move. */
+[data-mode="play"] :is(#add-animal, #scene-picker, #lay-egg, #reset) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #chest, #board { transition: scale .45s ease-in-out; }
+  [data-mode="play"] :is(#chest, #board) { scale: .83; }
+  #add-animal, #scene-picker, #lay-egg, #reset {
+    transition: opacity .3s ease, translate .36s ease, filter .16s, scale .16s;
+  }
+  [data-mode="play"] :is(#add-animal, #scene-picker, #lay-egg, #reset) {
+    translate: 0 30px;
+  }
+}

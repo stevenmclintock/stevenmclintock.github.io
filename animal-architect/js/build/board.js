@@ -8,7 +8,6 @@ const reset = document.querySelector("#reset");
 const layEgg = document.querySelector("#lay-egg");
 const addAnimal = document.querySelector("#add-animal");
 const savePreview = new URLSearchParams(location.search).get("save") === "preview";
-document.querySelector("#play-preview").hidden = !savePreview;
 
 const parts = new Map();
 const slots = new Map();
@@ -106,7 +105,7 @@ addAnimal.addEventListener("click", async () => {
 
 function drawBoard() {
   layEgg.disabled = !animalIsComplete();
-  addAnimal.hidden = layEgg.disabled;
+  addAnimal.hidden = !savePreview || layEgg.disabled;
   reset.disabled = parts.size === 0;
   const scene = stage.dataset.scene ?? "jungle";
   const outlineAnimal = animalOutline(scene, parts);

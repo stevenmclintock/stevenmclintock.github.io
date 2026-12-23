@@ -1,0 +1,45 @@
+#play-world {
+  position: absolute; inset: 0; z-index: 9;
+  background-color: #9ccc64;
+  opacity: 0; pointer-events: none;
+}
+
+/* One camera distance drives the grass, jungle and sky. Keep the horizon
+   at the same height on every screen, including very wide landscapes. */
+#play-world, #play-world::before, #play-world::after {
+  background-image: url("../../assets/play-world.jpg");
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  background-position: calc(50% - var(--play-offset, 0px) * var(--speed, .5)) center;
+}
+#play-world::before, #play-world::after {
+  content: ""; position: absolute; inset: 0;
+  -webkit-mask-image: var(--blend);
+  mask-image: var(--blend);
+}
+/* Blend above the tallest palm fronds and below the pond's grassy bank. */
+#play-world::before {
+  --speed: .2;
+  --blend: linear-gradient(black 11%, transparent 15.5%);
+}
+#play-world::after {
+  --speed: 1;
+  --blend: linear-gradient(transparent 62%, black 64%);
+}
+@media (prefers-reduced-motion: reduce) {
+  #play-world { --speed: 1; }
+  #play-world::before, #play-world::after { content: none; }
+}
+
+#stage[data-mode="play"] { --glass-tint: #dcefc6e6; }
+[data-mode="play"] #play-world { opacity: 1; }
+[data-mode="build"] .build-icon,
+[data-mode="play"] #play-mode svg:first-child { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #play-world {
+    transform-origin: 50% 48%;
+    transition: opacity .48s ease-in-out, scale .56s cubic-bezier(.25,.65,.3,1);
+  }
+  [data-mode="build"] #play-world { scale: 1.18; }
+}

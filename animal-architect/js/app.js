@@ -15,4 +15,34 @@ document.querySelector("#start").onclick = () => {
 welcome.showModal();
 
 drawBoard();
+
+const modeButton = document.querySelector("#play-mode");
+const playWorld = document.querySelector("#play-world");
+const buildElements = [board, chest, addAnimal, layEgg, reset, document.querySelector("#scene-picker")];
+let switchingMode = false;
+
+modeButton.onclick = async () => {
+  if (switchingMode || stage.inert || activeDrag || welcome.open) return;
+  switchingMode = true;
+  const enteringPlay = stage.dataset.mode === "build";
+  if (enteringPlay) {
+    for (const element of buildElements) element.inert = true;
+    stopAssistance();
+    stopCelebration();
+  }
+
+  stage.dataset.mode = enteringPlay ? "play" : "build";
+  stage.setAttribute("aria-label", enteringPlay ? "Play World" : "Build your animal");
+  modeButton.title = enteringPlay ? "Build Mode" : "Play Mode";
+  modeButton.setAttribute("aria-label", modeButton.title);
+
+  // CSS may skip or cancel travel when the motion preference changes.
+  await Promise.allSettled(playWorld.getAnimations().map(animation => animation.finished));
+  if (!enteringPlay) {
+    for (const element of buildElements) element.inert = false;
+    restartAssistance(true);
+  }
+  switchingMode = false;
+};
+
 if (location.protocol !== "file:" && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.warn);

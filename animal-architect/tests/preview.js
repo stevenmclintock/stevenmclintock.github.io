@@ -30,17 +30,38 @@ window.addEventListener("load", async () => {
   try {
     document.querySelector("#start").click();
     const left = muteButton.getBoundingClientRect().left;
-    assert(visible(play) === enabled && !visible(add), "Initial preview visibility");
+    assert(visible(play) && !visible(add), "Initial preview visibility");
     const controls = document.querySelector("#play-controls").getBoundingClientRect();
     const chestBounds = chest.getBoundingClientRect();
-    assert(enabled ? play.getBoundingClientRect().right < left : left === controls.left, "Left alignment");
+    assert(play.getBoundingClientRect().right < left, "Left alignment");
     assert(controls.bottom <= chestBounds.top || controls.right <= chestBounds.left, "Clear of chest");
     const pressed = muteButton.getAttribute("aria-pressed");
     muteButton.click();
     assert(muteButton.getAttribute("aria-pressed") !== pressed, "Mute");
     muteButton.click();
+    const roundTrip = async () => {
+      const snapshot = () => JSON.stringify([stage.dataset.scene, [...parts], openPart, pieceIndex,
+        sceneOptions.inert, add.hidden, reset.disabled, layEgg.disabled, play.getBoundingClientRect(),
+        muteButton.getBoundingClientRect()]);
+      const initial = snapshot();
+      play.click();
+      play.click();
+      await Promise.all(playWorld.getAnimations().map(animation => animation.finished));
+      assert(stage.dataset.mode === "play" && play.title === "Build Mode", "Ignore overlapping switches");
+      assert(board.inert && chest.inert && add.inert && !assistanceTimers.size &&
+        !assistanceTarget && assistancePaw.hidden, "Suspend Build Mode");
+      assert(snapshot() === initial && getComputedStyle(playWorld).opacity === "1", "Stable Play World");
+      muteButton.click();
+      play.click();
+      await Promise.all(playWorld.getAnimations().map(animation => animation.finished));
+      assert(stage.dataset.mode === "build" && !board.inert && !chest.inert &&
+        snapshot() === initial, "Restore Build Mode");
+      assert(muteButton.getAttribute("aria-pressed") !== pressed, "Keep audio state across modes");
+      muteButton.click();
+    };
     sceneButton.click();
     assert(!sceneOptions.inert, "Open worlds");
+    await roundTrip();
     sceneButton.click();
     if (enabled) selectWorld("farm");
     for (const key of slots.keys()) {
@@ -49,7 +70,8 @@ window.addEventListener("load", async () => {
       assert(!writes, "Reject incomplete boards");
       place(key, key === "tail" ? "chicken" : "tiger");
     }
-    assert(visible(play) === enabled && visible(add) === enabled, "Completed preview visibility");
+    assert(visible(play) && visible(add) === enabled, "Completed preview visibility");
+    await roundTrip();
     assert(left === muteButton.getBoundingClientRect().left, "Stable controls");
     const state = () => JSON.stringify([[...parts], stage.dataset.scene, tray.innerHTML, outlineLayer.innerHTML]);
     const before = state();
@@ -58,10 +80,9 @@ window.addEventListener("load", async () => {
     play.addEventListener("click", () => plays++);
     add.click();
     assert(!plays, "Add must not activate Play Mode");
-    play.click();
     await new Promise(resolve => setTimeout(resolve, 0));
     assert(!checked() && !chimes, "No confirmation on failure or outside preview");
-    assert(writes === Number(enabled) && location.href === url && state() === before, "Gate, failure and inactive Play");
+    assert(writes === Number(enabled) && location.href === url && state() === before, "Save gate and failure");
     let record;
     if (enabled) {
       assert(assistanceTimers.size, "Offer help again after a failed save");
@@ -139,7 +160,7 @@ window.addEventListener("load", async () => {
     place("head", "tiger");
     assert(!add.disabled && !checked(), "Removing and replacing a piece clears confirmation");
     reset.click();
-    assert(!parts.size && !visible(add) && visible(play) === enabled, "Reset");
+    assert(!parts.size && !visible(add) && visible(play), "Reset");
     if (enabled) assert((await store.get(record.id)).pieces[0].animal === "chicken", "Independent after reset");
     document.body.dataset.previewTest = "passed";
   } catch (error) {

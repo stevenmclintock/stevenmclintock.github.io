@@ -4,9 +4,11 @@ Before making any changes, fetch the latest `main` from https://github.com/steve
 
 ## Application architecture
 
-- `js/app.js` is the application entry point. Load it last with classic deferred scripts for direct file launches. It coordinates the welcome screen, Build Mode startup and service worker registration. Keep future mode transitions here.
+- `js/app.js` is the application entry point. Load it last with classic deferred scripts for direct file launches. It coordinates the welcome screen, Build Mode startup and service worker registration. Own mode transitions here.
 - `js/build/` and `styles/build/` own animal construction, board and chest layout, piece masks and hit testing, dragging, world selection, guidance and completion effects.
-- Reserve `js/play/` and `styles/play/` for future interactions with saved, completed animals. Build Mode remains the only startup mode.
+- Always launch in Build Mode. Play Mode owns the jungle clearing in `styles/play/`. Keep it empty except for the shared audio and mode buttons. Future interactions in `js/play/` should load saved creations through the shared savedAnimals API and resolveSavedAnimal.
+- For future horizontal navigation, set `--play-offset` on `#play-world` to the camera distance in CSS pixels (default `0px`). Positive distances move scenery left. Move animals by the same amount as the foreground, keep controls fixed and leave the panorama repeating horizontally. Reduced motion keeps all layers together.
+- Keep mute and the mode switch stationary and preserve audio state. Reverse the world transition on return, respect reduced motion and guard against overlapping switches, drags and saves. Keep Build Mode mounted but inert during travel and play. Preserve the world, outline, pieces, chest position and contextual controls. Cancel assistance on departure and restart its idle period on return.
 - Modes may use shared code. Never call another mode's internals or depend on its DOM, styles or mutable state. Shared code must work independently of either mode.
 - Keep the animal and world catalog, audio, preferences and common DOM helpers in `js/shared/`. Keep the catalog usable by the service worker without a DOM. Use `styles/shared/` for base styles and reusable Liquid Glass buttons. Keep feature-specific code with its mode until there is a concrete reason to share it.
 - Keep a single asset tree in `assets/`. CSS in mode and shared folders references it via `../../assets/`.

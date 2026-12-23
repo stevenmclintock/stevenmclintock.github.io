@@ -31,7 +31,7 @@
   translate: -50% -50%; width: 48px; height: 48px; border-radius: 50%;
 }
 /* Keep all five buttons inside the play area on narrow screens. */
-#play-controls:has(#play-preview:not([hidden])) {
+#play-controls {
   gap: clamp(2px, (var(--available) - var(--play-size) - var(--add-offset) - 4 * var(--control-size) - 20px) / 4, var(--control-gap));
 }
 @media (orientation: portrait) and (max-width: 600px) {
@@ -53,7 +53,7 @@
        (orientation: landscape) and (max-width: 610px) and (min-height: 451px),
        (orientation: landscape) and (max-width: 460px),
        (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 5.928 + 20px)) {
-  #play-controls:has(#play-preview:not([hidden])) {
+  #play-controls {
     display: grid; grid-template-columns: auto auto auto; gap: 4px;
   }
   #play-preview { grid-row: span 2; }
@@ -90,7 +90,7 @@
     --stack-row: var(--short-row);
     --stack-column: calc(var(--short-column) - 1);
   }
-  #play-preview:not([hidden]) ~ #scene-picker #scene-options button {
+  #scene-picker #scene-options button {
     --stack-column: calc(var(--short-column) - 2);
   }
 }
