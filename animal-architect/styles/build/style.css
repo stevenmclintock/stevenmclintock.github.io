@@ -52,7 +52,8 @@
   #board { height: min(62%, 480px); }
 }
 @media (orientation: portrait) and (max-width: 600px) {
-  #stage { --play-height: 48%; --play-center: 50%; --controls-bottom: calc(100% - var(--play-height) + 8px); }
+  #stage { --play-height: 48%; --play-center: 50%; }
+  #stage[data-mode="build"] { --controls-bottom: calc(100% - var(--play-height) + 8px); }
   #stage[data-scene="clouds"]::before {
     content: ""; position: absolute; inset: 0 0 auto; height: var(--play-height);
     background: var(--scene-image) center bottom / cover; pointer-events: none;
@@ -85,7 +86,7 @@
   #stage { --control-size: 46px; }
 }
 
-/* Keep the control row's layout intact so audio and mode never move. */
+/* Keep the shared controls left-aligned while the Build controls fade. */
 [data-mode="play"] :is(#add-animal, #scene-picker, #lay-egg, #reset) {
   opacity: 0;
 }

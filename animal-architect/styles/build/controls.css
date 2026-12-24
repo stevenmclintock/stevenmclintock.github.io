@@ -9,22 +9,28 @@
 }
 #play-controls {
   --preview-scale: 1.428;
-  --play-size: calc(1.35 * var(--control-size) * var(--preview-scale));
+  --portal-scale: calc(1.35 * var(--preview-scale));
+  --play-size: calc(1.35 * var(--control-size) * var(--portal-scale));
   --add-offset: calc(10px * var(--preview-scale));
   --available: calc(100vw - var(--chest-width) - var(--edge));
   position: absolute; bottom: var(--controls-bottom);
   left: max(var(--edge), env(safe-area-inset-left));
-  z-index: 10; display: flex; align-items: end; gap: var(--control-gap);
+  z-index: 10; display: flex; align-items: end;
 }
 #play-controls button:not([hidden]) {
   display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
   border-radius: 50%; padding: 0;
 }
-#play-preview { position: relative; margin-right: var(--add-offset); }
+#play-preview {
+  position: relative;
+  /* Match the button gap at the visible edge of the cave, including its 4% overhang. */
+  margin-left: max(0px, var(--button-gap) + .04 * var(--play-size) - var(--edge));
+  margin-right: var(--add-offset);
+}
 /* Let edge taps through the empty space reserved for Build Mode controls. */
 [data-mode="play"] #play-controls { pointer-events: none; }
 [data-mode="play"] :is(#play-mode, #mute) { pointer-events: auto; }
-#play-controls #play-mode { width: var(--play-size); border-radius: 32%; }
+#play-controls #play-mode { width: var(--play-size); border-radius: 42% 42% 8% 8%; }
 #play-controls #add-animal {
   position: absolute; top: calc(-10px * var(--preview-scale)); right: calc(-1 * var(--add-offset));
   width: calc(clamp(34px, .6 * var(--control-size), 46px) * var(--preview-scale));
@@ -35,7 +41,8 @@
 }
 /* Keep all five buttons inside the play area on narrow screens. */
 #play-controls {
-  gap: clamp(2px, (var(--available) - var(--play-size) - var(--add-offset) - 4 * var(--control-size) - 20px) / 4, var(--control-gap));
+  --button-gap: clamp(2px, (var(--available) - var(--play-size) - var(--add-offset) - 4 * var(--control-size) - 20px) / 4, var(--control-gap));
+  gap: var(--button-gap);
 }
 @media (orientation: portrait) and (max-width: 600px) {
   #play-controls { --available: 100vw; }
@@ -43,7 +50,7 @@
 @media (orientation: portrait) and (min-width: 601px) and (max-width: 650px),
        (orientation: landscape) and (max-width: 570px) {
   #play-controls {
-    --play-size: calc(1.2 * var(--control-size) * var(--preview-scale));
+    --play-size: calc(1.2 * var(--control-size) * var(--portal-scale));
     --add-offset: calc(4px * var(--preview-scale));
   }
 }
@@ -52,12 +59,16 @@
   #play-controls { --add-offset: 2px; }
 }
 /* Pair the configuration buttons when a single row would reach the chest or screen edge. */
-@media (orientation: portrait) and (min-width: 601px) and (max-width: 695px),
-       (orientation: landscape) and (max-width: 610px) and (min-height: 451px),
-       (orientation: landscape) and (max-width: 460px),
-       (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 5.928 + 20px)) {
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 780px),
+       (orientation: landscape) and (max-width: 685px) and (min-height: 451px),
+       (orientation: landscape) and (max-width: 525px),
+       (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 6.603 + 43px)) {
   #play-controls {
-    display: grid; grid-template-columns: auto auto auto; gap: 4px;
+    --button-gap: var(--control-gap);
+    gap: 4px;
+  }
+  [data-mode="build"] #play-controls {
+    display: grid; grid-template-columns: auto auto auto;
   }
   #play-preview { grid-row: span 2; }
 }

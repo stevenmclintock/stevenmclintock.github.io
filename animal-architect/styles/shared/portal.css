@@ -1,0 +1,38 @@
+#play-mode {
+  position: relative;
+  background: transparent;
+  border: 0;
+  touch-action: manipulation;
+}
+
+/* Keep the full tap area and anchor the shorter arch at the controls' baseline. */
+.portal-arch {
+  position: absolute;
+  inset: 16% -4% 0;
+  pointer-events: none;
+  background: url("../../assets/portal-play.png") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 -1px 1px #fffbdcf2) drop-shadow(0 -2px 4px #fff6c9c9)
+    drop-shadow(0 2px 1px #24180799) drop-shadow(0 5px 4px #192b2173);
+}
+
+#play-mode:active .portal-arch {
+  filter: drop-shadow(0 1px 2px #192b2199) brightness(1.15);
+}
+
+[data-mode="play"] .portal-arch {
+  background-image: url("../../assets/portal-build.png");
+}
+
+/* Only the light animates. Its center also anchors the saved animal's flight. */
+.portal-view {
+  position: absolute;
+  inset: 36% 30% 7% 31%;
+  background: radial-gradient(ellipse closest-side at 50% 56%, #fffbc580, transparent);
+  opacity: .25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #play-mode:active .portal-arch { translate: 0 2px; }
+  .portal-view { animation: portal-light 3.4s ease-in-out infinite alternate; }
+  @keyframes portal-light { from { opacity: .25; } to { opacity: .65; } }
+}

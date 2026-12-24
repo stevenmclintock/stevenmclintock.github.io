@@ -65,8 +65,6 @@
 #play-navigation [data-direction="-1"]::before { rotate: 135deg; }
 #play-navigation [data-direction="1"]::before { rotate: -45deg; }
 [data-mode="play"] #play-world { opacity: 1; }
-[data-mode="build"] .build-icon,
-[data-mode="play"] #play-mode svg:first-child { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   #play-world {

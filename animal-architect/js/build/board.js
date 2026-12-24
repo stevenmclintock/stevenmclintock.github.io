@@ -53,7 +53,7 @@ const transferDuration = 900;
 
 async function transferAnimal(confirmation) {
   const from = board.getBoundingClientRect();
-  const to = document.querySelector("#play-mode").getBoundingClientRect();
+  const to = document.querySelector("#play-mode .portal-view").getBoundingClientRect();
   const x = to.left + to.width / 2 - (from.left + from.width / 2);
   const y = to.top + to.height / 2 - (from.top + from.height / 2);
   const flight = reducedMotion.matches

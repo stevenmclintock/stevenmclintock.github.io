@@ -47,8 +47,9 @@ window.addEventListener("load", async () => {
         return;
       }
       const snapshot = () => JSON.stringify([stage.dataset.scene, [...parts], openPart, pieceIndex,
-        sceneOptions.inert, add.hidden, reset.disabled, layEgg.disabled, play.getBoundingClientRect(),
-        muteButton.getBoundingClientRect()]);
+        sceneOptions.inert, add.hidden, reset.disabled, layEgg.disabled]);
+      const buildPositions = () => JSON.stringify([play.getBoundingClientRect(), muteButton.getBoundingClientRect()]);
+      const initialPositions = buildPositions();
       const initial = snapshot();
       play.click();
       play.click();
@@ -61,6 +62,9 @@ window.addEventListener("load", async () => {
       const leftBounds = leftArrow.getBoundingClientRect();
       const rightBounds = rightArrow.getBoundingClientRect();
       const margin = 10;
+      assert([play, muteButton].every(button =>
+        Math.abs(button.getBoundingClientRect().bottom - stage.clientHeight + margin) < 1) &&
+        play.getBoundingClientRect().left === JSON.parse(initialPositions)[0].left, "Bottom-left Play controls");
       assert(leftBounds.left === margin && rightBounds.right === innerWidth - margin &&
         [leftBounds, rightBounds].every(rect => rect.top === margin && rect.bottom === stage.clientHeight - margin &&
           rect.width >= 48), "Inset Play Mode arrows");
@@ -74,7 +78,7 @@ window.addEventListener("load", async () => {
       play.click();
       await Promise.all(playWorld.getAnimations().map(animation => animation.finished));
       assert(stage.dataset.mode === "build" && !visible(navigation) && !board.inert && !chest.inert &&
-        snapshot() === initial, "Restore Build Mode");
+        snapshot() === initial && buildPositions() === initialPositions, "Restore Build Mode");
       assert(muteButton.getAttribute("aria-pressed") !== pressed, "Keep audio state across modes");
       muteButton.click();
     };

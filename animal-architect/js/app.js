@@ -40,6 +40,13 @@ modeButton.onclick = async () => {
   modeButton.title = enteringPlay ? "Build Mode" : "Play Mode";
   modeButton.setAttribute("aria-label", modeButton.title);
 
+  if (!reducedMotion.matches) {
+    modeButton.querySelector(".portal-view").animate(
+      [{opacity: 1}, {opacity: .35}],
+      {duration: 480, easing: "ease-out"}
+    );
+  }
+
   // CSS may skip or cancel travel when the motion preference changes.
   await Promise.allSettled(playWorld.getAnimations().map(animation => animation.finished));
   if (enteringPlay) {
