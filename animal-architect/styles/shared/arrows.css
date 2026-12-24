@@ -9,9 +9,11 @@
 }
 .carousel-arrow::before {
   position: relative; z-index: 1;
-  content: ""; width: clamp(24px, 3.2vw, 30px); aspect-ratio: 1;
+  content: ""; width: clamp(32.4px, 4.32vw, 40.8px); aspect-ratio: 1;
   background: url("../../assets/carousel-chevron.svg") center / contain no-repeat;
   rotate: 45deg;
+  /* Center the painted chevron, whose tip sits toward the SVG's lower right. */
+  transform: translate(-17%, -17%);
 }
 .carousel-arrow[aria-disabled="true"] { opacity: .3; cursor: default; }
 .carousel-arrow[aria-disabled="false"]:active { box-shadow: inset 0 2px 5px #25453965; }

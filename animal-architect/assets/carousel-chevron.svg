@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <path id="arrow" d="M27 5v22H5"/>
+    <filter id="inset" filterUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.2"/>
+      <feOffset dx="1.4" dy="1.4" result="shifted"/>
+      <feComposite in="SourceAlpha" in2="shifted" operator="out"/>
+      <feComposite in2="SourceGraphic" operator="atop"/>
+    </filter>
+  </defs>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M26 6v20H6" stroke="#fff1cc" stroke-width="11"/>
-    <path d="M26 6v20H6" stroke="#202824" stroke-width="8"/>
+    <use href="#arrow" stroke="#fffdf5" stroke-opacity=".65" stroke-width="10"/>
+    <use href="#arrow" stroke="#303934" stroke-width="8.6" filter="url(#inset)"/>
   </g>
 </svg>
