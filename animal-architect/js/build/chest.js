@@ -4,7 +4,7 @@ const groupLabels = {head: "Heads", body: "Bodies", leg: "Legs", tail: "Tails"};
 const shortcutAnimals = {head: "tiger", body: "shark", leg: "macaw", tail: "monkey"};
 
 const largeCarousel = matchMedia(
-  "(orientation: landscape) and (min-height: 800px), (orientation: portrait) and (min-width: 768px)"
+  "(orientation: landscape) and (min-height: 600px), (orientation: portrait) and (min-width: 768px)"
 );
 
 const chest = document.querySelector("#chest");
