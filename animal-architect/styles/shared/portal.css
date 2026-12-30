@@ -5,12 +5,12 @@
   touch-action: manipulation;
 }
 
-/* Keep the full tap area and anchor the shorter arch at the controls' baseline. */
+/* Preserve the circular opening and anchor the steps at the controls' baseline. */
 .portal-arch {
   position: absolute;
-  inset: 16% -4% 0;
+  inset: 0;
   pointer-events: none;
-  background: url("../../assets/portal-play.png") center / 100% 100% no-repeat;
+  background: url("../../assets/portal-play.png") center bottom / contain no-repeat;
   filter: drop-shadow(0 -1px 1px #fffbdcf2) drop-shadow(0 -2px 4px #fff6c9c9)
     drop-shadow(0 2px 1px #24180799) drop-shadow(0 5px 4px #192b2173);
 }
@@ -26,8 +26,8 @@
 /* Only the light animates. Its center also anchors the saved animal's flight. */
 .portal-view {
   position: absolute;
-  inset: 36% 30% 7% 31%;
-  background: radial-gradient(ellipse closest-side at 50% 56%, #fffbc580, transparent);
+  inset: 26% 20% 14%;
+  background: radial-gradient(circle closest-side, #fffbc560, #ffdf7733 65%, #fffbc5cc 90%, transparent);
   opacity: .25;
 }
 

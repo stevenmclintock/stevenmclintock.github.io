@@ -23,8 +23,7 @@
 }
 #play-preview {
   position: relative;
-  /* Match the button gap at the visible edge of the cave, including its 4% overhang. */
-  margin-left: max(0px, var(--button-gap) + .04 * var(--play-size) - var(--edge));
+  margin-left: max(0px, var(--button-gap) - var(--edge));
   margin-right: var(--add-offset);
 }
 /* Let edge taps through the empty space reserved for Build Mode controls. */
