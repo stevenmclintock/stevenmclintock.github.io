@@ -40,7 +40,7 @@
 }
 #add-animal:not([hidden]) { display: grid; place-items: center; }
 @media (orientation: portrait) and (max-width: 600px) {
-  #add-animal { top: calc(var(--play-height) * .42 + env(safe-area-inset-top) * .58); }
+  #add-animal { top: calc(var(--board-height) * .42 + env(safe-area-inset-top)); }
 }
 /* Keep all five buttons inside the play area on narrow screens. */
 #play-controls {
