@@ -53,8 +53,12 @@
 @media (orientation: portrait) and (max-width: 600px) {
   #stage {
     --play-height: 60%; --play-center: 50%;
+    --control-size: clamp(46px, 6dvh, 58px);
     /* Keep the fitted pieces together on tall phones and leave room for controls. */
     --board-height: min(calc(48% - env(safe-area-inset-top)), 100vw);
+    /* Center the board between the safe top edge and the row of glass buttons. */
+    --board-top: max(env(safe-area-inset-top),
+      (var(--play-height) - var(--edge) - var(--control-size) + env(safe-area-inset-top) - var(--board-height)) / 2);
   }
   #stage[data-mode="build"] { --controls-bottom: calc(100% - var(--play-height) + var(--edge)); }
   #stage[data-scene="clouds"]::before {
@@ -67,7 +71,7 @@
     pointer-events: none;
   }
   #board {
-    top: env(safe-area-inset-top); translate: -50% 0;
+    top: var(--board-top); translate: -50% 0;
     width: 100%; height: var(--board-height);
   }
   #chest {
@@ -77,9 +81,6 @@
   }
 }
 
-@media (orientation: portrait) and (max-width: 600px) {
-  #stage { --control-size: clamp(46px, 6dvh, 58px); }
-}
 @media (orientation: portrait) and (max-width: 600px) and (max-height: 500px) {
   #stage:is([data-scene="ocean"], [data-scene="clouds"], [data-scene="rainbow"]) #board {
     height: calc(var(--board-height) - 28px);
