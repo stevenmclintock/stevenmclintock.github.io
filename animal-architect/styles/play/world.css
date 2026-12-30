@@ -79,7 +79,7 @@
   position: absolute; top: 0; left: 0; aspect-ratio: 1.32;
   pointer-events: none; filter: drop-shadow(0 2px 2px #28341759);
 }
-.resident::before {
+.resident.grounded::before {
   content: ""; position: absolute; inset: 78% 18% 11%;
   background: radial-gradient(ellipse, #25321366, transparent 70%);
 }

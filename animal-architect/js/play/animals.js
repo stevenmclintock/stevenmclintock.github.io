@@ -1,7 +1,9 @@
 "use strict";
 
 // One unit is the height of the panorama. Its horizontal origin is the
-// centre of the opening view. Y marks the feet, increasing towards us.
+// centre of the opening view. Y marks the feet, so leave room above for the head.
+const playBounds = {top: .18, grass: .7, bottom: .975};
+
 function populateField(records, persist) {
   const animals = [];
   let next = -.085;
@@ -9,7 +11,7 @@ function populateField(records, persist) {
     const animal = resolveSavedAnimal(record);
     if (!animal) continue;
     const {x, y} = record.position ?? {};
-    if (Number.isFinite(x) && y >= .7 && y <= .975 && Number.isFinite(y)) {
+    if (Number.isFinite(x) && Number.isFinite(y) && y >= playBounds.top && y <= playBounds.bottom) {
       animal.position = {x, y};
     } else {
       animal.position = {x: next, y: .745 + (animal.id * .618034 % 1) * .18};
@@ -94,7 +96,8 @@ function createPlayAnimals(world, pan, navigating) {
       const held = drag?.animal === animal;
       node.classList.toggle("held", held);
       node.style.zIndex = held ? 1001 : Math.round(y * 1000);
-      node.style.width = height * (.28 + (y - .7) * .42) + "px";
+      node.classList.toggle("grounded", y >= playBounds.grass);
+      node.style.width = height * (.28 + Math.max(0, y - playBounds.grass) * .42) + "px";
       node.style.transform = "translate(" + left + "px," + y * height + "px) translate(-50%, -86%)";
     }
   }
@@ -142,7 +145,7 @@ function createPlayAnimals(world, pan, navigating) {
     const {origin, animal} = drag;
     animal.position = {
       x: origin.x + (event.clientX - drag.x + offset - drag.offset) / bounds.height,
-      y: Math.max(.7, Math.min(.975, origin.y + (event.clientY - drag.y) / bounds.height))
+      y: Math.max(playBounds.top, Math.min(playBounds.bottom, origin.y + (event.clientY - drag.y) / bounds.height))
     };
     render();
     const edge = Math.min(90, bounds.width * .16);
