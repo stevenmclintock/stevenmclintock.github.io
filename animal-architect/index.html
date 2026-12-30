@@ -110,6 +110,12 @@
   <main>
     <section id="stage" data-mode="build" aria-label="Build your animal" tabindex="-1">
       <div id="board" class="animal-layout"></div>
+      <button id="add-animal" class="glass-button" type="button" aria-label="Add animal to Play Mode" title="Add animal to Play Mode" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#202824" stroke-width="1.9" stroke-linecap="round">
+          <path d="M12 3v18M3 12h18"/>
+          <path class="save-check" d="M3 12l6 6L21 5" stroke-linejoin="round"/>
+        </svg>
+      </button>
       <div id="effects" aria-hidden="true"></div>
       <div id="play-world" aria-hidden="true"></div>
       <div id="play-navigation" hidden>
@@ -120,12 +126,6 @@
         <div id="play-preview" hidden>
           <button id="play-mode" type="button" aria-label="Play Mode" title="Play Mode">
             <span class="portal-arch" aria-hidden="true"><span class="portal-view"></span></span>
-          </button>
-          <button id="add-animal" class="glass-button" type="button" aria-label="Add animal to Play Mode" title="Add animal to Play Mode" hidden>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#202824" stroke-width="1.9" stroke-linecap="round">
-              <path d="M12 3v18M3 12h18"/>
-              <path class="save-check" d="M3 12l6 6L21 5" stroke-linejoin="round"/>
-            </svg>
           </button>
         </div>
         <button id="mute" class="glass-button" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute audio">

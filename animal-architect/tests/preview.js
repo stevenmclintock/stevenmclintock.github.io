@@ -93,6 +93,23 @@ window.addEventListener("load", async () => {
       assert(!writes, "Reject incomplete boards");
       place(key, key === "tail" ? "chicken" : "tiger");
     }
+    const settle = async () => {
+      if (reducedMotion.matches) return;
+      assert(add.hidden && !assistanceTimers.size, "Wait through the dance");
+      finishDance();
+      add.click();
+      assert(!stage.inert && add.hidden && board.classList.contains("gallop"), "Reject saves during the run");
+      travelAnimation.finish();
+      await new Promise(resolve => travelAnimation.addEventListener("finish", resolve, {once: true}));
+    };
+    await settle();
+    if (enabled) {
+      const button = add.getBoundingClientRect();
+      const body = slots.get("body").button.getBoundingClientRect();
+      assert(button.left < body.right && button.right > body.left &&
+        button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
+      assert(Math.abs(button.width - play.getBoundingClientRect().width * 2 / 3) < 1, "Keep plus size");
+    }
     assert(visible(play) === enabled && visible(add) === enabled, "Completed preview visibility");
     await roundTrip();
     assert(left === muteButton.getBoundingClientRect().left, "Stable controls");
@@ -109,7 +126,7 @@ window.addEventListener("load", async () => {
     let record;
     if (enabled) {
       assert(assistanceTimers.size, "Offer help again after a failed save");
-      for (const [element, property] of [[add, "disabled"], [add.parentElement, "hidden"], [stage, "inert"]]) {
+      for (const [element, property] of [[add, "disabled"], [add, "hidden"], [stage, "inert"]]) {
         element[property] = true;
         await Promise.resolve();
         assert(!assistanceTimers.size, "Cancel hints when the plus becomes unavailable");
@@ -165,6 +182,7 @@ window.addEventListener("load", async () => {
 
       const rebuild = () => record.pieces.forEach(piece => place(piece.slot, piece.animal));
       rebuild();
+      await settle();
       assert(assistanceTimers.size, "Resume save hints on rebuilding");
       add.click();
       assert((await pending).id !== first.id, "Allow rebuilt identical animals");

@@ -78,7 +78,7 @@ async function transferAnimal(confirmation) {
 }
 
 addAnimal.addEventListener("click", async () => {
-  if (!savePreview || stage.inert || activeDrag || !animalIsComplete()) return;
+  if (!savePreview || addAnimal.hidden || addAnimal.inert || stage.inert || activeDrag || !animalIsComplete()) return;
   stopAssistance();
   stage.inert = true;
   stopCelebration();
@@ -103,9 +103,13 @@ addAnimal.addEventListener("click", async () => {
   }
 });
 
+function updateSaveButton() {
+  addAnimal.hidden = !savePreview || !animalIsComplete() || board.matches(".celebrate, .gallop");
+}
+
 function drawBoard() {
   layEgg.disabled = !animalIsComplete();
-  addAnimal.hidden = !savePreview || layEgg.disabled;
+  updateSaveButton();
   reset.disabled = parts.size === 0;
   const scene = stage.dataset.scene ?? "jungle";
   const outlineAnimal = animalOutline(scene, parts);
@@ -145,15 +149,19 @@ function place(key, animal, origin = null) {
   setHighlightedTile(null);
   drawBoard();
   playSound("snap");
-  assistancePiecePlaced(animal);
 
   announcement.textContent = pieceLabel(animal, label) + " placed";
-  if (!animalIsComplete()) return;
+  if (animalIsComplete()) celebrateCompletion(wasComplete);
+  assistancePiecePlaced(animal);
+}
+
+function celebrateCompletion(wasComplete) {
   if (wasComplete) {
     if (!reducedMotion.matches) startGallop();
   } else {
     if (!reducedMotion.matches) {
       board.classList.add("celebrate");
+      updateSaveButton();
       // Start the run even if the browser skips the dance's animationend event.
       celebrationTimer = setTimeout(finishDance, 2100);
     }
@@ -172,6 +180,7 @@ function startGallop() {
   const rise = glide ? Math.max(23, Math.min(75, stageBounds.height * .09)) : 0;
   board.classList.toggle("glide", glide);
   board.classList.add("gallop");
+  updateSaveButton();
   travelAnimation = board.animate([
     {transform: "translate(0, 0)", opacity: 1},
     {transform: `translate(${exitLeft}px, ${-rise}px)`, opacity: 1, offset: .49},
@@ -202,6 +211,7 @@ function stopCelebration() {
   board.classList.remove("celebrate", "gallop", "glide");
   for (const note of gallopSounds) note.stop();
   gallopSounds = [];
+  updateSaveButton();
 }
 
 reducedMotion.addEventListener("change", stopCelebration);

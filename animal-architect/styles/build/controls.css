@@ -7,10 +7,12 @@
   25% { transform: rotate(-10deg) scale(1.08); }
   75% { transform: rotate(10deg) scale(1.08); }
 }
-#play-controls {
+#stage {
   --preview-scale: 1.428;
   --portal-scale: calc(1.35 * var(--preview-scale));
   --play-size: calc(1.35 * var(--control-size) * var(--portal-scale));
+}
+#play-controls {
   --add-offset: calc(10px * var(--preview-scale));
   --available: calc(100vw - var(--chest-width) - var(--edge));
   position: absolute; bottom: var(--controls-bottom);
@@ -30,13 +32,15 @@
 [data-mode="play"] #play-controls { pointer-events: none; }
 [data-mode="play"] :is(#play-mode, #mute) { pointer-events: auto; }
 #play-controls #play-mode { width: var(--play-size); border-radius: 42% 42% 8% 8%; }
-#play-controls #add-animal {
-  position: absolute; top: calc(-10px * var(--preview-scale)); right: calc(-1 * var(--add-offset));
-  width: calc(clamp(34px, .6 * var(--control-size), 46px) * var(--preview-scale));
+/* Overlap the torso without joining the animal's flight into the portal. */
+#add-animal {
+  position: absolute; z-index: 8; left: var(--play-center); top: 42%;
+  transform: translate(-25%, -50%); padding: 0;
+  width: calc(var(--play-size) * 2 / 3); aspect-ratio: 1;
 }
-#add-animal::after {
-  content: ""; position: absolute; top: 50%; left: 50%;
-  translate: -50% -50%; width: 48px; height: 48px; border-radius: 50%;
+#add-animal:not([hidden]) { display: grid; place-items: center; }
+@media (orientation: portrait) and (max-width: 600px) {
+  #add-animal { top: calc(var(--play-height) * .42 + env(safe-area-inset-top) * .58); }
 }
 /* Keep all five buttons inside the play area on narrow screens. */
 #play-controls {
@@ -48,8 +52,8 @@
 }
 @media (orientation: portrait) and (min-width: 601px) and (max-width: 650px),
        (orientation: landscape) and (max-width: 570px) {
+  #stage { --play-size: calc(1.2 * var(--control-size) * var(--portal-scale)); }
   #play-controls {
-    --play-size: calc(1.2 * var(--control-size) * var(--portal-scale));
     --add-offset: calc(4px * var(--preview-scale));
   }
 }
@@ -71,7 +75,7 @@
   }
   #play-preview { grid-row: span 2; }
 }
-#play-controls img, #play-controls svg { width: 57%; height: 57%; pointer-events: none; }
+#play-controls img, #play-controls svg, #add-animal svg { width: 57%; height: 57%; pointer-events: none; }
 #play-controls button:disabled { cursor: default; }
 #play-controls button:disabled :is(img, svg) { opacity: .48; }
 #scene-picker { position: relative; }

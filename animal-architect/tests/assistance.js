@@ -1,7 +1,7 @@
 "use strict";
 
 // Load after js/app.js in a test copy of index.html.
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
   const assert = (condition, message) => {
     if (!condition) throw new Error(message);
   };
@@ -95,6 +95,11 @@ window.addEventListener("load", () => {
     for (const key of slots.keys()) place(key, "tiger");
     assert(firstAnimalComplete && readPreference(firstAnimalKey) === "yes", "Persist first completion");
     if (savePreview) {
+      if (!reducedMotion.matches) {
+        assert(addAnimal.hidden && !assistanceTimers.size, "No save help during celebration");
+        stopCelebration();
+        await Promise.resolve();
+      }
       const {highlight, jiggle, paw} = assistanceTimings.normal;
       advance(highlight - 1);
       assert(!assistanceTarget, "Wait from completion before highlighting");
