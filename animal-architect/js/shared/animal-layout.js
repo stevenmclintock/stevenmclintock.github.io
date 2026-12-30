@@ -29,3 +29,10 @@ function animalOutline(scene, parts) {
   return matchingAnimal && (world.matchCollectionOutline || matchingAnimal === world.fittedOutline)
     ? matchingAnimal : world.outline;
 }
+
+function setSlotBounds(slot, [x, y, width, height]) {
+  slot.style.setProperty("--slot-x", x + "%");
+  slot.style.setProperty("--slot-y", y + "%");
+  slot.style.setProperty("--slot-width", width + "%");
+  slot.style.setProperty("--slot-height", height + "%");
+}

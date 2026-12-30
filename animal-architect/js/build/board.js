@@ -216,7 +216,7 @@ function stopCelebration() {
 
 reducedMotion.addEventListener("change", stopCelebration);
 
-for (const [key, [x, y, width, height]] of Object.entries(layout)) {
+for (const [key, bounds] of Object.entries(layout)) {
   const part = partForSlot(key);
   const label = slotLabels[key];
   const button = makeButton(label);
@@ -225,12 +225,8 @@ for (const [key, [x, y, width, height]] of Object.entries(layout)) {
   const outlineImage = makeImage();
   button.className = "slot " + key;
   outlineSlot.className = "slot outline-slot " + key;
-  for (const slot of [button, outlineSlot]) {
-    slot.style.setProperty("--slot-x", x + "%");
-    slot.style.setProperty("--slot-y", y + "%");
-    slot.style.setProperty("--slot-width", width + "%");
-    slot.style.setProperty("--slot-height", height + "%");
-  }
+  setSlotBounds(button, bounds);
+  setSlotBounds(outlineSlot, bounds);
   button.style.zIndex = slots.size;
   button.append(image);
   outlineSlot.append(outlineImage);

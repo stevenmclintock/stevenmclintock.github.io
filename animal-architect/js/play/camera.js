@@ -6,8 +6,19 @@ function createPlayCamera(world, navigation) {
   let frame;
   let listeners;
 
+  const animals = createPlayAnimals(world, move, () => !!active);
+
+  let height = world.clientHeight;
+  new ResizeObserver(() => {
+    animals.finish();
+    if (height) position *= world.clientHeight / height;
+    height = world.clientHeight;
+    move(0);
+  }).observe(world);
+
   function move(distance) {
     position += distance;
+    animals.render(position);
     world.style.setProperty("--play-offset", position + "px");
   }
 
@@ -32,7 +43,7 @@ function createPlayCamera(world, navigation) {
   }
 
   function press(event) {
-    if (active || event.button !== 0) return;
+    if (animals.dragging || active || event.button !== 0) return;
     const button = event.currentTarget;
     const speed = Math.max(180, Math.min(360, world.clientWidth * .32));
     button.setPointerCapture(event.pointerId);
@@ -56,6 +67,7 @@ function createPlayCamera(world, navigation) {
   }
 
   function start() {
+    animals.start();
     listeners = new AbortController();
     const options = {signal: listeners.signal};
     for (const button of navigation.children) {
@@ -66,7 +78,7 @@ function createPlayCamera(world, navigation) {
       button.addEventListener("contextmenu", event => event.preventDefault(), options);
       button.addEventListener("click", event => {
         // Keyboard and assistive activation have no pointer travel.
-        if (!event.detail && !active) move(Number(button.dataset.direction) * 48);
+        if (!event.detail && !animals.dragging && !active) move(Number(button.dataset.direction) * 48);
       }, options);
     }
     window.addEventListener("blur", cancel, options);
@@ -77,6 +89,7 @@ function createPlayCamera(world, navigation) {
 
   function stop() {
     cancel();
+    animals.stop();
     listeners.abort();
     navigation.hidden = true;
   }

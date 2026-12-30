@@ -67,10 +67,6 @@ stage.addEventListener("pointermove", event => {
   board.classList.toggle("drop-target", destination === board);
 });
 
-function distanceToRegion({left, right, top, bottom}, x, y) {
-  return Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
-}
-
 function outlineBounds() {
   const pieces = Array.from(slots, ([key, {image, outlineImage}]) => {
     const sprite = parts.has(key) ? image : outlineImage;

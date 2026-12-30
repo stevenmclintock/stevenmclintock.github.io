@@ -96,6 +96,17 @@ function createAnimalStore(name, storage = () => globalThis.indexedDB) {
     },
     get: id => run("readonly", store => store.get(id)),
     getAll: () => run("readonly", store => store.getAll()),
+    // Optional metadata on schema 1. No new store or index is needed.
+    async setPosition(id, {x, y}) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) throw new TypeError("Invalid position");
+      await run("readwrite", store => {
+        const request = store.get(id);
+        request.onsuccess = () => {
+          if (request.result) store.put({...request.result, position: {x, y}});
+        };
+        return request;
+      });
+    },
     delete: id => run("readwrite", store => store.delete(id)),
   };
 }

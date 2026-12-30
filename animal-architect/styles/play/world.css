@@ -73,3 +73,18 @@
   }
   [data-mode="build"] #play-world { scale: 1.18; }
 }
+
+#play-world.exploring { pointer-events: auto; touch-action: none; }
+.resident {
+  position: absolute; top: 0; left: 0; aspect-ratio: 1.32;
+  pointer-events: none; filter: drop-shadow(0 2px 2px #28341759);
+}
+.resident::before {
+  content: ""; position: absolute; inset: 78% 18% 11%;
+  background: radial-gradient(ellipse, #25321366, transparent 70%);
+}
+.resident.held { filter: drop-shadow(0 9px 6px #1f301980); }
+.resident.held::before { opacity: .4; }
+.resident .animal-layout { position: absolute; inset: 0; }
+.resident .slot { position: absolute; transform: translate(-50%, -50%); }
+.resident img { display: block; }

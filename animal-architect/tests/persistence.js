@@ -69,6 +69,24 @@ window.addEventListener("load", async () => {
       IDBObjectStore.prototype.add = add;
     }
     assert((await store.getAll()).length === 2, "Only committed records");
+    const initialized = [];
+    const field = populateField([record, missing, second], animal => initialized.push(animal.id));
+    assert(initialized.join() === [first.id, second.id].join() &&
+      field[0].position.x < 0 && field[1].position.x > field[0].position.x &&
+      field[1].position.y !== field[0].position.y, "Space valid legacy animals across the grass");
+    const sprite = fieldSprite(field[0]);
+    assert(sprite.node.dataset.scene === "ocean" && sprite.targets.every((target, i) =>
+      target.image.getAttribute("src") === resolved.pieces[i].src), "Restore hybrid in its own world");
+    const moved = {...record, position: {x: 6.25, y: .8}};
+    const expanded = populateField([moved, second], animal => {
+      assert(animal.id === second.id, "Only initialize the new animal");
+    });
+    assert(expanded[0].position.x === 6.25 && expanded[1].position.x > 6.25,
+      "Preserve placement beyond the panorama and extend the field");
+
+    await store.setPosition(second.id, {x: -8.4, y: .82});
+    await rejects(store.setPosition(second.id, {x: NaN, y: .82}));
+    assert(!(await store.get(first.id)).position, "Move only one copy");
     await store.delete(first.id);
     assert(await store.get(first.id) === undefined && (await store.getAll())[0].id === second.id,
       "Delete only one copy");
@@ -86,7 +104,7 @@ window.addEventListener("load", async () => {
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
-      assert(remaining.id === second.id, "Upgrade preserves records");
+      assert(remaining.id === second.id && remaining.position.x === -8.4 && remaining.position.y === .82, "Upgrade preserves records");
     } finally {
       db.close();
     }
