@@ -7,7 +7,6 @@ const board = document.querySelector("#board");
 const reset = document.querySelector("#reset");
 const layEgg = document.querySelector("#lay-egg");
 const addAnimal = document.querySelector("#add-animal");
-const savePreview = new URLSearchParams(location.search).get("save") === "preview";
 
 const parts = new Map();
 const slots = new Map();
@@ -78,7 +77,7 @@ async function transferAnimal(confirmation) {
 }
 
 addAnimal.addEventListener("click", async () => {
-  if (!savePreview || addAnimal.hidden || addAnimal.inert || stage.inert || activeDrag || !animalIsComplete()) return;
+  if (addAnimal.hidden || addAnimal.inert || stage.inert || activeDrag || !animalIsComplete()) return;
   stopAssistance();
   stage.inert = true;
   stopCelebration();
@@ -107,7 +106,7 @@ addAnimal.addEventListener("click", async () => {
 });
 
 function updateSaveButton() {
-  addAnimal.hidden = !savePreview || !animalIsComplete() || board.matches(".celebrate, .gallop");
+  addAnimal.hidden = !animalIsComplete() || board.matches(".celebrate, .gallop");
 }
 
 function drawBoard() {

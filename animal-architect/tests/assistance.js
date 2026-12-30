@@ -94,36 +94,31 @@ window.addEventListener("load", async () => {
 
     for (const key of slots.keys()) place(key, "tiger");
     assert(firstAnimalComplete && readPreference(firstAnimalKey) === "yes", "Persist first completion");
-    if (savePreview) {
-      if (!reducedMotion.matches) {
-        assert(addAnimal.hidden && !assistanceTimers.size, "No save help during celebration");
-        stopCelebration();
-        await Promise.resolve();
-      }
-      const {highlight, jiggle, paw} = assistanceTimings.normal;
-      advance(highlight - 1);
-      assert(!assistanceTarget, "Wait from completion before highlighting");
-      advance(1);
-      assert(assistanceTarget === addAnimal && !tray.querySelector(".assistance-highlight"),
-        "Suggest only the available plus");
-      advance(jiggle - highlight);
-      assert(reducedMotion.matches || assistanceJiggle.effect.target === addAnimal.querySelector("svg"),
-        "Jiggle only the symbol");
-      advance(paw - jiggle - 1);
-      assert(assistancePaw.hidden, "Wait for the normal paw delay");
-      advance(1);
-      const frames = pawAnimation.effect.getKeyframes();
-      assert(!assistancePaw.hidden && new Set(frames.map(f => f.transform.split("scale")[0])).size === 1,
-        "Keep the paw stationary over the plus");
-      assert(reducedMotion.matches || new Set(frames.map(f => f.transform)).size > 1, "Press and release");
-      const tap = pawAnimation;
-      advance(assistancePawCooldown);
-      assert(tap !== pawAnimation && animalIsComplete(), "Repeat without saving");
-      lastPawAt = -Infinity;
-    } else {
-      advance(9000);
-      assert(!assistanceTarget && assistancePaw.hidden, "Skip hidden save controls");
+    if (!reducedMotion.matches) {
+      assert(addAnimal.hidden && !assistanceTimers.size, "No save help during celebration");
+      stopCelebration();
+      await Promise.resolve();
     }
+    const {highlight, jiggle, paw} = assistanceTimings.normal;
+    advance(highlight - 1);
+    assert(!assistanceTarget, "Wait from completion before highlighting");
+    advance(1);
+    assert(assistanceTarget === addAnimal && !tray.querySelector(".assistance-highlight"),
+      "Suggest only the available plus");
+    advance(jiggle - highlight);
+    assert(reducedMotion.matches || assistanceJiggle.effect.target === addAnimal.querySelector("svg"),
+      "Jiggle only the symbol");
+    advance(paw - jiggle - 1);
+    assert(assistancePaw.hidden, "Wait for the normal paw delay");
+    advance(1);
+    const frames = pawAnimation.effect.getKeyframes();
+    assert(!assistancePaw.hidden && new Set(frames.map(f => f.transform.split("scale")[0])).size === 1,
+      "Keep the paw stationary over the plus");
+    assert(reducedMotion.matches || new Set(frames.map(f => f.transform)).size > 1, "Press and release");
+    const tap = pawAnimation;
+    advance(assistancePawCooldown);
+    assert(tap !== pawAnimation && animalIsComplete(), "Repeat without saving");
+    lastPawAt = -Infinity;
     resetAnimal("");
     advance(1999);
     assert(!assistanceTarget, "Wait two seconds in normal play");

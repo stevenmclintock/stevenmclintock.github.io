@@ -80,7 +80,7 @@ function canAssist() {
 }
 
 function saveHintAvailable() {
-  return savePreview && !addAnimal.disabled && !addAnimal.closest("[hidden], [inert]") &&
+  return !addAnimal.disabled && !addAnimal.closest("[hidden], [inert]") &&
     addAnimal.getClientRects().length > 0;
 }
 

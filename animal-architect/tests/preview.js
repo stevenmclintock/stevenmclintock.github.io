@@ -1,11 +1,10 @@
 "use strict";
 
-// Use an empty test profile. Load after js/app.js with no query, ?save=Preview, ?save=preview and ?x=1&save=preview.
+// Use an empty test profile. Load after js/app.js on the default game URL.
 window.addEventListener("load", async () => {
   const assert = (ok, message) => {
     if (!ok) throw new Error(message);
   };
-  const enabled = new URL(location.href).searchParams.get("save") === "preview";
   const play = document.querySelector("#play-mode");
   const navigation = document.querySelector("#play-navigation");
   const add = document.querySelector("#add-animal");
@@ -31,7 +30,7 @@ window.addEventListener("load", async () => {
   try {
     document.querySelector("#start").click();
     const left = muteButton.getBoundingClientRect().left;
-    assert(!visible(play) && !visible(add) && !visible(navigation), "Initial preview visibility");
+    assert(!visible(play) && !visible(add) && !visible(navigation), "Initial control visibility");
     const controls = document.querySelector("#play-controls").getBoundingClientRect();
     const chestBounds = chest.getBoundingClientRect();
     assert(left === controls.left, "Left alignment");
@@ -86,7 +85,7 @@ window.addEventListener("load", async () => {
     assert(!sceneOptions.inert, "Open worlds");
     await roundTrip();
     sceneButton.click();
-    if (enabled) selectWorld("farm");
+    selectWorld("farm");
     for (const key of slots.keys()) {
       assert(!visible(add), "Incomplete animal");
       add.click();
@@ -103,13 +102,11 @@ window.addEventListener("load", async () => {
       await new Promise(resolve => travelAnimation.addEventListener("finish", resolve, {once: true}));
     };
     await settle();
-    if (enabled) {
-      const button = add.getBoundingClientRect();
-      const body = slots.get("body").button.getBoundingClientRect();
-      assert(button.left < body.right && button.right > body.left &&
-        button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
-    }
-    assert(!visible(play) && visible(add) === enabled, "Completed preview visibility");
+    const button = add.getBoundingClientRect();
+    const body = slots.get("body").button.getBoundingClientRect();
+    assert(button.left < body.right && button.right > body.left &&
+      button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
+    assert(!visible(play) && visible(add), "Completion unlocks saving only");
     await roundTrip();
     assert(left === muteButton.getBoundingClientRect().left, "Stable controls");
     const state = () => JSON.stringify([[...parts], stage.dataset.scene, tray.innerHTML, outlineLayer.innerHTML]);
@@ -120,85 +117,82 @@ window.addEventListener("load", async () => {
     add.click();
     assert(!plays, "Add must not activate Play Mode");
     await new Promise(resolve => setTimeout(resolve, 0));
-    assert(!visible(play) && !checked() && !chimes, "No confirmation on failure or outside preview");
-    assert(writes === Number(enabled) && location.href === url && state() === before, "Save gate and failure");
-    let record;
-    if (enabled) {
-      assert(assistanceTimers.size, "Offer help again after a failed save");
-      for (const [element, property] of [[add, "disabled"], [add, "hidden"], [stage, "inert"]]) {
-        element[property] = true;
-        await Promise.resolve();
-        assert(!assistanceTimers.size, "Cancel hints when the plus becomes unavailable");
-        element[property] = false;
-        await Promise.resolve();
-        assert(assistanceTimers.size, "Restart from availability");
-      }
-      add.click();
-      add.click();
-      assert(!assistanceTimers.size && !assistanceTarget && assistancePaw.hidden, "Suspend hints during save");
-      assert(writes === 2, "Retry once while transaction is pending");
-      assert(!visible(play) && !checked() && !chimes, "Wait for commit");
-      const first = await pending;
-      record = await createAnimalStore(name).get(first.id);
-      assert(resolveSavedAnimal(record).pieces.every(piece => parts.get(piece.slot) === piece.animal),
-        "Reload hybrid pieces");
-      assert(state() === before, "Preserve completed board and chest");
-      assert(visible(play) && play.getBoundingClientRect().right < muteButton.getBoundingClientRect().left,
-        "Reveal the portal before flight");
-      assert(Math.abs(add.getBoundingClientRect().width - play.getBoundingClientRect().width * 2 / 3) < 1, "Keep plus size");
-      assert(checked() && chimes === 1, "Confirm successful save once");
-      add.click();
-      assert(writes === 2, "Ignore taps on the checkmark");
-      const confirmation = () => add.querySelector("svg").getAnimations()[0] ?? add.getAnimations()[0];
-      const feedback = confirmation();
-      assert(Math.round(feedback.effect.getComputedTiming().activeDuration) === 1200, "Full 1.2 second checkmark");
-      assert(reducedMotion.matches || feedback.animationName === "saved-jiggle", "Jiggle checkmark");
-      const flight = board.getAnimations()[0];
-      assert(stage.inert && flight && checked() && animalIsComplete(), "Fly as the checkmark appears");
-      flight.pause();
-      flight.currentTime = 0;
-      const world = stage.dataset.scene;
-      const geometry = () => {
-        const box = board.getBoundingClientRect();
-        return [...slots.values()].flatMap(({image}) => {
-          const r = image.getBoundingClientRect();
-          return [(r.x - box.x) / box.width, (r.y - box.y) / box.height,
-            r.width / box.width, r.height / box.height];
-        });
-      };
-      const initial = geometry();
-      const fullWidth = board.getBoundingClientRect().width;
-      flight.currentTime = flight.effect.getTiming().duration / 2;
-      assert(reducedMotion.matches || board.getBoundingClientRect().width < fullWidth, "Shrink during flight");
-      assert(geometry().every((value, i) => Math.abs(value - initial[i]) < .001), "Keep pieces together");
-      add.click();
-      assert(stage.inert && writes === 2 && animalIsComplete(), "Ignore taps during flight");
-      flight.play();
-      await flight.finished;
-      assert(checked() && stage.inert, "Keep confirmation visible after arrival");
-      await feedback.finished;
-      await new Promise(requestAnimationFrame);
-      assert(!stage.inert && !parts.size && !visible(add) && layEgg.disabled && reset.disabled, "Reset after arrival");
-      assert(stage.dataset.scene === world && [...slots.values()].every(s => visible(s.outlineSlot)), "Keep world and outline");
-      assert((await store.getAll()).length === 1 && (await store.get(first.id)), "One committed animal after reset");
-
-      assert(visible(play) && !assistanceTarget, "Start a fresh portal hint delay");
-      await new Promise(resolve => setTimeout(resolve, assistanceTimings.normal.highlight + 100));
-      assert(assistanceTarget === play, "Suggest the portal after transfer");
-      await roundTrip();
-      assert(visible(play) && !play.classList.contains("assistance-highlight"), "Keep portal unlocked after return");
-      const rebuild = () => record.pieces.forEach(piece => place(piece.slot, piece.animal));
-      rebuild();
-      await settle();
-      assert(assistanceTimers.size, "Resume save hints on rebuilding");
-      add.click();
-      assert((await pending).id !== first.id, "Allow rebuilt identical animals");
-      await new Promise(requestAnimationFrame);
-      board.getAnimations()[0].cancel();
-      await new Promise(requestAnimationFrame);
-      assert(!stage.inert && !parts.size && !board.getAnimations().length && writes === 3, "Recover after interrupted flight");
-      rebuild();
+    assert(!visible(play) && !checked() && !chimes, "No confirmation on failure");
+    assert(writes === 1 && location.href === url && state() === before, "Failed save preserves the board");
+    assert(assistanceTimers.size, "Offer help again after a failed save");
+    for (const [element, property] of [[add, "disabled"], [add, "hidden"], [stage, "inert"]]) {
+      element[property] = true;
+      await Promise.resolve();
+      assert(!assistanceTimers.size, "Cancel hints when the plus becomes unavailable");
+      element[property] = false;
+      await Promise.resolve();
+      assert(assistanceTimers.size, "Restart from availability");
     }
+    add.click();
+    add.click();
+    assert(!assistanceTimers.size && !assistanceTarget && assistancePaw.hidden, "Suspend hints during save");
+    assert(writes === 2, "Retry once while transaction is pending");
+    assert(!visible(play) && !checked() && !chimes, "Wait for commit");
+    const first = await pending;
+    const record = await createAnimalStore(name).get(first.id);
+    assert(resolveSavedAnimal(record).pieces.every(piece => parts.get(piece.slot) === piece.animal),
+      "Reload hybrid pieces");
+    assert(state() === before, "Preserve completed board and chest");
+    assert(visible(play) && play.getBoundingClientRect().right < muteButton.getBoundingClientRect().left,
+      "Reveal the portal before flight");
+    assert(Math.abs(add.getBoundingClientRect().width - play.getBoundingClientRect().width * 2 / 3) < 1, "Keep plus size");
+    assert(checked() && chimes === 1, "Confirm successful save once");
+    add.click();
+    assert(writes === 2, "Ignore taps on the checkmark");
+    const confirmation = () => add.querySelector("svg").getAnimations()[0] ?? add.getAnimations()[0];
+    const feedback = confirmation();
+    assert(Math.round(feedback.effect.getComputedTiming().activeDuration) === 1200, "Full 1.2 second checkmark");
+    assert(reducedMotion.matches || feedback.animationName === "saved-jiggle", "Jiggle checkmark");
+    const flight = board.getAnimations()[0];
+    assert(stage.inert && flight && checked() && animalIsComplete(), "Fly as the checkmark appears");
+    flight.pause();
+    flight.currentTime = 0;
+    const world = stage.dataset.scene;
+    const geometry = () => {
+      const box = board.getBoundingClientRect();
+      return [...slots.values()].flatMap(({image}) => {
+        const r = image.getBoundingClientRect();
+        return [(r.x - box.x) / box.width, (r.y - box.y) / box.height,
+          r.width / box.width, r.height / box.height];
+      });
+    };
+    const initial = geometry();
+    const fullWidth = board.getBoundingClientRect().width;
+    flight.currentTime = flight.effect.getTiming().duration / 2;
+    assert(reducedMotion.matches || board.getBoundingClientRect().width < fullWidth, "Shrink during flight");
+    assert(geometry().every((value, i) => Math.abs(value - initial[i]) < .001), "Keep pieces together");
+    add.click();
+    assert(stage.inert && writes === 2 && animalIsComplete(), "Ignore taps during flight");
+    flight.play();
+    await flight.finished;
+    assert(checked() && stage.inert, "Keep confirmation visible after arrival");
+    await feedback.finished;
+    await new Promise(requestAnimationFrame);
+    assert(!stage.inert && !parts.size && !visible(add) && layEgg.disabled && reset.disabled, "Reset after arrival");
+    assert(stage.dataset.scene === world && [...slots.values()].every(s => visible(s.outlineSlot)), "Keep world and outline");
+    assert((await store.getAll()).length === 1 && (await store.get(first.id)), "One committed animal after reset");
+
+    assert(visible(play) && !assistanceTarget, "Start a fresh portal hint delay");
+    await new Promise(resolve => setTimeout(resolve, assistanceTimings.normal.highlight + 100));
+    assert(assistanceTarget === play, "Suggest the portal after transfer");
+    await roundTrip();
+    assert(visible(play) && !play.classList.contains("assistance-highlight"), "Keep portal unlocked after return");
+    const rebuild = () => record.pieces.forEach(piece => place(piece.slot, piece.animal));
+    rebuild();
+    await settle();
+    assert(assistanceTimers.size, "Resume save hints on rebuilding");
+    add.click();
+    assert((await pending).id !== first.id, "Allow rebuilt identical animals");
+    await new Promise(requestAnimationFrame);
+    board.getAnimations()[0].cancel();
+    await new Promise(requestAnimationFrame);
+    assert(!stage.inert && !parts.size && !board.getAnimations().length && writes === 3, "Recover after interrupted flight");
+    rebuild();
     layEgg.click();
     assert(effects.querySelector(".laid-egg"), "Lay egg");
     stopCelebration();
@@ -208,8 +202,8 @@ window.addEventListener("load", async () => {
     place("head", "tiger");
     assert(!add.disabled && !checked(), "Removing and replacing a piece clears confirmation");
     reset.click();
-    assert(!parts.size && !visible(add) && visible(play) === enabled, "Reset");
-    if (enabled) assert((await store.get(record.id)).pieces[0].animal === "chicken", "Independent after reset");
+    assert(!parts.size && !visible(add) && visible(play), "Reset");
+    assert((await store.get(record.id)).pieces[0].animal === "chicken", "Independent after reset");
     document.body.dataset.previewTest = "passed";
   } catch (error) {
     document.body.dataset.previewTest = error.message;
