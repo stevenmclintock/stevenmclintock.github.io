@@ -8,7 +8,8 @@
 /* Preserve the circular opening and anchor the steps at the controls' baseline. */
 .portal-arch {
   position: absolute;
-  inset: 0;
+  /* Compensate for the transparent lower edge of the stone steps. */
+  inset: 1% 0 -1%;
   pointer-events: none;
   background: url("../../assets/portal-play.png") center bottom / contain no-repeat;
   filter: drop-shadow(0 -1px 1px #fffbdcf2) drop-shadow(0 -2px 4px #fff6c9c9)

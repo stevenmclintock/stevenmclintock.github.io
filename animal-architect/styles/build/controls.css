@@ -13,20 +13,19 @@
   --play-size: calc(1.35 * var(--control-size) * var(--portal-scale));
 }
 #play-controls {
-  --add-offset: calc(10px * var(--preview-scale));
+  --inset: max(var(--edge), env(safe-area-inset-left));
   --available: calc(100vw - var(--chest-width) - var(--edge));
   position: absolute; bottom: var(--controls-bottom);
-  left: max(var(--edge), env(safe-area-inset-left));
+  left: var(--inset);
   z-index: 10; display: flex; align-items: end;
 }
 #play-controls button:not([hidden]) {
   display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
   border-radius: 50%; padding: 0;
 }
-#play-preview {
-  position: relative;
-  margin-left: max(0px, var(--button-gap) - var(--edge));
-  margin-right: var(--add-offset);
+/* The small chests have a narrow transparent strip below their wooden bases. */
+[data-mode="build"] #play-controls {
+  bottom: calc(var(--controls-bottom) + 2px);
 }
 /* Let edge taps through the empty space reserved for Build Mode controls. */
 [data-mode="play"] #play-controls { pointer-events: none; }
@@ -44,41 +43,43 @@
 }
 /* Keep all five buttons inside the play area on narrow screens. */
 #play-controls {
-  --button-gap: clamp(2px, (var(--available) - var(--play-size) - var(--add-offset) - 4 * var(--control-size) - 20px) / 4, var(--control-gap));
-  gap: var(--button-gap);
+  --room: calc(var(--available) - var(--inset) - var(--edge));
+  --button-gap: 18px;
+  gap: var(--edge) var(--button-gap);
+}
+[data-mode="build"] #play-controls:has(#play-preview:not([hidden])) {
+  column-gap: clamp(2px, (var(--room) - var(--play-size) - 4 * var(--control-size)) / 4, var(--button-gap));
 }
 @media (orientation: portrait) and (max-width: 600px) {
   #play-controls { --available: 100vw; }
+  /* Leave space between controls while keeping the portal generous. */
+  #stage { --play-size: clamp(calc(2.25 * var(--control-size)), 100vw - 4 * var(--control-size) - 76px, calc(1.35 * var(--control-size) * var(--portal-scale))); }
 }
 @media (orientation: portrait) and (min-width: 601px) and (max-width: 650px),
        (orientation: landscape) and (max-width: 570px) {
   #stage { --play-size: calc(1.2 * var(--control-size) * var(--portal-scale)); }
-  #play-controls {
-    --add-offset: calc(4px * var(--preview-scale));
-  }
-}
-@media (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 5.928 + 33px)),
-       (orientation: landscape) and (max-width: 470px) {
-  #play-controls { --add-offset: 2px; }
 }
 /* Pair the configuration buttons when a single row would reach the chest or screen edge. */
 @media (orientation: portrait) and (min-width: 601px) and (max-width: 780px),
        (orientation: landscape) and (max-width: 685px) and (min-height: 451px),
        (orientation: landscape) and (max-width: 525px),
        (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 6.603 + 43px)) {
-  #play-controls {
-    --button-gap: var(--control-gap);
-    gap: 4px;
-  }
-  [data-mode="build"] #play-controls {
-    display: grid; grid-template-columns: auto auto auto;
+  [data-mode="build"] #play-controls:has(#play-preview:not([hidden])) {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-rows: auto var(--control-size);
+    column-gap: var(--button-gap);
   }
   #play-preview { grid-row: span 2; }
 }
 #play-controls img, #play-controls svg, #add-animal svg { width: 57%; height: 57%; pointer-events: none; }
 #play-controls button:disabled { cursor: default; }
 #play-controls button:disabled :is(img, svg) { opacity: .48; }
-#scene-picker { position: relative; }
+/* Optically align the glass rims without moving the portal or its flight target. */
+#play-controls > :is(#mute, #scene-picker, #lay-egg, #reset) {
+  position: relative;
+  bottom: 3px;
+}
 #scene-options button {
   --stack-row: var(--grid-row);
   --stack-column: calc(var(--grid-column) - 1);
@@ -107,8 +108,8 @@
     --stack-row: var(--short-row);
     --stack-column: calc(var(--short-column) - 1);
   }
-  #scene-picker #scene-options button {
-    --stack-column: calc(var(--short-column) - 2);
+  #play-preview:not([hidden]) ~ #scene-picker #scene-options button {
+    --stack-column: calc(var(--short-column) - 3);
   }
 }
 

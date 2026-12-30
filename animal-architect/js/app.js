@@ -2,7 +2,13 @@
 
 // Classic deferred scripts keep the game playable directly from index.html.
 
-document.querySelector("#play-preview").hidden = !savePreview;
+const playPreview = document.querySelector("#play-preview");
+if (savePreview) {
+  // Never hide a portal unlocked by a save while this startup read was pending.
+  savedAnimals.getAll().then(records => {
+    if (records.some(resolveSavedAnimal)) playPreview.hidden = false;
+  }).catch(error => console.warn("Could not check saved animals", error));
+}
 showWorldChest();
 
 const welcome = document.querySelector("#welcome");
@@ -24,7 +30,7 @@ const buildElements = [board, chest, addAnimal, layEgg, reset, document.querySel
 let switchingMode = false;
 
 modeButton.onclick = async () => {
-  if (!savePreview || switchingMode || stage.inert || activeDrag || welcome.open) return;
+  if (!savePreview || playPreview.hidden || switchingMode || stage.inert || activeDrag || welcome.open) return;
   switchingMode = true;
   const enteringPlay = stage.dataset.mode === "build";
   if (enteringPlay) {

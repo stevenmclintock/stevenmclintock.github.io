@@ -5,9 +5,8 @@
   --edge: 10px;
   --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
   --control-size: clamp(58px, 6vw, 77px);
-  --control-gap: clamp(13px, 2vw, 24px);
-  --control-pitch: calc(var(--control-size) + var(--control-gap));
-  --controls-bottom: max(10px, env(safe-area-inset-bottom));
+  --control-pitch: calc(var(--control-size) + var(--edge));
+  --controls-bottom: max(var(--edge), env(safe-area-inset-bottom));
   --clearing-wash: radial-gradient(ellipse clamp(175px, 35vw, 470px) 55% at var(--play-center) 47%,
     var(--clearing-light) 12%, var(--clearing-edge) 64%, transparent);
 
@@ -57,7 +56,7 @@
     /* Keep the fitted pieces together on tall phones and leave room for controls. */
     --board-height: min(calc(48% - env(safe-area-inset-top)), 100vw);
   }
-  #stage[data-mode="build"] { --controls-bottom: calc(100% - var(--play-height) + 8px); }
+  #stage[data-mode="build"] { --controls-bottom: calc(100% - var(--play-height) + var(--edge)); }
   #stage[data-scene="clouds"]::before {
     content: ""; position: absolute; inset: 0 0 auto; height: var(--play-height);
     background: var(--scene-image) center bottom / cover; pointer-events: none;
@@ -72,8 +71,8 @@
     width: 100%; height: var(--board-height);
   }
   #chest {
-    top: var(--play-height); bottom: max(10px, env(safe-area-inset-bottom));
-    left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+    top: var(--play-height); bottom: max(var(--edge), env(safe-area-inset-bottom));
+    left: max(var(--edge), env(safe-area-inset-left)); right: max(var(--edge), env(safe-area-inset-right));
     width: auto;
   }
 }

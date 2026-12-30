@@ -11,6 +11,7 @@ const assistancePaw = document.querySelector("#assistance-paw");
 
 let firstAnimalComplete = readPreference(firstAnimalKey) === "yes";
 let assistanceStarted = false;
+let suggestPortal = false;
 const assistanceTimers = new Set();
 let assistanceJiggle;
 let assistanceTarget = null;
@@ -41,7 +42,13 @@ function assistancePiecePlaced(animal) {
   assistanceBoardChanged(true);
 }
 
+function suggestPlayMode() {
+  suggestPortal = true;
+  restartAssistance();
+}
+
 function assistanceBoardChanged(advanceChest = false) {
+  suggestPortal = false;
   if (![...parts.values()].includes(latestPlacedAnimal)) latestPlacedAnimal = null;
   missedPiece = null;
   if (advanceChest && !animalIsComplete()) {
@@ -106,10 +113,11 @@ function restartAssistance(afterInput = false) {
 
   const timings = firstAnimalComplete ? assistanceTimings.normal : assistanceTimings.onboarding;
   const saving = animalIsComplete();
-  const candidate = saving ? null : assistanceCandidate();
+  const tapTarget = saving ? addAnimal : suggestPortal ? modeButton : null;
+  const candidate = tapTarget ? null : assistanceCandidate();
   const highlight = () => {
-    if (saving) {
-      assistanceTarget = addAnimal;
+    if (tapTarget) {
+      assistanceTarget = tapTarget;
     } else {
       const selected = highlightedTile?.dataset;
       if (selected?.part === candidate.part && selected.animal === candidate.animal) {
@@ -140,10 +148,11 @@ function restartAssistance(afterInput = false) {
     if (assistanceTarget) jiggleSuggestion(assistanceTarget);
   });
   const showPaw = () => {
-    if (!assistanceTarget || (!saving && (!tray.contains(assistanceTarget) || parts.has(candidate.key)))) return;
+    if (!assistanceTarget || (!tapTarget && (!tray.contains(assistanceTarget) || parts.has(candidate.key)))) return;
     lastPawAt = performance.now();
     missedPiece = null;
-    demonstrateAssistance(assistanceTarget, saving ? null : slots.get(candidate.key).button);
+    const source = assistanceTarget === modeButton ? modeButton.querySelector(".portal-view") : assistanceTarget;
+    demonstrateAssistance(source, tapTarget ? null : slots.get(candidate.key).button);
     schedule(assistancePawCooldown, showPaw);
   };
   const cooldownRemaining = lastPawAt + assistancePawCooldown - performance.now();
@@ -179,7 +188,7 @@ function demonstrateAssistance(source, destination) {
   const frames = reducedMotion.matches ? [
     pose(x, y, 1, 1, 0), pose(x, y, 1, 1, 1),
   ] : !destination ? [
-    // Hold the toe over the plus and press twice without travelling.
+    // Hold the toe over the control and press twice without travelling.
     pose(x, y, 1.06, 0, 0),
     pose(x, y, 1.06, 1, .14),
     pose(x, y, .82, 1, .27),
@@ -205,7 +214,9 @@ function demonstrateAssistance(source, destination) {
   }, {once: true});
 }
 
+// A new interaction ends the invitation, even if the board is still empty.
 stage.addEventListener("pointerdown", event => {
+  suggestPortal = false;
   assistancePointers.add(event.pointerId);
   stopAssistance();
 }, true);
@@ -215,12 +226,14 @@ for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     if (!assistanceTimers.size) restartAssistance(true);
   });
 }
-stage.addEventListener("click", event => {
+function resumeBuildHints(event) {
+  suggestPortal = false;
   // Drag handling already consumed the click and started the next idle period.
   if (!event.cancelBubble) restartAssistance(true);
-}, true);
-stage.addEventListener("keydown", () => restartAssistance(true), true);
-stage.addEventListener("wheel", () => restartAssistance(true), {passive: true});
+}
+stage.addEventListener("click", resumeBuildHints, true);
+stage.addEventListener("keydown", resumeBuildHints, true);
+stage.addEventListener("wheel", resumeBuildHints, {passive: true});
 window.addEventListener("resize", () => restartAssistance(true));
 window.addEventListener("focus", () => restartAssistance(true));
 window.addEventListener("blur", () => {

@@ -1,6 +1,6 @@
 "use strict";
 
-// Load after js/app.js with no query, ?save=Preview, ?save=preview and ?x=1&save=preview.
+// Use an empty test profile. Load after js/app.js with no query, ?save=Preview, ?save=preview and ?x=1&save=preview.
 window.addEventListener("load", async () => {
   const assert = (ok, message) => {
     if (!ok) throw new Error(message);
@@ -31,19 +31,19 @@ window.addEventListener("load", async () => {
   try {
     document.querySelector("#start").click();
     const left = muteButton.getBoundingClientRect().left;
-    assert(visible(play) === enabled && !visible(add) && !visible(navigation), "Initial preview visibility");
+    assert(!visible(play) && !visible(add) && !visible(navigation), "Initial preview visibility");
     const controls = document.querySelector("#play-controls").getBoundingClientRect();
     const chestBounds = chest.getBoundingClientRect();
-    assert(enabled ? play.getBoundingClientRect().right < left : left === controls.left, "Left alignment");
+    assert(left === controls.left, "Left alignment");
     assert(controls.bottom <= chestBounds.top || controls.right <= chestBounds.left, "Clear of chest");
     const pressed = muteButton.getAttribute("aria-pressed");
     muteButton.click();
     assert(muteButton.getAttribute("aria-pressed") !== pressed, "Mute");
     muteButton.click();
     const roundTrip = async () => {
-      if (!enabled) {
+      if (!visible(play)) {
         play.click();
-        assert(stage.dataset.mode === "build" && !board.inert, "Reject Play Mode outside preview");
+        assert(stage.dataset.mode === "build" && !board.inert, "Reject Play Mode before unlocking");
         return;
       }
       const snapshot = () => JSON.stringify([stage.dataset.scene, [...parts], openPart, pieceIndex,
@@ -62,8 +62,8 @@ window.addEventListener("load", async () => {
       const leftBounds = leftArrow.getBoundingClientRect();
       const rightBounds = rightArrow.getBoundingClientRect();
       const margin = 10;
-      assert([play, muteButton].every(button =>
-        Math.abs(button.getBoundingClientRect().bottom - stage.clientHeight + margin) < 1) &&
+      assert(Math.abs(play.getBoundingClientRect().bottom - stage.clientHeight + margin) < 1 &&
+        Math.abs(muteButton.getBoundingClientRect().bottom - stage.clientHeight + margin + 3) < 1 &&
         play.getBoundingClientRect().left === JSON.parse(initialPositions)[0].left, "Bottom-left Play controls");
       assert(leftBounds.left === margin && rightBounds.right === innerWidth - margin &&
         [leftBounds, rightBounds].every(rect => rect.top === margin && rect.bottom === stage.clientHeight - margin &&
@@ -108,9 +108,8 @@ window.addEventListener("load", async () => {
       const body = slots.get("body").button.getBoundingClientRect();
       assert(button.left < body.right && button.right > body.left &&
         button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
-      assert(Math.abs(button.width - play.getBoundingClientRect().width * 2 / 3) < 1, "Keep plus size");
     }
-    assert(visible(play) === enabled && visible(add) === enabled, "Completed preview visibility");
+    assert(!visible(play) && visible(add) === enabled, "Completed preview visibility");
     await roundTrip();
     assert(left === muteButton.getBoundingClientRect().left, "Stable controls");
     const state = () => JSON.stringify([[...parts], stage.dataset.scene, tray.innerHTML, outlineLayer.innerHTML]);
@@ -121,7 +120,7 @@ window.addEventListener("load", async () => {
     add.click();
     assert(!plays, "Add must not activate Play Mode");
     await new Promise(resolve => setTimeout(resolve, 0));
-    assert(!checked() && !chimes, "No confirmation on failure or outside preview");
+    assert(!visible(play) && !checked() && !chimes, "No confirmation on failure or outside preview");
     assert(writes === Number(enabled) && location.href === url && state() === before, "Save gate and failure");
     let record;
     if (enabled) {
@@ -138,12 +137,15 @@ window.addEventListener("load", async () => {
       add.click();
       assert(!assistanceTimers.size && !assistanceTarget && assistancePaw.hidden, "Suspend hints during save");
       assert(writes === 2, "Retry once while transaction is pending");
-      assert(!checked() && !chimes, "Wait for commit");
+      assert(!visible(play) && !checked() && !chimes, "Wait for commit");
       const first = await pending;
       record = await createAnimalStore(name).get(first.id);
       assert(resolveSavedAnimal(record).pieces.every(piece => parts.get(piece.slot) === piece.animal),
         "Reload hybrid pieces");
       assert(state() === before, "Preserve completed board and chest");
+      assert(visible(play) && play.getBoundingClientRect().right < muteButton.getBoundingClientRect().left,
+        "Reveal the portal before flight");
+      assert(Math.abs(add.getBoundingClientRect().width - play.getBoundingClientRect().width * 2 / 3) < 1, "Keep plus size");
       assert(checked() && chimes === 1, "Confirm successful save once");
       add.click();
       assert(writes === 2, "Ignore taps on the checkmark");
@@ -180,6 +182,11 @@ window.addEventListener("load", async () => {
       assert(stage.dataset.scene === world && [...slots.values()].every(s => visible(s.outlineSlot)), "Keep world and outline");
       assert((await store.getAll()).length === 1 && (await store.get(first.id)), "One committed animal after reset");
 
+      assert(visible(play) && !assistanceTarget, "Start a fresh portal hint delay");
+      await new Promise(resolve => setTimeout(resolve, assistanceTimings.normal.highlight + 100));
+      assert(assistanceTarget === play, "Suggest the portal after transfer");
+      await roundTrip();
+      assert(visible(play) && !play.classList.contains("assistance-highlight"), "Keep portal unlocked after return");
       const rebuild = () => record.pieces.forEach(piece => place(piece.slot, piece.animal));
       rebuild();
       await settle();

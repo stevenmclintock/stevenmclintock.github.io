@@ -86,6 +86,7 @@ addAnimal.addEventListener("click", async () => {
   try {
     await saveCompletedAnimal();
     committed = true;
+    playPreview.hidden = false;
     playSound("saved");
     addAnimal.classList.add("saved");
     // Three 400 ms jiggles, or a still checkmark for the same time with reduced motion.
@@ -98,8 +99,10 @@ addAnimal.addEventListener("click", async () => {
   } finally {
     addAnimal.classList.remove("saved");
     stage.inert = false;
-    if (committed) resetAnimal("Animal saved");
-    else restartAssistance();
+    if (committed) {
+      resetAnimal("Animal saved");
+      suggestPlayMode();
+    } else restartAssistance();
   }
 });
 
