@@ -5,7 +5,6 @@
   --edge: 10px;
   --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
   --control-size: clamp(58px, 6vw, 77px);
-  --control-pitch: calc(var(--control-size) + var(--edge));
   --controls-bottom: max(var(--edge), env(safe-area-inset-bottom));
   --clearing-wash: radial-gradient(ellipse clamp(175px, 35vw, 470px) 55% at var(--play-center) 47%,
     var(--clearing-light) 12%, var(--clearing-edge) 64%, transparent);
@@ -90,18 +89,18 @@
   #stage { --control-size: 46px; }
 }
 
-/* Keep the shared controls left-aligned while the Build controls fade. */
-[data-mode="play"] :is(#add-animal, #scene-picker, #lay-egg, #reset) {
+/* Fade inert Build controls outside the centred Play row. */
+[data-mode="play"] :is(#add-animal, #scene-picker, #reset) {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   #chest, #board { transition: scale .45s ease-in-out; }
   [data-mode="play"] :is(#chest, #board) { scale: .83; }
-  #add-animal, #scene-picker, #lay-egg, #reset {
+  #add-animal, #scene-picker, #reset {
     transition: opacity .3s ease, translate .36s ease, filter .16s, scale .16s;
   }
-  [data-mode="play"] :is(#add-animal, #scene-picker, #lay-egg, #reset) {
+  [data-mode="play"] :is(#add-animal, #scene-picker, #reset) {
     translate: 0 30px;
   }
 }

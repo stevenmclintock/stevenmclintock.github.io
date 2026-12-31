@@ -1,17 +1,17 @@
 importScripts("./js/shared/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v216";
+const cacheName = cachePrefix + "v233";
 const files = [
   "./", "index.html", "manifest.webmanifest",
-  "styles/shared/portal.css", "assets/portal-play.png", "assets/portal-build.png", "styles/shared/arrows.css", "js/play/camera.js", "js/play/animals.js", "styles/play/world.css", "assets/play-world.jpg", "styles/shared/base.css", "styles/build/style.css", "styles/shared/glass.css", "styles/build/controls.css", "styles/build/board.css", "styles/build/chest.css", "styles/build/drag.css", "styles/build/assistance.css",
+  "styles/shared/arrows.css", "js/play/camera.js", "js/play/animals.js", "styles/play/world.css", "assets/play-world.jpg", "assets/build-outline.webp", "assets/play-animals.webp", "styles/shared/base.css", "styles/build/style.css", "styles/shared/glass.css", "styles/build/controls.css", "styles/build/board.css", "styles/build/chest.css", "styles/build/drag.css", "styles/build/assistance.css",
   "styles/shared/animal-layout.css", "js/shared/animal-layout.js", "js/shared/saved-animals.js",
   "js/shared/catalog.js", "js/shared/core.js", "js/build/board.js", "js/build/chest.js", "js/build/drag.js",
   "js/shared/piece-masks.js", "js/shared/piece-distance.js", "js/build/piece-hit-test.js",
   "js/shared/audio.js", "js/build/effects.js", "js/build/worlds.js", "js/build/assistance.js", "js/app.js",
-  "assets/chest-tray.png", "assets/small-chest-closed.webp", "assets/small-chest-open.webp",
-  "assets/trash.svg", "assets/egg.svg", "assets/carousel-chevron.svg", "assets/welcome-splash.png", "assets/welcome-jungle-bumble.png",
-  "assets/audio-on.svg", "assets/audio-off.svg", "assets/game-music.mp3", "assets/leopard-paw.png",
+  "assets/fishing-net.png", "assets/chest-tray.png", "assets/small-chest-closed.webp", "assets/small-chest-open.webp",
+  "assets/trash.webp", "assets/worlds.webp", "assets/carousel-chevron.svg", "assets/welcome-splash.png", "assets/welcome-jungle-bumble.png",
+  "assets/ear.webp", "assets/game-music.mp3", "assets/leopard-paw.png",
   ...scenes.flatMap(scene => [sceneImage(scene), sceneIcon(scene)]),
   ...[32, 180, 192, 512].map(size => "assets/animal-architect-icon-" + size + ".png"),
   ...trayKinds.flatMap(part => animalNames.map(animal => animalAsset(animal, part))),

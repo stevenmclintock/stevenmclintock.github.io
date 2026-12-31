@@ -5,9 +5,8 @@ const effects = document.querySelector("#effects");
 const activeEffects = new Map();
 
 function resetAnimal(message) {
-  for (const [element, {animation, sounds}] of activeEffects) {
+  for (const [element, animation] of activeEffects) {
     animation.cancel();
-    for (const note of sounds) note.stop();
     element.remove();
   }
   activeEffects.clear();
@@ -22,10 +21,10 @@ function resetAnimal(message) {
   announcement.textContent = message;
 }
 
-function animateEffect(element, frames, timing, sounds = []) {
+function animateEffect(element, frames, timing) {
   effects.append(element);
   const animation = element.animate(frames, timing);
-  activeEffects.set(element, {animation, sounds});
+  activeEffects.set(element, animation);
   const release = () => {
     if (activeEffects.delete(element)) element.remove();
   };
@@ -63,37 +62,4 @@ reset.onclick = () => {
       {transform: `translate(${dx}px, ${dy}px) scale(.14)`, opacity: 0},
     ], {duration: 480, delay: index * 42, easing: "cubic-bezier(.32, .05, .7, .85)", fill: "backwards"});
   }
-};
-
-layEgg.onclick = () => {
-  if (layEgg.disabled) return;
-  const stageBounds = stage.getBoundingClientRect();
-  const boardBounds = board.getBoundingClientRect();
-  const left = boardBounds.left - stageBounds.left + boardBounds.width * .7;
-  const top = boardBounds.top - stageBounds.top + boardBounds.height * .55;
-  const egg = document.createElement("span");
-  egg.className = "laid-egg";
-  egg.style.left = left + "px";
-  egg.style.top = top + "px";
-
-  const duration = 740;
-  const reduced = reducedMotion.matches;
-  const impact = reduced ? 0 : .35;
-  const fall = stageBounds.height - top + 80;
-  const direction = Math.random() < .5 ? -1 : 1;
-  const span = Math.max(0, direction < 0 ? left : stageBounds.width - left);
-  const drift = direction * span * (.68 + Math.random() * .22);
-  const spin = Math.round(Math.max(-75, Math.min(75, drift * .45)));
-  const frames = reduced ? [
-    {opacity: 1},
-    {opacity: 1, offset: .75},
-    {opacity: 0},
-  ] : [
-    {transform: "rotate(-10deg) scale(.85)", opacity: 0},
-    {transform: `translate(${drift * .23}px, 10px) rotate(0deg)`, opacity: 1, offset: .14, easing: "ease-in"},
-    {transform: `translate(${drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 1},
-  ];
-  restartAssistance(true);
-  animateEffect(egg, frames, {duration}, playSound("egg", duration * impact / 1000));
-  announcement.textContent = "Your animal laid an egg!";
 };

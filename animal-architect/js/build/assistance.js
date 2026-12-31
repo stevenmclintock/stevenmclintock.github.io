@@ -11,7 +11,7 @@ const assistancePaw = document.querySelector("#assistance-paw");
 
 let firstAnimalComplete = readPreference(firstAnimalKey) === "yes";
 let assistanceStarted = false;
-let suggestPortal = false;
+let suggestPlay = false;
 const assistanceTimers = new Set();
 let assistanceJiggle;
 let assistanceTarget = null;
@@ -43,12 +43,12 @@ function assistancePiecePlaced(animal) {
 }
 
 function suggestPlayMode() {
-  suggestPortal = true;
+  suggestPlay = true;
   restartAssistance();
 }
 
 function assistanceBoardChanged(advanceChest = false) {
-  suggestPortal = false;
+  suggestPlay = false;
   if (![...parts.values()].includes(latestPlacedAnimal)) latestPlacedAnimal = null;
   missedPiece = null;
   if (advanceChest && !animalIsComplete()) {
@@ -113,7 +113,7 @@ function restartAssistance(afterInput = false) {
 
   const timings = firstAnimalComplete ? assistanceTimings.normal : assistanceTimings.onboarding;
   const saving = animalIsComplete();
-  const tapTarget = saving ? addAnimal : suggestPortal ? modeButton : null;
+  const tapTarget = saving ? addAnimal : suggestPlay ? playIcon : null;
   const candidate = tapTarget ? null : assistanceCandidate();
   const highlight = () => {
     if (tapTarget) {
@@ -145,14 +145,13 @@ function restartAssistance(afterInput = false) {
 
   schedule(Math.max(timings.highlight, afterInput ? assistanceBrowsePause : 0), highlight);
   schedule(timings.jiggle, () => {
-    if (assistanceTarget) jiggleSuggestion(assistanceTarget);
+    if (assistanceTarget && !saving) jiggleSuggestion(assistanceTarget);
   });
   const showPaw = () => {
     if (!assistanceTarget || (!tapTarget && (!tray.contains(assistanceTarget) || parts.has(candidate.key)))) return;
     lastPawAt = performance.now();
     missedPiece = null;
-    const source = assistanceTarget === modeButton ? modeButton.querySelector(".portal-view") : assistanceTarget;
-    demonstrateAssistance(source, tapTarget ? null : slots.get(candidate.key).button);
+    demonstrateAssistance(assistanceTarget, tapTarget ? null : slots.get(candidate.key).button);
     schedule(assistancePawCooldown, showPaw);
   };
   const cooldownRemaining = lastPawAt + assistancePawCooldown - performance.now();
@@ -216,7 +215,7 @@ function demonstrateAssistance(source, destination) {
 
 // A new interaction ends the invitation, even if the board is still empty.
 stage.addEventListener("pointerdown", event => {
-  suggestPortal = false;
+  suggestPlay = false;
   assistancePointers.add(event.pointerId);
   stopAssistance();
 }, true);
@@ -227,7 +226,7 @@ for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
   });
 }
 function resumeBuildHints(event) {
-  suggestPortal = false;
+  suggestPlay = false;
   // Drag handling already consumed the click and started the next idle period.
   if (!event.cancelBubble) restartAssistance(true);
 }

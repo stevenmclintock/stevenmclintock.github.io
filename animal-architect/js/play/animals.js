@@ -172,8 +172,28 @@ function createPlayAnimals(world, pan, navigating) {
     render();
   }
 
-  function start() {
+  // Load during the transition so the camera and residents appear together.
+  // IndexedDB returns records in increasing id order. Only new arrivals need placement.
+  let lastArrival = 0;
+  function prepare() {
     session = new AbortController();
+    const {signal} = session;
+    pending.then(() => savedAnimals.getAll()).then(records => {
+      if (signal.aborted) return;
+      let newest;
+      animals = populateField(records, animal => {
+        persist(animal);
+        if (animal.id > lastArrival) newest = animal;
+      });
+      sortAnimals();
+      if (newest && !drag && !navigating()) {
+        lastArrival = newest.id;
+        pan(newest.position.x * world.clientHeight - offset);
+      } else render();
+    }).catch(console.warn);
+  }
+
+  function start() {
     const {signal} = session;
     world.classList.add("exploring");
     world.addEventListener("pointerdown", press, {signal});
@@ -184,12 +204,6 @@ function createPlayAnimals(world, pan, navigating) {
     window.addEventListener("blur", finish, {signal});
     window.addEventListener("pagehide", finish, {signal});
     document.addEventListener("visibilitychange", finish, {signal});
-    pending.then(() => savedAnimals.getAll()).then(records => {
-      if (signal.aborted) return;
-      animals = populateField(records, persist);
-      sortAnimals();
-      render();
-    }).catch(console.warn);
   }
 
   function stop() {
@@ -201,5 +215,5 @@ function createPlayAnimals(world, pan, navigating) {
     animals = [];
   }
 
-  return {start, stop, render, finish, get dragging() { return !!drag; }};
+  return {prepare, start, stop, render, finish, get dragging() { return !!drag; }};
 }

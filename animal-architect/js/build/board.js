@@ -5,7 +5,6 @@ const slotLabels = {head: "head", body: "body", front: "front leg", back: "back 
 const board = document.querySelector("#board");
 
 const reset = document.querySelector("#reset");
-const layEgg = document.querySelector("#lay-egg");
 const addAnimal = document.querySelector("#add-animal");
 
 const parts = new Map();
@@ -52,7 +51,7 @@ const transferDuration = 900;
 
 async function transferAnimal(confirmation) {
   const from = board.getBoundingClientRect();
-  const to = document.querySelector("#play-mode .portal-view").getBoundingClientRect();
+  const to = playIcon.getBoundingClientRect();
   const x = to.left + to.width / 2 - (from.left + from.width / 2);
   const y = to.top + to.height / 2 - (from.top + from.height / 2);
   const flight = reducedMotion.matches
@@ -85,7 +84,7 @@ addAnimal.addEventListener("click", async () => {
   try {
     await saveCompletedAnimal();
     committed = true;
-    playPreview.hidden = false;
+    modeToggle.hidden = false;
     playSound("saved");
     addAnimal.classList.add("saved");
     // Three 400 ms jiggles, or a still checkmark for the same time with reduced motion.
@@ -110,7 +109,6 @@ function updateSaveButton() {
 }
 
 function drawBoard() {
-  layEgg.disabled = !animalIsComplete();
   updateSaveButton();
   reset.disabled = parts.size === 0;
   const scene = stage.dataset.scene ?? "jungle";

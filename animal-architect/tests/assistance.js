@@ -104,16 +104,15 @@ window.addEventListener("load", async () => {
     assert(!assistanceTarget, "Wait from completion before highlighting");
     advance(1);
     assert(assistanceTarget === addAnimal && !tray.querySelector(".assistance-highlight"),
-      "Suggest only the available plus");
+      "Suggest only the available net");
     advance(jiggle - highlight);
-    assert(reducedMotion.matches || assistanceJiggle.effect.target === addAnimal.querySelector("svg"),
-      "Jiggle only the symbol");
+    assert(!assistanceJiggle || assistanceJiggle.playState === "idle", "Keep the net rocking gently without a second jiggle");
     advance(paw - jiggle - 1);
     assert(assistancePaw.hidden, "Wait for the normal paw delay");
     advance(1);
     const frames = pawAnimation.effect.getKeyframes();
     assert(!assistancePaw.hidden && new Set(frames.map(f => f.transform.split("scale")[0])).size === 1,
-      "Keep the paw stationary over the plus");
+      "Keep the paw stationary over the net");
     assert(reducedMotion.matches || new Set(frames.map(f => f.transform)).size > 1, "Press and release");
     const tap = pawAnimation;
     advance(assistancePawCooldown);

@@ -18,12 +18,6 @@ button.slot::before { content: ""; position: absolute; inset: 27% 23%; pointer-e
 .outline-slot img { filter: brightness(0); }
 
 #effects { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
-.laid-egg {
-  position: absolute; width: clamp(28px, 7vw, 64px); aspect-ratio: 4 / 5;
-  border-radius: 52% 52% 48% 48% / 64% 64% 36% 36%;
-  background: radial-gradient(at 34% 28%, #fffdf4, #f6dfaf 65%, #cca679);
-  box-shadow: 0 2px 4px #3f352050;
-}
 .returning-piece { position: absolute; object-fit: contain; }
 .slot.target { filter: drop-shadow(0 0 4px #fff6ba) drop-shadow(0 0 6px #fff6ba); }
 

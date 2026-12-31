@@ -9,7 +9,7 @@
   touch-action: manipulation;
   transition: filter .16s, scale .16s;
 }
-.glass-button:not(:disabled):active { scale: .92; }
+button.glass-button:not(:disabled):active { scale: .92; }
 
 @media (prefers-reduced-motion: reduce) {
   .glass-button { transition: none; }

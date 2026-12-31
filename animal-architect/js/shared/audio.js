@@ -8,7 +8,6 @@ const soundNotes = {
     [275, 106, .12, .24, .185, "triangle"],
   ]).flat(),
   glide: [[260, 400, .35, .045, .64], [330, 220, .42, .05, .62], [230, 310, .42, .04]],
-  egg: [[610, 275, .13, .15, .09, "triangle"], [225, 570, .19, .17, .16, "triangle"], [175, 95, .14, .13]],
   lift: [[480, 720, .09]],
   snap: [[680, 340, .1]],
   finish: [
@@ -56,10 +55,10 @@ function soundNote(context, from, to, duration, volume, start, type = "sine") {
   return oscillator;
 }
 
-function playSound(kind, delay = 0) {
+function playSound(kind) {
   const context = prepareAudio();
   if (!context) return [];
-  let start = context.currentTime + delay;
+  let start = context.currentTime;
   return soundNotes[kind].map(([from, to, duration, peak = .14, interval = duration + .035, type]) => {
     const note = soundNote(context, from, to, duration, peak, start, type);
     start += interval;
@@ -69,7 +68,6 @@ function playSound(kind, delay = 0) {
 
 const music = document.querySelector("#game-music");
 const mute = document.querySelector("#mute");
-const audioIcons = {on: "assets/audio-on.svg", off: "assets/audio-off.svg"};
 
 let muted = readPreference("animal-architect-muted") === "true";
 let gameStarted = false;
@@ -119,7 +117,6 @@ window.addEventListener("pageshow", () => {
 function updateMute() {
   mute.setAttribute("aria-pressed", String(muted));
   mute.title = muted ? "Unmute audio" : "Mute audio";
-  mute.querySelector("img").src = muted ? audioIcons.off : audioIcons.on;
 }
 
 mute.onclick = () => {

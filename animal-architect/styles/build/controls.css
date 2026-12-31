@@ -1,118 +1,174 @@
 #add-animal:not(.saved) .save-check,
-#add-animal.saved path:not(.save-check) { display: none; }
+#add-animal.saved .fishing-net { display: none; }
 @media (prefers-reduced-motion: no-preference) {
+  #stage[data-mode="build"]:not([inert]) #add-animal:not(.saved) svg {
+    transform-origin: 68% 30%;
+    animation: rock-net 3.8s ease-in-out infinite;
+  }
   #add-animal.saved svg { animation: saved-jiggle .4s ease-in-out 3; }
+}
+@keyframes rock-net {
+  0%, 100% { rotate: -3deg; }
+  50% { rotate: 3deg; }
 }
 @keyframes saved-jiggle {
   25% { transform: rotate(-10deg) scale(1.08); }
   75% { transform: rotate(10deg) scale(1.08); }
 }
-#stage {
-  --preview-scale: 1.428;
-  --portal-scale: calc(1.35 * var(--preview-scale));
-  --play-size: calc(1.35 * var(--control-size) * var(--portal-scale));
-}
 #play-controls {
-  --inset: max(var(--edge), env(safe-area-inset-left));
-  --available: calc(100vw - var(--chest-width) - var(--edge));
-  position: absolute; bottom: var(--controls-bottom);
-  left: var(--inset);
-  z-index: 10; display: flex; align-items: end;
+  --room: calc(100vw - var(--chest-width) - var(--edge) - 2 * max(var(--edge), env(safe-area-inset-left)));
+  --size: var(--control-size);
+  --gap: clamp(4px, (var(--room) - 5 * var(--size)) / 3, 18px);
+  position: absolute; bottom: var(--controls-bottom); left: var(--play-center);
+  transform: translateX(-50%);
+  z-index: 10; display: flex; align-items: center; gap: var(--gap);
+  width: max-content;
 }
+@media (orientation: portrait) and (max-width: 600px) {
+  #play-controls { --room: calc(100vw - 2 * var(--edge)); }
+}
+[data-mode="build"] #play-controls:has(#mode-toggle:not([hidden])) {
+  --size: min(var(--control-size), (var(--room) - 12px) / 5);
+  width: calc(5 * var(--size) + 3 * var(--gap));
+}
+[data-mode="play"] #play-controls {
+  --room: 100vw;
+  left: 50%;
+  width: calc(3 * var(--size) + var(--gap));
+}
+#play-controls > * { flex: none; position: relative; }
 #play-controls button:not([hidden]) {
-  display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
+  display: grid; place-items: center; width: var(--size); aspect-ratio: 1;
   border-radius: 50%; padding: 0;
 }
-/* The small chests have a narrow transparent strip below their wooden bases. */
-[data-mode="build"] #play-controls {
-  bottom: calc(var(--controls-bottom) + 2px);
+#play-controls #mode-toggle:not([hidden]) {
+  display: flex; border-radius: 999px;
+  width: calc(2 * var(--size)); height: var(--size);
 }
-/* Let edge taps through the empty space reserved for Build Mode controls. */
-[data-mode="play"] #play-controls { pointer-events: none; }
-[data-mode="play"] :is(#play-mode, #mute) { pointer-events: auto; }
-#play-controls #play-mode { width: var(--play-size); border-radius: 42% 42% 8% 8%; }
-/* Overlap the torso without joining the animal's flight into the portal. */
+#mode-toggle::before {
+  content: ""; position: absolute; inset: 2px auto 2px 2px;
+  aspect-ratio: 1; border-radius: 50%;
+  background: linear-gradient(155deg, #ffffffe6, #ffffff70 60%, #ffffff96);
+  border: 1px solid #fffdf5eb;
+  box-shadow: inset 0 1px 3px white, inset 0 -3px 6px #25453924, 0 2px 5px #163c3166;
+}
+[data-mode="play"] #mode-toggle::before { transform: translateX(var(--size)); }
+#mode-toggle > span {
+  display: grid; place-items: center; width: var(--size);
+  flex: none; height: var(--size); margin-block: -1px;
+  position: relative; pointer-events: none;
+}
+#build-mode { margin-left: -1px; }
+#play-mode { margin-right: -1px; }
+
+#play-controls #build-mode img { width: 74%; height: 70%; object-fit: contain; opacity: .36; }
+#play-controls :is(#mute, #scene, #reset) img {
+  filter: drop-shadow(0 1px 1px #27170d65);
+}
+#play-controls #mute img { width: 72%; height: 72%; }
+#mute .sound-waves {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  filter: drop-shadow(0 1px 1px #39200a) drop-shadow(0 0 1px #39200a);
+}
+#mute[aria-pressed="true"] .sound-waves { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sound-waves path { animation: sound-wave .6s ease-out backwards; }
+  .sound-waves path:nth-child(2) { animation-delay: .1s; }
+  .sound-waves path:nth-child(3) { animation-delay: .2s; }
+}
+@keyframes sound-wave {
+  from { opacity: 0; translate: 2px 0; }
+}
+#mute[aria-pressed="true"]::after {
+  content: ""; position: absolute; width: 78%; height: 8%;
+  border-radius: 999px; rotate: -45deg; pointer-events: none;
+  background: linear-gradient(#ff5643, #d6160d 60%, #a3130c);
+  box-shadow: 0 0 0 1px #fffc, 0 1px 3px #44160499;
+}
+#play-controls #scene img { width: 74%; height: 74%; }
+#play-controls #reset img { width: 70%; height: 70%; }
+#play-controls #play-mode img {
+  width: 78%; height: 76%; object-fit: contain;
+  filter: drop-shadow(0 1px 1px #27170d65);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #mode-toggle::before { transition: transform .32s cubic-bezier(.2,.8,.3,1); }
+  #play-controls { transition: left .36s ease, width .36s ease, bottom .36s ease; }
+}
 #add-animal {
   position: absolute; z-index: 8; left: var(--play-center); top: 42%;
   transform: translate(-25%, -50%); padding: 0;
-  width: calc(var(--play-size) * 2 / 3); aspect-ratio: 1;
+  width: min(calc(var(--control-size) * 3.3), 48vw, 50dvh); aspect-ratio: 5 / 4;
+  background: transparent; border: none; touch-action: manipulation;
+  filter: drop-shadow(0 2px 2px #31190675);
 }
 #add-animal:not([hidden]) { display: grid; place-items: center; }
 @media (orientation: portrait) and (max-width: 600px) {
   #add-animal { top: calc(var(--board-top) + var(--board-height) * .42); }
 }
-/* Keep all five buttons inside the play area on narrow screens. */
-#play-controls {
-  --room: calc(var(--available) - var(--inset) - var(--edge));
-  --button-gap: 18px;
-  gap: var(--edge) var(--button-gap);
+#play-controls img { width: 57%; height: 57%; pointer-events: none; }
+#add-animal svg { width: 100%; height: 100%; pointer-events: none; }
+/* Keep a generous, stationary target around the swaying rim, mesh and handle. */
+#add-animal:not(.saved):not(:focus-visible) {
+  clip-path: polygon(0 0, 100% 0, 100% 22%, 70% 32%, 53% 100%, 12% 100%, 0 44%);
 }
-[data-mode="build"] #play-controls:has(#play-preview:not([hidden])) {
-  column-gap: clamp(2px, (var(--room) - var(--play-size) - 4 * var(--control-size)) / 4, var(--button-gap));
-}
-@media (orientation: portrait) and (max-width: 600px) {
-  #play-controls { --available: 100vw; }
-  /* Leave space between controls while keeping the portal generous. */
-  #stage { --play-size: clamp(calc(2.25 * var(--control-size)), 100vw - 4 * var(--control-size) - 76px, calc(1.35 * var(--control-size) * var(--portal-scale))); }
-}
-@media (orientation: portrait) and (min-width: 601px) and (max-width: 650px),
-       (orientation: landscape) and (max-width: 570px) {
-  #stage { --play-size: calc(1.2 * var(--control-size) * var(--portal-scale)); }
-}
-/* Pair the configuration buttons when a single row would reach the chest or screen edge. */
-@media (orientation: portrait) and (min-width: 601px) and (max-width: 780px),
-       (orientation: landscape) and (max-width: 685px) and (min-height: 451px),
-       (orientation: landscape) and (max-width: 525px),
-       (orientation: portrait) and (max-width: calc(clamp(46px, 6dvh, 58px) * 6.603 + 43px)) {
-  [data-mode="build"] #play-controls:has(#play-preview:not([hidden])) {
-    display: grid;
-    grid-template-columns: auto auto auto;
-    grid-template-rows: auto var(--control-size);
-    column-gap: var(--button-gap);
-  }
-  #play-preview { grid-row: span 2; }
-}
-#play-controls img, #play-controls svg, #add-animal svg { width: 57%; height: 57%; pointer-events: none; }
+#add-animal.saved svg { filter: drop-shadow(0 0 3px white) drop-shadow(0 0 6px white); }
 #play-controls button:disabled { cursor: default; }
-#play-controls button:disabled :is(img, svg) { opacity: .48; }
-/* Optically align the glass rims without moving the portal or its flight target. */
-#play-controls > :is(#mute, #scene-picker, #lay-egg, #reset) {
-  position: relative;
-  bottom: 3px;
+#play-controls #reset:disabled img { opacity: .48; }
+/* Centre the previews over the board even when saving unlocks the mode toggle. */
+#scene-options {
+  --offset: 0px;
+  --height: 100dvh;
+  --columns: 3;
+  --rows: 3;
+  --spacing: 8px;
+  --available-height: calc(var(--height) - var(--size) - 2 * var(--edge) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --preview: min(1.45 * var(--size),
+    (var(--room) + var(--spacing)) / var(--columns) - var(--spacing),
+    var(--available-height) / var(--rows) - var(--spacing));
+  --pitch: calc(var(--preview) + var(--spacing));
 }
-#scene-options button {
+#mode-toggle:not([hidden]) ~ #scene-picker #scene-options {
+  --offset: calc(-1 * var(--size) - var(--gap) / 2);
+}
+#play-controls #scene-options button {
   --stack-row: var(--grid-row);
   --stack-column: calc(var(--grid-column) - 1);
   position: absolute; top: 50%; left: 50%;
+  width: var(--preview); height: var(--preview);
+  padding: 3px;
   translate: -50% -50%;
   transform: scale(.5);
   opacity: 0;
   pointer-events: none;
   transition: transform .24s ease-in, opacity .18s ease-in, scale .16s;
 }
-#scene[aria-expanded="true"] + #scene-options button {
-  transform: translate(calc(var(--control-pitch) * var(--stack-column)),
-    calc(-1 * var(--control-pitch) * (1 + var(--stack-row)))) scale(1);
+#play-controls #scene-options img {
+  width: 100%; height: 100%; border-radius: 50%;
+}
+#play-controls #scene[aria-expanded="true"] + #scene-options button {
+  transform: translate(calc(var(--offset) + var(--pitch) * var(--stack-column)),
+    calc((var(--preview) - var(--size)) / 2 - var(--pitch) * (1 + var(--stack-row))));
   opacity: 1;
   pointer-events: auto;
-  transition: transform .32s cubic-bezier(.2, .8, .34, 1.25) var(--reveal-delay),
+  transition: transform .32s cubic-bezier(.2, .8, .34, 1.15) var(--reveal-delay),
     opacity .2s ease-out var(--reveal-delay), scale .16s;
 }
-#scene[aria-expanded="true"] + #scene-options button:disabled {
-  box-shadow: inset 0 0 0 2px #3158488c, 0 3px 10px #163c3140;
+#scene-options button:disabled {
+  box-shadow: 0 0 0 2px #315848, 0 0 0 4px #fffef2, 0 3px 10px #163c3140;
 }
 
-@media (orientation: portrait) and (max-width: 600px) and (max-height: 600px),
+@media (orientation: portrait) and (max-width: 600px) {
+  #scene-options { --height: 60dvh; }
+}
+@media (orientation: portrait) and (max-height: 410px),
        (orientation: landscape) and (max-height: 245px) {
-  #scene-options button {
+  #scene-options { --columns: 5; --rows: 2; --spacing: 5px; }
+  #play-controls #scene-options button {
     --stack-row: var(--short-row);
-    --stack-column: calc(var(--short-column) - 1);
-  }
-  #play-preview:not([hidden]) ~ #scene-picker #scene-options button {
-    --stack-column: calc(var(--short-column) - 3);
+    --stack-column: calc(var(--short-column) - 2);
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  #scene[aria-expanded] + #scene-options button { transition: none; }
+  #play-controls #scene[aria-expanded] + #scene-options button { transition: none; }
 }

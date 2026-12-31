@@ -5,6 +5,7 @@ window.addEventListener("load", async () => {
   const assert = (ok, message) => {
     if (!ok) throw new Error(message);
   };
+  const build = document.querySelector("#build-mode");
   const play = document.querySelector("#play-mode");
   const navigation = document.querySelector("#play-navigation");
   const add = document.querySelector("#add-animal");
@@ -33,11 +34,20 @@ window.addEventListener("load", async () => {
     assert(!visible(play) && !visible(add) && !visible(navigation), "Initial control visibility");
     const controls = document.querySelector("#play-controls").getBoundingClientRect();
     const chestBounds = chest.getBoundingClientRect();
-    assert(left === controls.left, "Left alignment");
+    assert(Math.abs(controls.left + controls.width / 2 - board.getBoundingClientRect().left -
+      board.getBoundingClientRect().width / 2) < 1, "Centre Build controls");
     assert(controls.bottom <= chestBounds.top || controls.right <= chestBounds.left, "Clear of chest");
     const pressed = muteButton.getAttribute("aria-pressed");
+    const ear = muteButton.querySelector("img");
+    const waves = muteButton.querySelector(".sound-waves");
+    assert(visible(waves) === (pressed === "false"), "Show sound waves when audio is on");
+    await Promise.all([ear, sceneButton.querySelector("img"), reset.querySelector("img")].map(icon => icon.decode()));
     muteButton.click();
     assert(muteButton.getAttribute("aria-pressed") !== pressed, "Mute");
+    assert(visible(waves) === (pressed === "true"), "Toggle the waves with the audio");
+    assert(ear.src.endsWith("ear.webp") &&
+      (getComputedStyle(muteButton, "::after").content !== "none") === (pressed === "false"),
+      "Show the slash over the ear only when muted");
     muteButton.click();
     const roundTrip = async () => {
       if (!visible(play)) {
@@ -46,14 +56,14 @@ window.addEventListener("load", async () => {
         return;
       }
       const snapshot = () => JSON.stringify([stage.dataset.scene, [...parts], openPart, pieceIndex,
-        sceneOptions.inert, add.hidden, reset.disabled, layEgg.disabled]);
+        sceneOptions.inert, add.hidden, reset.disabled]);
       const buildPositions = () => JSON.stringify([play.getBoundingClientRect(), muteButton.getBoundingClientRect()]);
       const initialPositions = buildPositions();
       const initial = snapshot();
-      play.click();
-      play.click();
+      build.click();
+      modeToggle.click();
       await Promise.all(playWorld.getAnimations().map(animation => animation.finished));
-      assert(stage.dataset.mode === "play" && play.title === "Build Mode", "Ignore overlapping switches");
+      assert(stage.dataset.mode === "play" && modeToggle.ariaChecked === "true", "Ignore overlapping switches");
       assert(board.inert && chest.inert && add.inert && !assistanceTimers.size &&
         !assistanceTarget && assistancePaw.hidden, "Suspend Build Mode");
       assert(snapshot() === initial && getComputedStyle(playWorld).opacity === "1", "Stable Play World");
@@ -62,8 +72,9 @@ window.addEventListener("load", async () => {
       const rightBounds = rightArrow.getBoundingClientRect();
       const margin = 10;
       assert(Math.abs(play.getBoundingClientRect().bottom - stage.clientHeight + margin) < 1 &&
-        Math.abs(muteButton.getBoundingClientRect().bottom - stage.clientHeight + margin + 3) < 1 &&
-        play.getBoundingClientRect().left === JSON.parse(initialPositions)[0].left, "Bottom-left Play controls");
+        Math.abs(muteButton.getBoundingClientRect().bottom - stage.clientHeight + margin) < 1 &&
+        Math.abs(build.getBoundingClientRect().left + muteButton.getBoundingClientRect().right - innerWidth) < 1,
+        "Centre Play controls");
       assert(leftBounds.left === margin && rightBounds.right === innerWidth - margin &&
         [leftBounds, rightBounds].every(rect => rect.top === margin && rect.bottom === stage.clientHeight - margin &&
           rect.width >= 48), "Inset Play Mode arrows");
@@ -77,6 +88,7 @@ window.addEventListener("load", async () => {
       play.click();
       await Promise.all(playWorld.getAnimations().map(animation => animation.finished));
       assert(stage.dataset.mode === "build" && !visible(navigation) && !board.inert && !chest.inert &&
+        modeToggle.ariaChecked === "false" &&
         snapshot() === initial && buildPositions() === initialPositions, "Restore Build Mode");
       assert(muteButton.getAttribute("aria-pressed") !== pressed, "Keep audio state across modes");
       muteButton.click();
@@ -103,6 +115,18 @@ window.addEventListener("load", async () => {
     };
     await settle();
     const button = add.getBoundingClientRect();
+    const outline = build.querySelector("img");
+    const animals = play.querySelector("img");
+    await Promise.all([outline.decode(), animals.decode()]);
+    const opacity = Number(getComputedStyle(outline).opacity);
+    assert(outline.getAttribute("src") === "assets/build-outline.webp" && opacity > 0 && opacity < 1,
+      "Show the translucent animal outline for Build");
+    assert(animals.getAttribute("src") === "assets/play-animals.webp", "Show the completed pair for Play");
+    const net = new Image();
+    net.src = add.querySelector(".fishing-net").getAttribute("href");
+    await net.decode();
+    const rocking = add.querySelector("svg").getAnimations().some(a => a.animationName === "rock-net");
+    assert(rocking === !reducedMotion.matches, "Rock only the net when motion is allowed");
     const body = slots.get("body").button.getBoundingClientRect();
     assert(button.left < body.right && button.right > body.left &&
       button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
@@ -113,7 +137,7 @@ window.addEventListener("load", async () => {
     const before = state();
     const url = location.href;
     let plays = 0;
-    play.addEventListener("click", () => plays++);
+    modeToggle.addEventListener("click", () => plays++);
     add.click();
     assert(!plays, "Add must not activate Play Mode");
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -123,7 +147,7 @@ window.addEventListener("load", async () => {
     for (const [element, property] of [[add, "disabled"], [add, "hidden"], [stage, "inert"]]) {
       element[property] = true;
       await Promise.resolve();
-      assert(!assistanceTimers.size, "Cancel hints when the plus becomes unavailable");
+      assert(!assistanceTimers.size, "Cancel hints when the net becomes unavailable");
       element[property] = false;
       await Promise.resolve();
       assert(assistanceTimers.size, "Restart from availability");
@@ -139,8 +163,8 @@ window.addEventListener("load", async () => {
       "Reload hybrid pieces");
     assert(state() === before, "Preserve completed board and chest");
     assert(visible(play) && play.getBoundingClientRect().right < muteButton.getBoundingClientRect().left,
-      "Reveal the portal before flight");
-    assert(Math.abs(add.getBoundingClientRect().width - play.getBoundingClientRect().width * 2 / 3) < 1, "Keep plus size");
+      "Reveal the mode toggle before flight");
+    assert(build.getBoundingClientRect().right === play.getBoundingClientRect().left, "Adjacent mode icons");
     assert(checked() && chimes === 1, "Confirm successful save once");
     add.click();
     assert(writes === 2, "Ignore taps on the checkmark");
@@ -173,15 +197,15 @@ window.addEventListener("load", async () => {
     assert(checked() && stage.inert, "Keep confirmation visible after arrival");
     await feedback.finished;
     await new Promise(requestAnimationFrame);
-    assert(!stage.inert && !parts.size && !visible(add) && layEgg.disabled && reset.disabled, "Reset after arrival");
+    assert(!stage.inert && !parts.size && !visible(add) && reset.disabled, "Reset after arrival");
     assert(stage.dataset.scene === world && [...slots.values()].every(s => visible(s.outlineSlot)), "Keep world and outline");
     assert((await store.getAll()).length === 1 && (await store.get(first.id)), "One committed animal after reset");
 
-    assert(visible(play) && !assistanceTarget, "Start a fresh portal hint delay");
+    assert(visible(play) && !assistanceTarget, "Start a fresh mode toggle hint delay");
     await new Promise(resolve => setTimeout(resolve, assistanceTimings.normal.highlight + 100));
-    assert(assistanceTarget === play, "Suggest the portal after transfer");
+    assert(assistanceTarget === play, "Suggest the mode toggle after transfer");
     await roundTrip();
-    assert(visible(play) && !play.classList.contains("assistance-highlight"), "Keep portal unlocked after return");
+    assert(visible(play) && !play.classList.contains("assistance-highlight"), "Keep mode toggle unlocked after return");
     const rebuild = () => record.pieces.forEach(piece => place(piece.slot, piece.animal));
     rebuild();
     await settle();
@@ -193,12 +217,10 @@ window.addEventListener("load", async () => {
     await new Promise(requestAnimationFrame);
     assert(!stage.inert && !parts.size && !board.getAnimations().length && writes === 3, "Recover after interrupted flight");
     rebuild();
-    layEgg.click();
-    assert(effects.querySelector(".laid-egg"), "Lay egg");
     stopCelebration();
     parts.delete("head");
     drawBoard();
-    assert(!visible(add) && layEgg.disabled && !reset.disabled, "Removed piece");
+    assert(!visible(add) && !reset.disabled, "Removed piece");
     place("head", "tiger");
     assert(!add.disabled && !checked(), "Removing and replacing a piece clears confirmation");
     reset.click();

@@ -94,5 +94,5 @@ function createPlayCamera(world, navigation) {
     navigation.hidden = true;
   }
 
-  return {start, stop};
+  return {prepare: animals.prepare, start, stop};
 }

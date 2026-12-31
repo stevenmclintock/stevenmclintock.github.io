@@ -52,7 +52,7 @@ sceneButton.onclick = () => {
   if (!sceneButton.disabled) setScenePicker(sceneOptions.inert);
 };
 document.addEventListener("pointerdown", event => {
-  if (!sceneOptions.inert && !event.target.closest("#scene-picker, #play-mode") && !board.inert) setScenePicker(false);
+  if (!sceneOptions.inert && !event.target.closest("#scene-picker, #mode-toggle") && !board.inert) setScenePicker(false);
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !board.inert && !sceneOptions.inert) setScenePicker(false);

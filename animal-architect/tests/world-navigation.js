@@ -146,7 +146,13 @@ window.addEventListener("load", async () => {
     sceneButton.click();
     const stableOption = sceneOptions.querySelector('[data-scene="stable"]');
     assert(!sceneOptions.inert && stableOption.title === "Stable world", "Offer Stable World in the picker");
-    await stableOption.firstElementChild.decode();
+    for (const option of sceneOptions.children) {
+      const preview = option.firstElementChild;
+      await preview.decode();
+      assert(preview.getAttribute("src") === sceneIcon(option.dataset.scene) &&
+        preview.naturalWidth >= 192, "Load each world's illustrated preview");
+      assert(option.offsetWidth > sceneButton.offsetWidth, "Give previews larger touch targets");
+    }
     stableOption.click();
     assert(sceneOptions.inert && stableOption.disabled && stage.dataset.scene === "stable", "Enter Stable World");
     const stableBackground = new Image();
