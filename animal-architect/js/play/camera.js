@@ -6,7 +6,7 @@ function createPlayCamera(world, navigation) {
   let frame;
   let listeners;
 
-  const animals = createPlayAnimals(world, move, () => !!active);
+  const animals = createPlayAnimals(world, move, () => !!active, startPan);
 
   let height = world.clientHeight;
   new ResizeObserver(() => {
@@ -37,9 +37,21 @@ function createPlayCamera(world, navigation) {
   function cancel() {
     if (!active) return;
     cancelAnimationFrame(frame);
-    const {button, pointerId} = active;
+    const {target, pointerId} = active;
     active = null;
-    if (button.hasPointerCapture(pointerId)) button.releasePointerCapture(pointerId);
+    if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
+  }
+
+  function startPan(event) {
+    world.setPointerCapture(event.pointerId);
+    active = {target: world, pointerId: event.pointerId, x: event.clientX};
+  }
+
+  function pan(event) {
+    if (active?.target !== world || active.pointerId !== event.pointerId) return;
+    const distance = active.x - event.clientX;
+    active.x = event.clientX;
+    if (distance) move(distance);
   }
 
   function press(event) {
@@ -48,7 +60,7 @@ function createPlayCamera(world, navigation) {
     const speed = Math.max(180, Math.min(360, world.clientWidth * .32));
     button.setPointerCapture(event.pointerId);
     active = {
-      button, pointerId: event.pointerId, origin: position,
+      target: button, pointerId: event.pointerId, origin: position,
       velocity: speed * Number(button.dataset.direction), last: performance.now()
     };
     frame = requestAnimationFrame(tick);
@@ -56,7 +68,9 @@ function createPlayCamera(world, navigation) {
 
   function finish(event) {
     if (event.pointerId !== active?.pointerId) return;
-    if (event.type === "pointerup") {
+    if (event.type === "pointerup" && active.target === world) {
+      pan(event);
+    } else if (event.type === "pointerup") {
       advance(performance.now());
       // A tap can end before the first frame. Finish its small step now,
       // without any momentum after release or extra travel on cancellation.
@@ -70,11 +84,14 @@ function createPlayCamera(world, navigation) {
     animals.start();
     listeners = new AbortController();
     const options = {signal: listeners.signal};
+    world.addEventListener("pointermove", pan, options);
+    for (const target of [world, ...navigation.children]) {
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        target.addEventListener(type, finish, options);
+      }
+    }
     for (const button of navigation.children) {
       button.addEventListener("pointerdown", press, options);
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-        button.addEventListener(type, finish, options);
-      }
       button.addEventListener("contextmenu", event => event.preventDefault(), options);
       button.addEventListener("click", event => {
         // Keyboard and assistive activation have no pointer travel.

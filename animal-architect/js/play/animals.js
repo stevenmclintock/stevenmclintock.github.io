@@ -46,7 +46,7 @@ function fieldSprite(animal) {
   return {node, targets};
 }
 
-function createPlayAnimals(world, pan, navigating) {
+function createPlayAnimals(world, pan, navigating, startPan) {
   const visible = new Map();
   let animals = [];
   let offset = 0;
@@ -123,7 +123,7 @@ function createPlayAnimals(world, pan, navigating) {
   function press(event) {
     if (drag || navigating() || event.button !== 0) return;
     const animal = pick(event.clientX, event.clientY);
-    if (!animal) return;
+    if (!animal) return startPan(event);
     world.setPointerCapture(event.pointerId);
     animals.splice(animals.indexOf(animal), 1);
     drag = {animal, origin: animal.position, offset, pointerId: event.pointerId,
