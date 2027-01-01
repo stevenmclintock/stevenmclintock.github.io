@@ -7,12 +7,12 @@
 /* One camera distance drives the grass and distant scenery. Keep the horizon
    at the same height on every screen, including very wide landscapes. */
 #play-world, #play-world::after {
-  background-image: url("../../assets/play-world.jpg");
+  background-image: url("../../assets/play-world.webp");
   background-size: auto 100%;
   background-repeat: repeat-x;
   background-position: calc(50% - var(--play-offset, 0px) * var(--speed, .5)) center;
 }
-/* The 4163 × 724 panorama fills the stage height. Bound only the painted distance. */
+/* The 4163 Ã— 724 panorama fills the stage height. Bound only the painted distance. */
 @supports (background-position: mod(1px, 575dvh) center) {
   #play-world, #play-world::after {
     background-position: calc(50% - mod(var(--play-offset, 0px) * var(--speed, .5), 575dvh)) center;
@@ -37,12 +37,16 @@
   pointer-events: none;
 }
 #play-navigation button {
-  position: absolute; inset-block: 0;
+  position: absolute; top: 50%; translate: 0 -50%; height: 35dvh;
   padding: 0;
-  width: calc(clamp(48px, 7vw, 90px) + var(--safe));
+  width: clamp(36px, 7vmin, 68px);
   border-color: #fffdf58c;
   pointer-events: auto; touch-action: none;
   -webkit-touch-callout: none;
+}
+#play-navigation button::before { width: min(80%, 40px); }
+#play-navigation button::after {
+  content: ""; position: absolute; inset: 0 -6px;
 }
 #play-navigation button:not(:active) {
   box-shadow: inset 1px 2px 3px #fffdf59c, inset -1px -2px 4px #25453947,
@@ -50,11 +54,11 @@
 }
 #play-navigation [data-direction="-1"] {
   --safe: env(safe-area-inset-left, 0px);
-  left: 0; padding-left: var(--safe);
+  left: var(--safe);
 }
 #play-navigation [data-direction="1"] {
   --safe: env(safe-area-inset-right, 0px);
-  right: 0; padding-right: var(--safe);
+  right: var(--safe);
 }
 #play-navigation [data-direction="-1"]::before { rotate: 135deg; }
 #play-navigation [data-direction="1"]::before { rotate: -45deg; }

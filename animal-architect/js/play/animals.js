@@ -180,13 +180,11 @@ function createPlayAnimals(world, pan, navigating, startPan) {
     const {signal} = session;
     pending.then(() => savedAnimals.getAll()).then(records => {
       if (signal.aborted) return;
-      let newest;
-      animals = populateField(records, animal => {
-        persist(animal);
-        if (animal.id > lastArrival) newest = animal;
-      });
+      animals = populateField(records, persist);
+      // On reload even the newest animal may already have a saved position.
+      const newest = animals.at(-1);
       sortAnimals();
-      if (newest && !drag && !navigating()) {
+      if (newest?.id > lastArrival && !drag && !navigating()) {
         lastArrival = newest.id;
         pan(newest.position.x * world.clientHeight - offset);
       } else render();

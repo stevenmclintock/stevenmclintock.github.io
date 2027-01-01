@@ -68,7 +68,7 @@
 }
 /* Short tails have extra transparent canvas on the right. Keep their tips
    exposed while the root stays behind the body. */
-.slot.tail:is([data-animal="polar-bear"], [data-animal="sheep"], [data-animal="pig"]) img {
+.slot.tail:is([data-animal="arctic-reindeer"], [data-animal="polar-bear"], [data-animal="sheep"], [data-animal="pig"]) img {
   translate: 17% 0;
 }
 .slot.tail[data-animal="chicken"] img { translate: 8% 0; }

@@ -59,7 +59,7 @@ async function worldIcons(page) {
       .composite([{input: padded, blend: "dest-out"}]).png().toBuffer();
     const left = Math.round((256 - info.width) / 2);
     const top = Math.round((256 - info.height) / 2) + 8;
-    await sharp(asset(scene + ".jpg")).resize(256, 256, {position: focus[scene] || "centre"})
+    await sharp(asset(scene + ".webp")).resize(256, 256, {position: focus[scene] || "centre"})
       .composite([{input: halo, left: left - 12, top: top - 12}, {input: shadow, left, top}])
       .webp({quality: 92}).toFile(asset("scene-" + scene + ".webp"));
   }

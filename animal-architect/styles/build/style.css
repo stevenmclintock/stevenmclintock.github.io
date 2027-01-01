@@ -4,13 +4,14 @@
   --chest-width: min(36vw, 510px);
   --edge: 10px;
   --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
-  --control-size: clamp(58px, 6vw, 77px);
+  --base-control-size: clamp(64px, 6.6vw, 85px);
+  --control-size: calc(var(--base-control-size) * 1.1);
   --controls-bottom: max(var(--edge), env(safe-area-inset-bottom));
   --clearing-wash: radial-gradient(ellipse clamp(175px, 35vw, 470px) 55% at var(--play-center) 47%,
     var(--clearing-light) 12%, var(--clearing-edge) 64%, transparent);
 
   position: relative; height: 100%; overflow: hidden;
-  background: var(--scene-wash), var(--scene-image, url("../../assets/jungle.jpg")) center 56% / cover, #dce3c7;
+  background: var(--scene-wash), var(--scene-image, url("../../assets/jungle.webp")) center 56% / cover, #dce3c7;
 }
 #stage[data-scene="ocean"] { --glass-tint: #bdebe6e6; }
 #stage[data-scene="clouds"] { --glass-tint: #d4e3f9e6; background-position: center bottom; }
@@ -52,9 +53,9 @@
 @media (orientation: portrait) and (max-width: 600px) {
   #stage {
     --play-height: 60%; --play-center: 50%;
-    --control-size: clamp(46px, 6dvh, 58px);
+    --base-control-size: clamp(64px, 8.4dvh, 81px);
     /* Keep the fitted pieces together on tall phones and leave room for controls. */
-    --board-height: min(calc(48% - env(safe-area-inset-top)), 100vw);
+    --board-height: min(calc(min(48%, var(--play-height) - var(--control-size) - 12px) - env(safe-area-inset-top)), 100vw);
     /* Center the board between the safe top edge and the row of glass buttons. */
     --board-top: max(env(safe-area-inset-top),
       (var(--play-height) - var(--edge) - var(--control-size) + env(safe-area-inset-top) - var(--board-height)) / 2);
@@ -86,7 +87,8 @@
   }
 }
 @media (orientation: landscape) and (max-height: 450px) {
-  #stage { --control-size: 46px; }
+  #stage { --base-control-size: 64px; }
+  #board { top: 43%; height: 84%; }
 }
 
 /* Fade inert Build controls outside the centred Play row. */

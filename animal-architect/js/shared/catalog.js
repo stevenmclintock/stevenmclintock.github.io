@@ -88,5 +88,5 @@ const scenes = Object.keys(worlds);
 const worldAnimals = scene => collections.find(([, animals]) =>
   animals.includes(worlds[scene].outline))[1];
 const firstWorldAnimal = scene => worldAnimals(scene)[0];
-const sceneImage = scene => "assets/" + scene + ".jpg";
+const sceneImage = scene => "assets/" + scene + ".webp";
 const sceneIcon = scene => "assets/scene-" + scene + ".webp";

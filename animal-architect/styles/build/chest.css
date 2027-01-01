@@ -1,5 +1,5 @@
 #chest {
-  --chest-art: url("../../assets/chest-tray.png");
+  --chest-art: url("../../assets/chest-tray.webp");
   position: absolute; inset: var(--edge) var(--edge) var(--edge) auto;
   width: var(--chest-width);
   display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px;

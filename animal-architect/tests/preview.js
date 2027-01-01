@@ -30,7 +30,6 @@ window.addEventListener("load", async () => {
   };
   try {
     document.querySelector("#start").click();
-    const left = muteButton.getBoundingClientRect().left;
     assert(!visible(play) && !visible(add) && !visible(navigation), "Initial control visibility");
     const controls = document.querySelector("#play-controls").getBoundingClientRect();
     const chestBounds = chest.getBoundingClientRect();
@@ -76,8 +75,8 @@ window.addEventListener("load", async () => {
         Math.abs(build.getBoundingClientRect().left + muteButton.getBoundingClientRect().right - innerWidth) < 1,
         "Centre Play controls");
       assert(leftBounds.left === margin && rightBounds.right === innerWidth - margin &&
-        [leftBounds, rightBounds].every(rect => rect.top === margin && rect.bottom === stage.clientHeight - margin &&
-          rect.width >= 48), "Inset Play Mode arrows");
+        [leftBounds, rightBounds].every(rect => Math.abs(rect.top + rect.bottom - stage.clientHeight) < 1 &&
+          Math.abs(rect.height - stage.clientHeight * .35) < 1 && rect.width >= 36), "Inset Play Mode arrows");
       const distance = () => parseFloat(playWorld.style.getPropertyValue("--play-offset")) || 0;
       const origin = distance();
       leftArrow.click();
@@ -132,7 +131,8 @@ window.addEventListener("load", async () => {
       button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
     assert(!visible(play) && visible(add), "Completion unlocks saving only");
     await roundTrip();
-    assert(left === muteButton.getBoundingClientRect().left, "Stable controls");
+    assert(visible(reset) && Math.abs(muteButton.getBoundingClientRect().left +
+      reset.getBoundingClientRect().right - controls.left - controls.right) < 1, "Centre controls with trash");
     const state = () => JSON.stringify([[...parts], stage.dataset.scene, tray.innerHTML, outlineLayer.innerHTML]);
     const before = state();
     const url = location.href;
@@ -220,7 +220,7 @@ window.addEventListener("load", async () => {
     stopCelebration();
     parts.delete("head");
     drawBoard();
-    assert(!visible(add) && !reset.disabled, "Removed piece");
+    assert(!visible(add) && reset.disabled && !visible(reset), "Removed piece");
     place("head", "tiger");
     assert(!add.disabled && !checked(), "Removing and replacing a piece clears confirmation");
     reset.click();

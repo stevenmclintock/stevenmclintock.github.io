@@ -84,6 +84,7 @@ addAnimal.addEventListener("click", async () => {
   try {
     await saveCompletedAnimal();
     committed = true;
+    reset.hidden = reset.disabled = true;
     modeToggle.hidden = false;
     playSound("saved");
     addAnimal.classList.add("saved");
@@ -110,7 +111,7 @@ function updateSaveButton() {
 
 function drawBoard() {
   updateSaveButton();
-  reset.disabled = parts.size === 0;
+  reset.hidden = reset.disabled = !animalIsComplete();
   const scene = stage.dataset.scene ?? "jungle";
   const outlineAnimal = animalOutline(scene, parts);
   for (const [key, {button, image, outlineSlot, outlineImage, part, label}] of slots) {

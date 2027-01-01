@@ -27,6 +27,9 @@ window.addEventListener("load", async () => {
     addAnimal.click();
     while (stage.inert) await new Promise(requestAnimationFrame);
     assert(!modeToggle.hidden && !parts.size, "Transfer the new elephant");
+    // Simulate a reload after a previous session placed the newest animal offscreen.
+    const saved = (await store.getAll()).at(-1);
+    await store.setPosition(saved.id, {x: 4, y: .8});
     await enter();
     const elephant = playWorld.querySelector('[data-animal="elephant"]').closest(".resident");
     const box = elephant.getBoundingClientRect();

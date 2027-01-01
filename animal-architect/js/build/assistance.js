@@ -180,7 +180,7 @@ function demonstrateAssistance(source, destination) {
   const pose = (left, top, scale, opacity, offset) => ({
     transform: `translate(${left}px, ${top}px)
       translate(calc(-1 * var(--paw-tip-x)), calc(-1 * var(--paw-tip-y)))
-      scale(${scale})`,
+      rotate(${source === playIcon ? 165 : 0}deg) scale(${scale})`,
     opacity, offset,
   });
   assistancePaw.hidden = false;

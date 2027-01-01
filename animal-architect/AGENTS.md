@@ -11,6 +11,7 @@ Work from the local Windows checkout and test changes there.
 - Reveal the shared Liquid Glass mode toggle after the first committed save or when a resolvable saved animal exists at startup. Keep both icons visible, a semi-transparent jungle monkey outline for Build and a full-colour completed macaw and tiger for Play. Use a single switch. Pressing anywhere on it changes modes. Synchronize the sliding glass indicator and checked state with the active mode and respect reduced motion.
 - Centre one evenly spaced bottom row within the Build playfield or the full Play screen, respecting safe areas. Order visible controls as mode toggle, mute, world picker and trash. In Build, keep them above the chest when it sits below the board. Preserve audio state. Reverse the world transition on return, respect reduced motion and guard against overlapping switches, drags and saves. Keep Build Mode mounted but inert during travel and play. Preserve the world, outline, pieces, chest position and contextual controls. Cancel assistance on departure and restart its idle period on return.
 - Modes may use shared code. Never call another mode's internals or depend on its DOM, styles or mutable state. Shared code must work independently of either mode.
+- Show and enable trash only for a complete, unsaved animal in Build Mode.
 - Keep the animal and world catalog, audio, preferences and common DOM helpers in `js/shared/`. Keep the catalog usable by the service worker without a DOM. Use `styles/shared/` for base styles and reusable Liquid Glass buttons. Keep feature-specific code with its mode until there is a concrete reason to share it.
 - Keep a single asset tree in `assets/`. CSS in mode and shared folders references it via `../../assets/`.
 
@@ -37,6 +38,10 @@ Design every gameplay interaction for preschool-aged children who are still deve
 ## Game implementation
 
 Include only animals with their own head, body, tail, and reusable leg or foot pieces. Every animal must have its own artwork for all four piece types. Use pieces from the same animal for its world outline and matching-piece suggestions.
+
+Review every completed animal in Build and Play at phone and desktop sizes. Make sure each tail extends visibly beyond the body with a natural length and an attached root. Check the outline and mixed animals after adjusting shared placement.
+
+Optimise new and existing images when adding or changing artwork. Compare encoded sizes, retain sharp detail and transparency at display size, and keep the smaller high-quality version. Check large assets especially, avoid repeated lossy encoding and update all references and offline cache entries after format changes.
 
 Regenerate the touch masks with `tests/generate-piece-masks.ps1` after adding or changing animal artwork so direct touches follow each piece's visible shape, including during file launches.
 

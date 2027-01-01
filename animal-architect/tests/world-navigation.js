@@ -47,6 +47,11 @@ window.addEventListener("load", async () => {
       place("front", foreignBody);
       expectChest(scene, "leg", foreignBody, true);
       reset.click();
+      assert(reset.hidden && reset.disabled && parts.size === 4, "Protect an incomplete animal");
+      place("back", matching);
+      firstAnimalComplete = false; // Keep testing onboarding highlights after reset.
+      assert(!reset.hidden && !reset.disabled, "Offer trash on completion");
+      reset.click();
       assert(parts.size === 0, "Clear all pieces with the trash button");
       expectChest(scene, "head", defaultAnimal, true);
 
@@ -169,7 +174,7 @@ window.addEventListener("load", async () => {
       Object.values(welcomeCreature).includes(animal)));
     assert(welcomeWorlds.length === 4, "Mix four worlds in the splash creature");
     const welcomeArt = document.querySelector(".welcome-creature");
-    assert(welcomeArt?.getAttribute("src") === "assets/welcome-jungle-bumble.png", "Show Jungle Bumble");
+    assert(welcomeArt?.getAttribute("src") === "assets/welcome-jungle-bumble.webp", "Show Jungle Bumble");
     await welcomeArt.decode();
     await buildFromChests("rainbow", welcomeCreature);
     stopCelebration();

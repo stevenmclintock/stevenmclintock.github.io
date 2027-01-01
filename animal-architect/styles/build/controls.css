@@ -29,7 +29,9 @@
 }
 [data-mode="build"] #play-controls:has(#mode-toggle:not([hidden])) {
   --size: min(var(--control-size), (var(--room) - 12px) / 5);
-  width: calc(5 * var(--size) + 3 * var(--gap));
+}
+[data-mode="build"] #play-controls:has(#mode-toggle:not([hidden])):has(#reset[hidden]) {
+  --size: min(var(--control-size), (var(--room) - 8px) / 4);
 }
 [data-mode="play"] #play-controls {
   --room: 100vw;
@@ -98,7 +100,7 @@
 #add-animal {
   position: absolute; z-index: 8; left: var(--play-center); top: 42%;
   transform: translate(-25%, -50%); padding: 0;
-  width: min(calc(var(--control-size) * 3.3), 48vw, 50dvh); aspect-ratio: 5 / 4;
+  width: min(calc(var(--base-control-size) * 3.3), 48vw, 50dvh); aspect-ratio: 5 / 4;
   background: transparent; border: none; touch-action: manipulation;
   filter: drop-shadow(0 2px 2px #31190675);
 }
@@ -114,7 +116,13 @@
 }
 #add-animal.saved svg { filter: drop-shadow(0 0 3px white) drop-shadow(0 0 6px white); }
 #play-controls button:disabled { cursor: default; }
-#play-controls #reset:disabled img { opacity: .48; }
+#add-animal.saved { top: 50%; transform: translate(-50%, -50%); }
+@media (orientation: portrait) and (max-width: 600px) {
+  #add-animal.saved { top: calc(var(--board-top) + var(--board-height) / 2); }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #add-animal, #add-animal.saved { top: 43%; }
+}
 /* Centre the previews over the board even when saving unlocks the mode toggle. */
 #scene-options {
   --offset: 0px;
@@ -130,6 +138,12 @@
 }
 #mode-toggle:not([hidden]) ~ #scene-picker #scene-options {
   --offset: calc(-1 * var(--size) - var(--gap) / 2);
+}
+#play-controls:has(#reset[hidden]) #scene-options {
+  --offset: calc((var(--size) + var(--gap)) / -2);
+}
+#play-controls:has(#reset[hidden]):has(#mode-toggle:not([hidden])) #scene-options {
+  --offset: calc(-1.5 * var(--size) - var(--gap));
 }
 #play-controls #scene-options button {
   --stack-row: var(--grid-row);
@@ -155,7 +169,11 @@
     opacity .2s ease-out var(--reveal-delay), scale .16s;
 }
 #scene-options button:disabled {
-  box-shadow: 0 0 0 2px #315848, 0 0 0 4px #fffef2, 0 3px 10px #163c3140;
+  filter: grayscale(1);
+  box-shadow: none;
+}
+#scene-options button:disabled img {
+  filter: contrast(.45) brightness(1.25);
 }
 
 @media (orientation: portrait) and (max-width: 600px) {

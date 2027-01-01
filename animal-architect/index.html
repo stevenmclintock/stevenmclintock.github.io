@@ -76,7 +76,7 @@
         content: "";
         position: absolute; left: 50%; top: 50%; translate: -50% -50%;
         width: 136%; aspect-ratio: 2.97;
-        background: url("assets/welcome-splash.png") 50% 91% / 147.0588% auto no-repeat;
+        background: url("assets/welcome-splash.webp") 50% 91% / 147.0588% auto no-repeat;
         mask-image: linear-gradient(to right, transparent, #000 8% 92%, transparent),
                     linear-gradient(to bottom, transparent, #000 10% 90%, transparent);
         mask-composite: intersect;
@@ -113,7 +113,7 @@
       <div id="board" class="animal-layout"></div>
       <button id="add-animal" type="button" aria-label="Add animal to Play Mode" title="Add animal to Play Mode" hidden>
         <svg aria-hidden="true" viewBox="0 0 200 160" fill="none" stroke-linejoin="round" stroke-linecap="round">
-          <image class="fishing-net" href="assets/fishing-net.png" x="5" y="4" width="190" height="152"/>
+          <image class="fishing-net" href="assets/fishing-net.webp" x="5" y="4" width="190" height="152"/>
           <path class="save-check" d="M55 80 85 110 145 45" stroke="#202824" stroke-width="10"/>
         </svg>
       </button>
@@ -146,7 +146,7 @@
           </button>
           <div id="scene-options" role="group" aria-label="Worlds" inert></div>
         </div>
-        <button id="reset" class="glass-button" type="button" aria-label="Start over" title="Start over" disabled>
+        <button id="reset" class="glass-button" type="button" aria-label="Start over" title="Start over" hidden disabled>
           <img src="assets/trash.webp" alt="">
         </button>
       </div>
@@ -165,15 +165,15 @@
         </div>
         <div id="part-shortcuts" role="group" aria-label="Choose a treasure chest"></div>
       </section>
-      <div id="assistance-paw" aria-hidden="true" hidden><img src="assets/leopard-paw.png" alt="" draggable="false"></div>
+      <div id="assistance-paw" aria-hidden="true" hidden><img src="assets/leopard-paw.webp" alt="" draggable="false"></div>
     </section>
   </main>
   <dialog id="welcome" aria-labelledby="game-title" aria-describedby="welcome-description">
     <h1 id="game-title" class="sr">Animal Architect</h1>
     <p id="welcome-description" class="sr">Mix, match and create your own wild creatures! This creature has a tiger head, a bumblebee body, a chicken tail and two unicorn hooves.</p>
-    <img class="welcome-art" src="assets/welcome-splash.png" width="1086" height="1448" alt="">
-    <img class="welcome-creature" src="assets/welcome-jungle-bumble.png" width="820" height="540" alt="">
-    <button id="start" type="button" autofocus><span class="sr">Let’s build!</span></button>
+    <img class="welcome-art" src="assets/welcome-splash.webp" width="1086" height="1448" alt="">
+    <img class="welcome-creature" src="assets/welcome-jungle-bumble.webp" width="820" height="540" alt="">
+    <button id="start" type="button" autofocus><span class="sr">Letâ€™s build!</span></button>
   </dialog>
   <audio id="game-music" src="assets/game-music.mp3" preload="auto" loop></audio>
   <div id="announcement" class="sr" role="status"></div>

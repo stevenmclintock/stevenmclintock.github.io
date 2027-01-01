@@ -57,12 +57,13 @@ function createPlayCamera(world, navigation) {
   function press(event) {
     if (animals.dragging || active || event.button !== 0) return;
     const button = event.currentTarget;
-    const speed = Math.max(180, Math.min(360, world.clientWidth * .32));
+    const speed = Math.max(216, Math.min(432, world.clientWidth * .384));
     button.setPointerCapture(event.pointerId);
     active = {
       target: button, pointerId: event.pointerId, origin: position,
       velocity: speed * Number(button.dataset.direction), last: performance.now()
     };
+    move(Math.sign(active.velocity) * 4);
     frame = requestAnimationFrame(tick);
   }
 

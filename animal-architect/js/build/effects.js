@@ -34,7 +34,7 @@ function animateEffect(element, frames, timing) {
 }
 
 reset.onclick = () => {
-  if (reset.disabled) return;
+  if (reset.disabled || reset.inert || stage.inert || activeDrag || !animalIsComplete()) return;
   const returns = [];
   const stageBounds = stage.getBoundingClientRect();
   if (!reducedMotion.matches) {
