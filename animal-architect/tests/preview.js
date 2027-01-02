@@ -114,6 +114,10 @@ window.addEventListener("load", async () => {
     };
     await settle();
     const button = add.getBoundingClientRect();
+    const field = board.getBoundingClientRect();
+    assert(Math.abs(button.left + button.width / 2 - field.left - field.width / 2) < 1 &&
+      Math.abs(button.top + button.height / 2 - field.top - field.height / 2) < 1,
+      "Centre the wand over the completed animal");
     const outline = build.querySelector("img");
     const animals = play.querySelector("img");
     await Promise.all([outline.decode(), animals.decode()]);
@@ -121,12 +125,14 @@ window.addEventListener("load", async () => {
     assert(outline.getAttribute("src") === "assets/build-outline.webp" && opacity > 0 && opacity < 1,
       "Show the translucent animal outline for Build");
     assert(animals.getAttribute("src") === "assets/play-animals.webp", "Show the completed pair for Play");
-    const net = new Image();
-    net.src = add.querySelector(".fishing-net").getAttribute("href");
-    await net.decode();
-    const rocking = add.querySelector("svg").getAnimations().some(a => a.animationName === "rock-net");
-    assert(rocking === !reducedMotion.matches, "Rock only the net when motion is allowed");
+    const wand = new Image();
+    wand.src = add.querySelector(".transport-wand").getAttribute("href");
+    await wand.decode();
+    const rocking = add.querySelector("svg").getAnimations().some(a => a.animationName === "rock-wand");
+    assert(rocking === !reducedMotion.matches, "Rock only the wand when motion is allowed");
     const body = slots.get("body").button.getBoundingClientRect();
+    const handle = document.elementFromPoint(button.left + button.width * .89, button.top + button.height * .88);
+    assert(add.contains(handle), "Keep the wand handle visible and tappable over completed pieces");
     assert(button.left < body.right && button.right > body.left &&
       button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
     assert(!visible(play) && visible(add), "Completion unlocks saving only");
@@ -139,7 +145,7 @@ window.addEventListener("load", async () => {
     let plays = 0;
     modeToggle.addEventListener("click", () => plays++);
     add.click();
-    assert(!plays, "Add must not activate Play Mode");
+    assert(!plays && writes === 1, "Save immediately without activating Play Mode");
     await new Promise(resolve => setTimeout(resolve, 0));
     assert(!visible(play) && !pawVisible() && !chimes, "No confirmation on failure");
     assert(writes === 1 && location.href === url && state() === before, "Failed save preserves the board");
@@ -147,7 +153,7 @@ window.addEventListener("load", async () => {
     for (const [element, property] of [[add, "disabled"], [add, "hidden"], [stage, "inert"]]) {
       element[property] = true;
       await Promise.resolve();
-      assert(!assistanceTimers.size, "Cancel hints when the net becomes unavailable");
+      assert(!assistanceTimers.size, "Cancel hints when the wand becomes unavailable");
       element[property] = false;
       await Promise.resolve();
       assert(assistanceTimers.size, "Restart from availability");

@@ -82,8 +82,11 @@
 }
 
 @media (orientation: portrait) and (max-width: 600px) and (max-height: 500px) {
-  #stage:is([data-scene="ocean"], [data-scene="clouds"], [data-scene="rainbow"]) #board {
-    height: calc(var(--board-height) - 28px);
+  #stage:is([data-scene="ocean"], [data-scene="clouds"], [data-scene="rainbow"]) {
+    --board-trim: 28px;
+  }
+  #board {
+    height: calc(var(--board-height) - var(--board-trim, 0px));
   }
 }
 @media (orientation: landscape) and (max-height: 450px) {

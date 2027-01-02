@@ -1,13 +1,13 @@
 #add-animal:not(.saved) .save-paw,
-#add-animal.saved .fishing-net { display: none; }
+#add-animal.saved .transport-wand { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #stage[data-mode="build"]:not([inert]) #add-animal:not(.saved) svg {
     transform-origin: 68% 30%;
-    animation: rock-net 3.8s ease-in-out infinite;
+    animation: rock-wand 3.8s ease-in-out infinite;
   }
   #add-animal.saved svg { animation: saved-jiggle .4s ease-in-out 3; }
 }
-@keyframes rock-net {
+@keyframes rock-wand {
   0%, 100% { rotate: -3deg; }
   50% { rotate: 3deg; }
 }
@@ -98,30 +98,28 @@
   #play-controls { transition: left .36s ease, width .36s ease, bottom .36s ease; }
 }
 #add-animal {
-  position: absolute; z-index: 8; left: var(--play-center); top: 42%;
-  transform: translate(-25%, -50%); padding: 0;
-  width: min(calc(var(--base-control-size) * 3.3), 48vw, 50dvh); aspect-ratio: 5 / 4;
+  position: absolute; z-index: 8; left: var(--play-center); top: 50%;
+  transform: translate(-50%, -50%); padding: 0;
+  --confirmation-width: min(calc(var(--base-control-size) * 3.3), 48vw, 50dvh);
+  width: calc(var(--confirmation-width) * 1.4); aspect-ratio: 5 / 4;
   background: transparent; border: none; touch-action: manipulation;
   filter: drop-shadow(0 2px 2px #31190675);
 }
 #add-animal:not([hidden]) { display: grid; place-items: center; }
 @media (orientation: portrait) and (max-width: 600px) {
-  #add-animal { top: calc(var(--board-top) + var(--board-height) * .42); }
+  #add-animal { top: calc(var(--board-top) + (var(--board-height) - var(--board-trim, 0px)) / 2); }
 }
 #play-controls img { width: 57%; height: 57%; pointer-events: none; }
 #add-animal svg { width: 100%; height: 100%; pointer-events: none; }
-/* Keep a generous, stationary target around the swaying rim, mesh and handle. */
+/* Leave room for the rocking star, vortex and lower-right handle. */
 #add-animal:not(.saved):not(:focus-visible) {
-  clip-path: polygon(0 0, 100% 0, 100% 22%, 70% 32%, 53% 100%, 12% 100%, 0 44%);
+  clip-path: polygon(-5% 8%, 30% -6%, 71% -6%, 71% 32%, 106% 76%, 106% 107%, 80% 107%, 39% 54%, -5% 62%);
 }
 #add-animal.saved svg { filter: drop-shadow(0 0 3px white) drop-shadow(0 0 6px white); }
 #play-controls button:disabled { cursor: default; }
-#add-animal.saved { top: 50%; transform: translate(-50%, -50%); }
-@media (orientation: portrait) and (max-width: 600px) {
-  #add-animal.saved { top: calc(var(--board-top) + var(--board-height) / 2); }
-}
+#add-animal.saved { width: var(--confirmation-width); }
 @media (orientation: landscape) and (max-height: 450px) {
-  #add-animal, #add-animal.saved { top: 43%; }
+  #add-animal { top: 43%; }
 }
 /* Centre the previews over the board even when saving unlocks the mode toggle. */
 #scene-options {
