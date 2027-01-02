@@ -1,34 +1,47 @@
 #play-world {
   position: absolute; inset: 0; z-index: 9;
-  background-color: #9ccc64;
+  background-color: #2285e8;
   opacity: 0; pointer-events: none;
+  --speed: .5;
+  --period: 391dvh;
+  --panorama: url("../../assets/play-world.webp");
 }
 
-/* One camera distance drives the grass and distant scenery. Keep the horizon
-   at the same height on every screen, including very wide landscapes. */
-#play-world, #play-world::after {
-  background-image: url("../../assets/play-world.webp");
-  background-size: auto 100%;
+/* Keep the original 5.75:1 panorama intact at 68% of the screen height.
+   Reflect the top edge into the extra sky to continue the jungle canopy. */
+#play-world, #play-world::before, #play-world::after {
+  background-image: var(--panorama);
   background-repeat: repeat-x;
-  background-position: calc(50% - var(--play-offset, 0px) * var(--speed, .5)) center;
+  background-size: var(--period) 68dvh;
+  background-position: calc(50% - var(--play-offset, 0px) * var(--speed)) 10dvh;
+  background-position-x: calc(50% - mod(var(--play-offset, 0px) * var(--speed), var(--period)));
 }
-/* The 4163 Ã— 724 panorama fills the stage height. Bound only the painted distance. */
-@supports (background-position: mod(1px, 575dvh) center) {
-  #play-world, #play-world::after {
-    background-position: calc(50% - mod(var(--play-offset, 0px) * var(--speed, .5), 575dvh)) center;
-  }
-}
-/* Keep the sky attached to the treetops and blend only across open grass. */
-#play-world::after {
+#play-world::before, #play-world::after {
   content: ""; position: absolute; inset: 0;
-  --speed: 1;
-  --blend: linear-gradient(transparent 61%, black 68%);
   -webkit-mask-image: var(--blend);
   mask-image: var(--blend);
 }
+#play-world::before {
+  bottom: 90%; transform: scaleY(-1);
+  background-size: var(--period) 136dvh;
+  background-position-y: top;
+  --blend: linear-gradient(black, transparent 85%);
+}
+/* Blend in the full-speed meadow below the landmarks. */
+#play-world::after {
+  --speed: 1;
+  --period: 718.75dvh;
+  background-size: var(--period) 125dvh;
+  background-position-y: bottom;
+  --blend: linear-gradient(transparent 51%, black 59%);
+}
+/* Soften distant detail behind the animals, fading out at the meadow. */
+.play-haze {
+  position: absolute; inset: 0 0 46%; pointer-events: none;
+  background: linear-gradient(#f4f8ff26, #f4f8ff52 45% 88%, transparent);
+}
 @media (prefers-reduced-motion: reduce) {
   #play-world { --speed: 1; }
-  #play-world::after { content: none; }
 }
 
 #stage[data-mode="play"] { --glass-tint: #dcefc6e6; }
@@ -75,13 +88,14 @@
 #play-world.exploring { pointer-events: auto; touch-action: none; }
 .resident {
   position: absolute; top: 0; left: 0; aspect-ratio: 1.32;
-  pointer-events: none; filter: drop-shadow(0 2px 2px #28341759);
+  pointer-events: none; --rim: drop-shadow(0 0 clamp(1px, .32dvh, 4px) #fffde5);
+  filter: var(--rim) drop-shadow(0 3px 3px #18251899);
 }
 .resident.grounded::before {
   content: ""; position: absolute; inset: 78% 18% 11%;
   background: radial-gradient(ellipse, #25321366, transparent 70%);
 }
-.resident.held { filter: drop-shadow(0 9px 6px #1f301980); }
+.resident.held { filter: var(--rim) drop-shadow(0 9px 6px #1f301980); }
 .resident.held::before { opacity: .4; }
 .resident .animal-layout { position: absolute; inset: 0; }
 .resident .slot { position: absolute; transform: translate(-50%, -50%); }

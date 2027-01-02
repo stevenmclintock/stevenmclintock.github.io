@@ -2,7 +2,8 @@
 
 // One unit is the height of the panorama. Its horizontal origin is the
 // centre of the opening view. Y marks the feet, so leave room above for the head.
-const playBounds = {top: .18, grass: .7, bottom: .975};
+const playScale = 1.25;
+const playBounds = {top: .18 * playScale, grass: .7, bottom: .975};
 
 function populateField(records, persist) {
   const animals = [];
@@ -11,8 +12,9 @@ function populateField(records, persist) {
     const animal = resolveSavedAnimal(record);
     if (!animal) continue;
     const {x, y} = record.position ?? {};
-    if (Number.isFinite(x) && Number.isFinite(y) && y >= playBounds.top && y <= playBounds.bottom) {
-      animal.position = {x, y};
+    // Keep older placements near the skyline in view without rewriting them.
+    if (Number.isFinite(x) && Number.isFinite(y) && y >= .18 && y <= playBounds.bottom) {
+      animal.position = {x, y: Math.max(playBounds.top, y)};
     } else {
       animal.position = {x: next, y: .745 + (animal.id * .618034 % 1) * .18};
       persist(animal);
@@ -66,7 +68,7 @@ function createPlayAnimals(world, pan, navigating, startPan) {
     offset = distance;
     const height = world.clientHeight;
     const middle = world.clientWidth / 2;
-    const range = middle + height * .3;
+    const range = middle + height * .3 * playScale;
     const min = (offset - range) / height;
     const max = (offset + range) / height;
     let low = 0, high = animals.length;
@@ -97,7 +99,7 @@ function createPlayAnimals(world, pan, navigating, startPan) {
       node.classList.toggle("held", held);
       node.style.zIndex = held ? 1001 : Math.round(y * 1000);
       node.classList.toggle("grounded", y >= playBounds.grass);
-      node.style.width = height * (.28 + Math.max(0, y - playBounds.grass) * .42) + "px";
+      node.style.width = height * playScale * (.28 + Math.max(0, y - playBounds.grass) * .42) + "px";
       node.style.transform = "translate(" + left + "px," + y * height + "px) translate(-50%, -86%)";
     }
   }
