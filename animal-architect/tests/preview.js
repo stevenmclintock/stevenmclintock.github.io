@@ -18,7 +18,7 @@ window.addEventListener("load", async () => {
     if (kind === "saved") chimes++;
     return originalSound(kind, ...args);
   };
-  const checked = () => getComputedStyle(add.querySelector(".save-check")).display !== "none";
+  const pawVisible = () => getComputedStyle(add.querySelector(".save-paw")).display !== "none";
   let writes = 0;
   const name = "preview-test-" + Date.now() + Math.random();
   const store = createAnimalStore(name);
@@ -141,7 +141,7 @@ window.addEventListener("load", async () => {
     add.click();
     assert(!plays, "Add must not activate Play Mode");
     await new Promise(resolve => setTimeout(resolve, 0));
-    assert(!visible(play) && !checked() && !chimes, "No confirmation on failure");
+    assert(!visible(play) && !pawVisible() && !chimes, "No confirmation on failure");
     assert(writes === 1 && location.href === url && state() === before, "Failed save preserves the board");
     assert(assistanceTimers.size, "Offer help again after a failed save");
     for (const [element, property] of [[add, "disabled"], [add, "hidden"], [stage, "inert"]]) {
@@ -156,7 +156,7 @@ window.addEventListener("load", async () => {
     add.click();
     assert(!assistanceTimers.size && !assistanceTarget && assistancePaw.hidden, "Suspend hints during save");
     assert(writes === 2, "Retry once while transaction is pending");
-    assert(!visible(play) && !checked() && !chimes, "Wait for commit");
+    assert(!visible(play) && !pawVisible() && !chimes, "Wait for commit");
     const first = await pending;
     const record = await createAnimalStore(name).get(first.id);
     assert(resolveSavedAnimal(record).pieces.every(piece => parts.get(piece.slot) === piece.animal),
@@ -165,15 +165,15 @@ window.addEventListener("load", async () => {
     assert(visible(play) && play.getBoundingClientRect().right < muteButton.getBoundingClientRect().left,
       "Reveal the mode toggle before flight");
     assert(build.getBoundingClientRect().right === play.getBoundingClientRect().left, "Adjacent mode icons");
-    assert(checked() && chimes === 1, "Confirm successful save once");
+    assert(pawVisible() && chimes === 1, "Confirm successful save once");
     add.click();
-    assert(writes === 2, "Ignore taps on the checkmark");
+    assert(writes === 2, "Ignore taps on the thumbs-up");
     const confirmation = () => add.querySelector("svg").getAnimations()[0] ?? add.getAnimations()[0];
     const feedback = confirmation();
-    assert(Math.round(feedback.effect.getComputedTiming().activeDuration) === 1200, "Full 1.2 second checkmark");
-    assert(reducedMotion.matches || feedback.animationName === "saved-jiggle", "Jiggle checkmark");
+    assert(Math.round(feedback.effect.getComputedTiming().activeDuration) === 1200, "Full 1.2 second thumbs-up");
+    assert(reducedMotion.matches || feedback.animationName === "saved-jiggle", "Jiggle thumbs-up");
     const flight = board.getAnimations()[0];
-    assert(stage.inert && flight && checked() && animalIsComplete(), "Fly as the checkmark appears");
+    assert(stage.inert && flight && pawVisible() && animalIsComplete(), "Fly as the thumbs-up appears");
     flight.pause();
     flight.currentTime = 0;
     const world = stage.dataset.scene;
@@ -194,7 +194,7 @@ window.addEventListener("load", async () => {
     assert(stage.inert && writes === 2 && animalIsComplete(), "Ignore taps during flight");
     flight.play();
     await flight.finished;
-    assert(checked() && stage.inert, "Keep confirmation visible after arrival");
+    assert(pawVisible() && stage.inert, "Keep confirmation visible after arrival");
     await feedback.finished;
     await new Promise(requestAnimationFrame);
     assert(!stage.inert && !parts.size && !visible(add) && reset.disabled, "Reset after arrival");
@@ -222,7 +222,7 @@ window.addEventListener("load", async () => {
     drawBoard();
     assert(!visible(add) && reset.disabled && !visible(reset), "Removed piece");
     place("head", "tiger");
-    assert(!add.disabled && !checked(), "Removing and replacing a piece clears confirmation");
+    assert(!add.disabled && !pawVisible(), "Removing and replacing a piece clears confirmation");
     reset.click();
     assert(!parts.size && !visible(add) && visible(play), "Reset");
     assert((await store.get(record.id)).pieces[0].animal === "chicken", "Independent after reset");

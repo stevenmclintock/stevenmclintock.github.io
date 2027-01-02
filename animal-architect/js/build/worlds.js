@@ -11,37 +11,48 @@ function setScenePicker(open) {
 }
 
 function positionSceneOption(option, index, prefix, columns) {
-  const rows = Math.ceil(scenes.length / columns);
+  const count = scenes.length - 1;
+  const rows = Math.ceil(count / columns);
   const row = Math.floor(index / columns);
+  const rowSize = Math.min(columns, count - row * columns);
   option.style.setProperty("--" + prefix + "-row", rows - 1 - row);
-  option.style.setProperty("--" + prefix + "-column", index % columns);
+  option.style.setProperty("--" + prefix + "-column", index % columns - (rowSize - 1) / 2);
 }
 
-for (const [index, scene] of scenes.entries()) {
+for (const scene of scenes) {
   const {label} = worlds[scene];
   const option = makeButton(label + " world");
   const icon = makeImage();
   icon.src = sceneIcon(scene);
   option.className = "glass-button";
   option.dataset.scene = scene;
-  positionSceneOption(option, index, "grid", 3);
-  positionSceneOption(option, index, "short", Math.ceil(scenes.length / 2));
-  option.style.setProperty("--reveal-delay", index * 22 + "ms");
-  option.disabled = index === 0;
   option.append(icon);
   option.onclick = () => {
-    if (option.disabled || sceneOptions.inert) return;
+    if (option.hidden || sceneOptions.inert) return;
     selectWorld(scene);
   };
   sceneOptions.append(option);
 }
 
+function layoutSceneOptions(active) {
+  let index = 0;
+  for (const option of sceneOptions.children) {
+    option.hidden = option.dataset.scene === active;
+    if (option.hidden) continue;
+    positionSceneOption(option, index, "grid", 3);
+    positionSceneOption(option, index, "short", Math.ceil((scenes.length - 1) / 2));
+    option.style.setProperty("--reveal-delay", index * 22 + "ms");
+    index++;
+  }
+}
+layoutSceneOptions(scenes[0]);
+
 function selectWorld(scene) {
   stage.dataset.scene = scene;
   const background = new URL(sceneImage(scene), document.baseURI).href;
   stage.style.setProperty("--scene-image", 'url("' + background + '")');
-  for (const button of sceneOptions.children) button.disabled = button.dataset.scene === scene;
   setScenePicker(false);
+  layoutSceneOptions(scene);
   if (parts.size === 0) showWorldChest();
   drawBoard();
   assistanceBoardChanged();

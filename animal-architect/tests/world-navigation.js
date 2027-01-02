@@ -151,7 +151,10 @@ window.addEventListener("load", async () => {
     sceneButton.click();
     const stableOption = sceneOptions.querySelector('[data-scene="stable"]');
     assert(!sceneOptions.inert && stableOption.title === "Stable world", "Offer Stable World in the picker");
-    for (const option of sceneOptions.children) {
+    const choices = sceneOptions.querySelectorAll("button:not([hidden])");
+    assert(choices.length === scenes.length - 1 && !sceneOptions.querySelector('[data-scene="jungle"]').offsetWidth,
+      "Hide the current world and offer all others");
+    for (const option of choices) {
       const preview = option.firstElementChild;
       await preview.decode();
       assert(preview.getAttribute("src") === sceneIcon(option.dataset.scene) &&
@@ -159,7 +162,7 @@ window.addEventListener("load", async () => {
       assert(option.offsetWidth > sceneButton.offsetWidth, "Give previews larger touch targets");
     }
     stableOption.click();
-    assert(sceneOptions.inert && stableOption.disabled && stage.dataset.scene === "stable", "Enter Stable World");
+    assert(sceneOptions.inert && stableOption.hidden && !sceneOptions.querySelector('[data-scene="jungle"]').hidden && stage.dataset.scene === "stable", "Enter Stable World");
     const stableBackground = new Image();
     stableBackground.src = sceneImage("stable");
     await stableBackground.decode();

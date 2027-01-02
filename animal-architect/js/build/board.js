@@ -66,7 +66,7 @@ async function transferAnimal(confirmation) {
   window.addEventListener("resize", finish);
   reducedMotion.addEventListener("change", finish);
   try {
-    // Hold the final frame until the checkmark also finishes.
+    // Hold the final frame until the thumbs-up also finishes.
     await Promise.all([flight.finished, confirmation.finished]);
   } finally {
     window.removeEventListener("resize", finish);
@@ -88,7 +88,7 @@ addAnimal.addEventListener("click", async () => {
     modeToggle.hidden = false;
     playSound("saved");
     addAnimal.classList.add("saved");
-    // Three 400 ms jiggles, or a still checkmark for the same time with reduced motion.
+    // Three 400 ms jiggles, or a still thumbs-up for the same time with reduced motion.
     const jiggle = addAnimal.querySelector("svg").getAnimations().find(a => a.animationName === "saved-jiggle");
     await transferAnimal(jiggle ?? addAnimal.animate([], 1200));
   } catch (error) {

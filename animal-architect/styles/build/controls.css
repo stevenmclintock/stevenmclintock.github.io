@@ -1,4 +1,4 @@
-#add-animal:not(.saved) .save-check,
+#add-animal:not(.saved) .save-paw,
 #add-animal.saved .fishing-net { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   #stage[data-mode="build"]:not([inert]) #add-animal:not(.saved) svg {
@@ -147,7 +147,7 @@
 }
 #play-controls #scene-options button {
   --stack-row: var(--grid-row);
-  --stack-column: calc(var(--grid-column) - 1);
+  --stack-column: var(--grid-column);
   position: absolute; top: 50%; left: 50%;
   width: var(--preview); height: var(--preview);
   padding: 3px;
@@ -168,23 +168,15 @@
   transition: transform .32s cubic-bezier(.2, .8, .34, 1.15) var(--reveal-delay),
     opacity .2s ease-out var(--reveal-delay), scale .16s;
 }
-#scene-options button:disabled {
-  filter: grayscale(1);
-  box-shadow: none;
-}
-#scene-options button:disabled img {
-  filter: contrast(.45) brightness(1.25);
-}
-
 @media (orientation: portrait) and (max-width: 600px) {
   #scene-options { --height: 60dvh; }
 }
 @media (orientation: portrait) and (max-height: 410px),
        (orientation: landscape) and (max-height: 245px) {
-  #scene-options { --columns: 5; --rows: 2; --spacing: 5px; }
+  #scene-options { --columns: 4; --rows: 2; --spacing: 5px; }
   #play-controls #scene-options button {
     --stack-row: var(--short-row);
-    --stack-column: calc(var(--short-column) - 2);
+    --stack-column: var(--short-column);
   }
 }
 @media (prefers-reduced-motion: reduce) {
