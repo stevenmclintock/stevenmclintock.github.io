@@ -35,8 +35,6 @@ window.addEventListener("load", async () => {
       const [, matching] = worldAnimals(scene);
       const [foreignHead, foreignBody] = animalNames.filter(animal => !worldAnimals(scene).includes(animal));
       expectChest(scene, "head", defaultAnimal, true);
-      chests.get("tail").shortcut.click();
-      expectChest(scene, "tail", defaultAnimal, false);
 
       place("head", foreignHead);
       expectChest(scene, "body", foreignHead, true);
@@ -105,7 +103,7 @@ window.addEventListener("load", async () => {
     const expectedAnimals = Object.values(expectedCollections).flat();
     assert(scenes.length === Object.keys(expectedCollections).length, "Check every world");
     for (const part of trayKinds) {
-      const {tiles} = chests.get(part);
+      const tiles = chests.get(part);
       assert(tiles.map(tile => tile.dataset.animal).join() === expectedAnimals.join(),
         "Keep exactly one " + part + " per animal in catalog order");
     }
@@ -116,7 +114,7 @@ window.addEventListener("load", async () => {
       assert(tray.firstElementChild.dataset.animal === firstWorldAnimal(scene), "Reset to world heads");
       for (const part of ["head", "body", "tail", "leg", "leg"]) {
         const animal = creature[part];
-        chests.get(part).shortcut.click();
+        assert(openPart === part, "Automatically open the " + part + " chest");
         const steps = wrapPieceIndex(animalNames.indexOf(animal) - pieceIndex, animalNames.length);
         for (let step = 0; step < steps; step++) nextPiece.click();
         const tile = tray.firstElementChild;

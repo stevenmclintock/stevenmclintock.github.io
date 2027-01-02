@@ -53,7 +53,7 @@
 }
 @media (orientation: portrait) and (max-width: 600px) {
   #stage {
-    --play-height: 60%; --play-center: 50%;
+    --play-height: 72%; --play-center: 50%;
     --base-control-size: clamp(64px, 8.4dvh, 81px);
     /* Keep the fitted pieces together on tall phones and leave room for controls. */
     --board-height: min(calc(min(48%, var(--play-height) - var(--large-control-size) - 12px) - env(safe-area-inset-top)), 100vw);

@@ -73,16 +73,19 @@
   position: absolute; z-index: 10;
   top: max(var(--edge), env(safe-area-inset-top));
   left: max(var(--edge), env(safe-area-inset-left));
-  display: grid; place-items: center; width: var(--control-size); aspect-ratio: 1;
+  width: var(--control-size); aspect-ratio: 1;
   background: transparent; border: 0; padding: 0; touch-action: manipulation;
 }
 #mute svg {
-  width: 62%; pointer-events: none;
+  position: absolute; top: 0; left: 0;
+  width: 37.2%; pointer-events: none;
   filter: drop-shadow(0 1px 1.5px #0004);
 }
 #mute:active svg { scale: .94; }
 #mute[aria-pressed="true"]::after {
-  content: ""; position: absolute; width: 78%; height: 8%;
+  /* Center the slash on the 40 × 44 note within the larger tap target. */
+  left: 18.6%; top: 20.46%; translate: -50% -50%;
+  content: ""; position: absolute; width: 46.8%; height: 4.8%;
   border-radius: 999px; rotate: -45deg; pointer-events: none;
   background: linear-gradient(#ff5643, #d6160d 60%, #a3130c);
   box-shadow: 0 0 0 1px #fffc, 0 1px 3px #44160499;

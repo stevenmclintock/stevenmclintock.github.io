@@ -2,7 +2,7 @@
   --chest-art: url("../../assets/chest-tray.webp");
   position: absolute; inset: var(--edge) var(--edge) var(--edge) auto;
   width: var(--chest-width);
-  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px;
+  display: grid;
   filter: drop-shadow(0 8px 11px #2b241a55);
   transition: filter .18s ease-out;
 }
@@ -39,7 +39,7 @@
   opacity: .86; transform: scale(1.4);
 }
 #previous-piece::before { rotate: -135deg; }
-@media (orientation: portrait) {
+@media (orientation: portrait) and (max-width: 600px) {
   #carousel {
     grid-template: "previous current next" minmax(0, 1fr) /
       var(--carousel-edge) minmax(0, 1fr) var(--carousel-edge);
@@ -48,47 +48,6 @@
   #carousel .carousel-arrow::before { rotate: -45deg; }
   #carousel #previous-piece::before { rotate: 135deg; }
 }
-#part-shortcuts {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(5px, 1vw, 10px);
-}
-#part-shortcuts button {
-  --chest-size: clamp(57px, 12dvh, 108px);
-  display: grid; align-items: end; justify-items: center;
-  height: var(--chest-size); min-width: 0; padding: 0;
-  border: 0; background: transparent;
-  touch-action: manipulation;
-}
-.small-chest-art {
-  position: relative;
-  width: min(100%, var(--chest-size)); aspect-ratio: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 2px #27170da0);
-}
-.small-chest-art::before, .small-chest-art::after {
-  content: ""; position: absolute; inset: 0;
-  background: center / contain no-repeat;
-}
-.small-chest-art::before { background-image: url("../../assets/small-chest-closed.webp"); }
-.small-chest-art::after {
-  background-image: url("../../assets/small-chest-open.webp");
-  opacity: 0;
-}
-#part-shortcuts button[aria-pressed="true"] .small-chest-art {
-  filter: drop-shadow(0 0 3px #ffdb86bf) drop-shadow(0 2px 2px #27170d85);
-}
-#part-shortcuts button[aria-pressed="true"] .small-chest-art::before { opacity: 0; }
-#part-shortcuts button[aria-pressed="true"] .small-chest-art::after { opacity: 1; }
-.chest-carving {
-  position: absolute; z-index: 1; inset: 50% 23% 3%;
-  display: grid; place-items: center;
-  filter: drop-shadow(0 -1px 0 #31170495) drop-shadow(0 1px 0 #ffdd9377);
-}
-/* An image preserves the silhouette on file URLs, where external CSS masks can be blocked. */
-.chest-carving img {
-  display: block; width: 100%; height: 100%; min-height: 0;
-  object-fit: contain; filter: brightness(0); opacity: .62;
-}
-.chest-carving[data-part="head"] img { width: 84%; height: 84%; }
 .tile {
   min-width: 0; min-height: 0; padding: 1px; background: transparent; border: 1px solid transparent;
   border-radius: 10px; touch-action: none;

@@ -1,7 +1,6 @@
 "use strict";
 
 const groupLabels = {head: "Heads", body: "Bodies", leg: "Legs", tail: "Tails"};
-const shortcutAnimals = {head: "tiger", body: "shark", leg: "macaw", tail: "monkey"};
 
 const largeCarousel = matchMedia(
   "(orientation: landscape) and (min-height: 600px), (orientation: portrait) and (min-width: 768px)"
@@ -9,7 +8,6 @@ const largeCarousel = matchMedia(
 
 const chest = document.querySelector("#chest");
 const tray = document.querySelector("#tray");
-const partShortcuts = document.querySelector("#part-shortcuts");
 const chestTitle = document.querySelector("#chest-title");
 const carousel = document.querySelector("#carousel");
 const carouselStatus = document.querySelector("#carousel-status");
@@ -45,38 +43,17 @@ for (const part of trayKinds) {
     tile.addEventListener("pointerdown", event => beginDrag(event, part, animal));
     return tile;
   });
-  const shortcut = makeButton(groupLabels[part]);
-  shortcut.title = "Open " + groupLabels[part].toLowerCase() + " chest";
-  shortcut.setAttribute("aria-controls", "tray");
-  const chestArt = document.createElement("span");
-  chestArt.className = "small-chest-art";
-  chestArt.setAttribute("aria-hidden", "true");
-  const carving = document.createElement("span");
-  carving.className = "chest-carving";
-  carving.dataset.part = part;
-  const carvingImage = makeImage();
-  carvingImage.src = animalAsset(shortcutAnimals[part], part);
-  carving.append(carvingImage);
-  chestArt.append(carving);
-  shortcut.append(chestArt);
-  shortcut.onclick = () => {
-    if (openPart !== part) {
-      if (parts.size === 0) showWorldChest(part);
-      else showTrayPart(part);
-    }
-  };
-  partShortcuts.append(shortcut);
-  chests.set(part, {tiles, shortcut});
+  chests.set(part, tiles);
 }
 
 function visiblePieceCount() {
   return largeCarousel.matches ? 3 : 1;
 }
 
-function showWorldChest(part = "head") {
+function showWorldChest() {
   const animal = firstWorldAnimal(stage.dataset.scene ?? "jungle");
   setHighlightedTile(null);
-  showTrayAnimal(part, animal);
+  showTrayAnimal("head", animal);
 }
 
 function showTrayAnimal(part, animal) {
@@ -84,7 +61,7 @@ function showTrayAnimal(part, animal) {
 }
 
 function showTrayPart(part, index = 0, focusIndex = index) {
-  const {tiles, shortcut} = chests.get(part);
+  const tiles = chests.get(part);
   const count = visiblePieceCount();
   const start = wrapPieceIndex(index, tiles.length);
   const visibleTiles = Array.from({length: Math.min(count, tiles.length)}, (_, offset) =>
@@ -104,9 +81,6 @@ function showTrayPart(part, index = 0, focusIndex = index) {
   const browsingDisabled = String(tiles.length <= count);
   previousPiece.setAttribute("aria-disabled", browsingDisabled);
   nextPiece.setAttribute("aria-disabled", browsingDisabled);
-  for (const entry of chests.values()) {
-    entry.shortcut.setAttribute("aria-pressed", String(entry.shortcut === shortcut));
-  }
   if (focusWasInTray) {
     const focusTile = tiles[wrapPieceIndex(focusIndex, tiles.length)];
     (visibleTiles.includes(focusTile) ? focusTile : visibleTiles[0]).focus({preventScroll: true});
@@ -136,7 +110,7 @@ function enteringPiece(tiles, count, direction) {
 }
 
 function browsePieces(direction) {
-  const {tiles} = chests.get(openPart);
+  const tiles = chests.get(openPart);
   const entering = enteringPiece(tiles, visiblePieceCount(), direction);
   if (!entering) return;
   showTrayPart(openPart, pieceIndex + direction);
@@ -147,7 +121,7 @@ previousPiece.onclick = () => browsePieces(-1);
 nextPiece.onclick = () => browsePieces(1);
 
 largeCarousel.addEventListener("change", () => {
-  const {tiles} = chests.get(openPart);
+  const tiles = chests.get(openPart);
   const tile = highlightedTile ?? document.activeElement;
   const focusedIndex = tiles.indexOf(tile);
   const index = focusedIndex < 0 ? pieceIndex : focusedIndex;
