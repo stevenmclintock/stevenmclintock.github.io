@@ -37,16 +37,18 @@ window.addEventListener("load", async () => {
       board.getBoundingClientRect().width / 2) < 1, "Centre Build controls");
     assert(controls.bottom <= chestBounds.top || controls.right <= chestBounds.left, "Clear of chest");
     const pressed = muteButton.getAttribute("aria-pressed");
-    const ear = muteButton.querySelector("img");
-    const waves = muteButton.querySelector(".sound-waves");
-    assert(visible(waves) === (pressed === "false"), "Show sound waves when audio is on");
-    await Promise.all([ear, sceneButton.querySelector("img"), reset.querySelector("img")].map(icon => icon.decode()));
+    const note = muteButton.querySelector("svg");
+    const checkAudio = () => {
+      const bounds = muteButton.getBoundingClientRect();
+      assert(bounds.left === 10 && bounds.top === 10 && visible(note), "Music note at top left");
+      assert((getComputedStyle(muteButton, "::after").content !== "none") ===
+        (muteButton.ariaPressed === "true"), "Show slash only when muted");
+    };
+    checkAudio();
+    await Promise.all([sceneButton, reset].map(button => button.querySelector("img").decode()));
     muteButton.click();
-    assert(muteButton.getAttribute("aria-pressed") !== pressed, "Mute");
-    assert(visible(waves) === (pressed === "true"), "Toggle the waves with the audio");
-    assert(ear.src.endsWith("ear.webp") &&
-      (getComputedStyle(muteButton, "::after").content !== "none") === (pressed === "false"),
-      "Show the slash over the ear only when muted");
+    assert(muteButton.ariaPressed !== pressed, "Mute");
+    checkAudio();
     muteButton.click();
     const roundTrip = async () => {
       if (!visible(play)) {
@@ -71,9 +73,9 @@ window.addEventListener("load", async () => {
       const rightBounds = rightArrow.getBoundingClientRect();
       const margin = 10;
       assert(Math.abs(play.getBoundingClientRect().bottom - stage.clientHeight + margin) < 1 &&
-        Math.abs(muteButton.getBoundingClientRect().bottom - stage.clientHeight + margin) < 1 &&
-        Math.abs(build.getBoundingClientRect().left + muteButton.getBoundingClientRect().right - innerWidth) < 1,
+        Math.abs(build.getBoundingClientRect().left + play.getBoundingClientRect().right - innerWidth) < 1,
         "Centre Play controls");
+      checkAudio();
       assert(leftBounds.left === margin && rightBounds.right === innerWidth - margin &&
         [leftBounds, rightBounds].every(rect => Math.abs(rect.top + rect.bottom - stage.clientHeight) < 1 &&
           Math.abs(rect.height - stage.clientHeight * .35) < 1 && rect.width >= 36), "Inset Play Mode arrows");
@@ -137,7 +139,10 @@ window.addEventListener("load", async () => {
       button.top < body.bottom && button.bottom > body.top, "Overlap the finished animal");
     assert(!visible(play) && visible(add), "Completion unlocks saving only");
     await roundTrip();
-    assert(visible(reset) && Math.abs(muteButton.getBoundingClientRect().left +
+    assert(reset.offsetWidth === sceneButton.offsetWidth &&
+      reset.querySelector("img").offsetWidth === sceneButton.querySelector("img").offsetWidth,
+      "Match trash and world button sizes");
+    assert(visible(reset) && Math.abs(sceneButton.getBoundingClientRect().left +
       reset.getBoundingClientRect().right - controls.left - controls.right) < 1, "Centre controls with trash");
     const state = () => JSON.stringify([[...parts], stage.dataset.scene, tray.innerHTML, outlineLayer.innerHTML]);
     const before = state();
@@ -168,7 +173,7 @@ window.addEventListener("load", async () => {
     assert(resolveSavedAnimal(record).pieces.every(piece => parts.get(piece.slot) === piece.animal),
       "Reload hybrid pieces");
     assert(state() === before, "Preserve completed board and chest");
-    assert(visible(play) && play.getBoundingClientRect().right < muteButton.getBoundingClientRect().left,
+    assert(visible(play) && play.getBoundingClientRect().right < sceneButton.getBoundingClientRect().left,
       "Reveal the mode toggle before flight");
     assert(build.getBoundingClientRect().right === play.getBoundingClientRect().left, "Adjacent mode icons");
     assert(pawVisible() && chimes === 1, "Confirm successful save once");

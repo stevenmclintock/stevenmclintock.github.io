@@ -1,7 +1,7 @@
 importScripts("./js/shared/catalog.js");
 
 const cachePrefix = "animal-architect-";
-const cacheName = cachePrefix + "v252";
+const cacheName = cachePrefix + "v255";
 const files = [
   "./", "index.html", "manifest.webmanifest",
   "styles/shared/arrows.css", "js/play/camera.js", "js/play/animals.js", "styles/play/world.css", "assets/play-world.webp", "assets/build-outline.webp", "assets/play-animals.webp", "styles/shared/base.css", "styles/build/style.css", "styles/shared/glass.css", "styles/build/controls.css", "styles/build/board.css", "styles/build/chest.css", "styles/build/drag.css", "styles/build/assistance.css",
@@ -11,7 +11,7 @@ const files = [
   "js/shared/audio.js", "js/build/effects.js", "js/build/worlds.js", "js/build/assistance.js", "js/app.js",
   "assets/transport-wand.webp", "assets/chest-tray.webp", "assets/small-chest-closed.webp", "assets/small-chest-open.webp",
   "assets/trash.webp", "assets/worlds.webp", "assets/carousel-chevron.svg", "assets/welcome-splash.webp", "assets/welcome-jungle-bumble.webp",
-  "assets/ear.webp", "assets/game-music.mp3", "assets/leopard-paw.webp", "assets/leopard-thumbs-up.webp",
+  "assets/game-music.mp3", "assets/leopard-paw.webp", "assets/leopard-thumbs-up.webp",
   ...scenes.flatMap(scene => [sceneImage(scene), sceneIcon(scene)]),
   ...[32, 180, 192, 512].map(size => "assets/animal-architect-icon-" + size + ".png"),
   ...trayKinds.flatMap(part => animalNames.map(animal => animalAsset(animal, part))),

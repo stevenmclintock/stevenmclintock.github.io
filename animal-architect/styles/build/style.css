@@ -6,6 +6,7 @@
   --play-center: calc((100% - var(--chest-width) - var(--edge)) / 2);
   --base-control-size: clamp(64px, 6.6vw, 85px);
   --control-size: calc(var(--base-control-size) * 1.1);
+  --large-control-size: calc(1.2 * var(--control-size));
   --controls-bottom: max(var(--edge), env(safe-area-inset-bottom));
   --clearing-wash: radial-gradient(ellipse clamp(175px, 35vw, 470px) 55% at var(--play-center) 47%,
     var(--clearing-light) 12%, var(--clearing-edge) 64%, transparent);
@@ -55,10 +56,10 @@
     --play-height: 60%; --play-center: 50%;
     --base-control-size: clamp(64px, 8.4dvh, 81px);
     /* Keep the fitted pieces together on tall phones and leave room for controls. */
-    --board-height: min(calc(min(48%, var(--play-height) - var(--control-size) - 12px) - env(safe-area-inset-top)), 100vw);
+    --board-height: min(calc(min(48%, var(--play-height) - var(--large-control-size) - 12px) - env(safe-area-inset-top)), 100vw);
     /* Center the board between the safe top edge and the row of glass buttons. */
     --board-top: max(env(safe-area-inset-top),
-      (var(--play-height) - var(--edge) - var(--control-size) + env(safe-area-inset-top) - var(--board-height)) / 2);
+      (var(--play-height) - var(--edge) - var(--large-control-size) + env(safe-area-inset-top) - var(--board-height)) / 2);
   }
   #stage[data-mode="build"] { --controls-bottom: calc(100% - var(--play-height) + var(--edge)); }
   #stage[data-scene="clouds"]::before {
